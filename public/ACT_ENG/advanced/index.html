@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACT English Drills: Advanced</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, used live in a tutoring session
+   IDEA an editor's galley proof marked in blue pencil: underlined, numbered passages like the test booklet
+   PICTURE the drill itself, plus a 21-cell score strip in the header that fills in blue/red as he answers
+   COLOUR white paper, editor's blue band, correction red for misses, pale highlighter on the active underline
+   TYPE Figtree for the interface, Source Serif 4 for passages
+   LAYOUT laptop: blue header with title left and score strip right; tabs; strategy card left, passage + question right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);--band:light-dark(#2340ff,#1c2a92);--blue:light-dark(#2340ff,#8196ff);--red:light-dark(#d4261f,#ff7a70);--paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--hi:light-dark(#fff0a0,#544a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.sub{margin:0;opacity:.9;max-width:52ch}
+.tools{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tools button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600}
+.tools a{display:inline-flex;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600;text-decoration:none}
+.tools a:hover,.tools button:hover{background:rgba(255,255,255,.26)}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.score b{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.score span{opacity:.9}
+.strip{display:flex;gap:10px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:5px}
+.grp small{font-size:13px;opacity:.85;white-space:nowrap}
+.cells{display:flex;gap:4px}
+.cell{width:30px;height:38px;border-radius:5px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13px;font-weight:600;padding:0;display:grid;place-items:center}
+.cell.ok{background:#fff;color:#2340ff;border-color:#fff}
+.cell.no{background:#ff5a4f;border-color:#ff5a4f}
+.cell.cur{box-shadow:0 0 0 3px #fff0a0}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.tab{flex:none;border:0;background:none;padding:14px 14px 12px;min-height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tab em{font-style:normal;font-weight:400;font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.move{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:72px}
+.move h2{font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.move .kind{color:var(--blue);font-weight:700;margin:0 0 12px;font-size:15px}
+.move p{margin:0 0 12px}
+.move .trap{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;margin:0}
+.timer{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.clock.done{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.passage{font:19px/1.7 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.passage h4{font:700 18px/1.3 Figtree,sans-serif;margin:0 0 10px}
+.passage p{margin:0 0 12px}
+.passage p:last-child{margin:0}
+.ul u{text-decoration-thickness:2px;text-underline-offset:4px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:22px;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1 Figtree,sans-serif;margin-left:4px;vertical-align:2px;padding:0 3px}
+.ul{opacity:.55}
+.ul.on{opacity:1}
+.ul.on u{background:var(--hi);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sn{font:700 14px Figtree,sans-serif;color:var(--blue)}
+.pt{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px Figtree,sans-serif;vertical-align:2px}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;color:var(--mut);font-size:15px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px;text-wrap:pretty}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px 10px 10px;min-height:58px;font-size:17px}
+.ch:hover{border-color:var(--blue)}
+.ch .l{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ch.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.ch.ok .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.ch.no .l{background:var(--red);border-color:var(--red);color:#fff}
+.ch.dim{opacity:.55}
+.fb{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:18px}
+.fb.bad{border-left-color:var(--red)}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.navq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.note{color:var(--mut);font-size:14px;margin:26px 0 0}
+.big .passage{font-size:24px}
+.big .stem{font-size:25px}
+.big .ch{font-size:21px}
+.big .fb p{font-size:19px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.move{position:static}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.passage{font-size:17px;padding:18px}.stem{font-size:18px}.cell{width:26px;height:34px}.strip{gap:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>ACT English Drills: Advanced</h1>
+    <p class="sub">The 30–36 level: reversed NOT questions, hidden-subject grammar, two-plausible-answer rhetoric, and a full-pace mixed passage. 24 original questions.</p>
+    <div class="tools"><a href="../">← Level 1 drills</a><button id="bigBtn" type="button">Larger text</button><button id="resetAll" type="button">Reset all answers</button></div>
+  </div>
+  <div>
+    <div class="score"><b id="score">0/24</b><span id="scoreLbl">correct so far</span></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main class="band"><div class="wrap">
+  <aside class="move" id="move"></aside>
+  <section id="work"></section>
+</div>
+<p class="note wrap">Original practice questions written in the style of the ACT English test, harder than Level 1. They are not official ACT items. Keys: A–D or F–J to answer, ← → to move.</p>
+</main>
+<script>
+{
+const U=(n,t)=>`<span class="ul" data-n="${n}"><u>${t}</u><b class="num">${n}</b></span>`;
+const S=n=>`<b class="sn">[${n}]</b>`;
+const PT=l=>`<b class="pt">${l}</b>`;
+const NOT='Which of the following alternatives to the underlined portion would NOT be acceptable?';
+const LIGHT=`<h4>The Keeper of Gull Point</h4><p>${S(1)} For forty-one years, Ida Lewin kept the light burning at Gull Point. ${S(2)} Each evening she ${U(12,'climbed the ninety-two steps')} to the lantern room, trimmed the wick, and polished the brass until it shone. ${S(3)} In 1939, the Coast Guard installed an automatic beacon that needed no keeper at all. ${S(4)} Ida stayed anyway, ${U(13,'logging passing ships in a notebook she kept on the windowsill.')} ${S(5)} By then, she had seen the tower through three hurricanes and two wars.</p>`;
+const TIDE=`<h4>Reading the Water</h4><p>My grandfather never owned a tide chart. Instead, he read the water itself: the color of the shallows, the line of seaweed on the rocks, and the way the gulls ${U(16,"gathered—or didn't—")} on the sandbar. As a child, I assumed he was guessing. Only after I spent a summer digging clams beside him ${U(17,'I understood')} how much he was actually seeing.</p><p>Each morning we walked the flats at low tide, ${U(18,'a time that fall')} a little later every day. My grandfather carried a rake and a wire basket; I carried a bucket and too many questions. ${U(19,'He answered few of them directly.')} Instead, he would stop, point at a cluster of small holes in the mud, and wait for me to notice the faint spurt of water that meant a clam was below.</p><p>Over that summer I learned to see what he saw. A darker stripe in the sand meant water was draining from ${U(20,'beneath it, a scatter')} of broken shells meant a gull had been feeding nearby. ${PT('B')} By August, I could find a good patch faster than he could, though I suspect he sometimes let me win.</p><p>My grandfather died the winter I turned nineteen. ${U(22,"I still don't own a tide chart, either.")} When I take my own daughter to the flats now, I catch myself ${U(23,'stopping, pointing, and to wait.')}</p>`;
+
+const SECS=[
+{id:'not',tab:'NOT acceptable',kind:'Conventions and Language',title:'Find the one that breaks',rule:'The question is reversed: three choices work and one doesn\'t. Put each choice into the sentence. The odd one out usually breaks a sentence boundary or flips the logic.',trap:'Don\'t pick the choice that just sounds least elegant. Awkward but grammatical still counts as acceptable.',qs:[
+{n:1,ctx:`<p>The trail was washed out by the spring ${U(1,'floods; hikers')} had to take the longer ridge route.</p>`,stem:NOT,ch:['floods. Hikers','floods, so hikers','floods, hikers','floods, and hikers'],a:2,why:'Both halves are complete sentences. A period, comma + so, and comma + and all join them correctly. C joins them with only a comma, which is a comma splice.'},
+{n:2,ctx:`<p>The orchestra canceled its final concert ${U(2,'because')} the conductor had fallen ill.</p>`,stem:NOT,ch:['since','although','as','given that'],a:1,why:'"Since," "as," and "given that" all show cause, just like "because." "Although" shows contrast, which reverses the meaning of the sentence.'},
+{n:3,ctx:`<p>The recipe requires only one unusual ${U(3,'ingredient: saffron.')}</p>`,stem:NOT,ch:['ingredient—saffron.','ingredient, saffron.','ingredient: the spice saffron.','ingredient; saffron.'],a:3,why:'A dash, a comma, or a colon can set off "saffron" at the end of the sentence. A semicolon needs a complete sentence after it, and "saffron" is a single word, not a sentence.'},
+{n:4,ctx:`<p>The volunteers, ${U(4,'most of whom')} were retired teachers, met every Thursday at the library.</p>`,stem:NOT,ch:['most of them','the majority of whom','many of whom','nearly all of whom'],a:0,why:'"Whom" makes the middle part a dependent clause, so it can sit between commas. "Most of them were retired teachers" is a complete sentence jammed inside another sentence, which creates a run-on.'}]},
+{id:'gram',tab:'Hard grammar',kind:'Conventions of Standard English',title:'Find the real subject',rule:'At the top of the scale the rules are the same, but they\'re hidden. With neither/nor, the verb matches the nearer noun. "The number" is singular. In "one of those who," the "who" is plural. Who vs. whoever depends on its own clause. Comparisons must match like with like.',trap:'Don\'t trust the nearest noun or the fancier-sounding word. "Whomever" sounds formal but is often wrong.',qs:[
+{n:5,ctx:`<p>Neither the coach nor the players ${U(5,'was')} willing to postpone the championship game.</p>`,stem:'Which choice is correct?',ch:['NO CHANGE','is','were','has been'],a:2,why:'With neither/nor, the verb agrees with the subject closer to it. That\'s "players," which is plural, so the verb is "were."'},
+{n:6,ctx:`<p>The number of students enrolled in the robotics club ${U(6,'have')} doubled since last year.</p>`,stem:'Which choice is correct?',ch:['NO CHANGE','are','were','has'],a:3,why:'"The number of" names one number, so it\'s singular: "has." "A number of" would be plural, which is the trap.'},
+{n:7,ctx:`<p>Ms. Chen is one of those teachers who ${U(7,'makes')} every student feel heard.</p>`,stem:'Which choice is correct?',ch:['NO CHANGE','make','is making','has made'],a:1,why:'"Who" refers to "teachers," the group she belongs to, not to "one." Teachers who make is plural.'},
+{n:8,ctx:`<p>The scholarship will go to ${U(8,'whomever')} the committee believes is most deserving.</p>`,stem:'Which choice is correct?',ch:['NO CHANGE','whom','who\'s','whoever'],a:3,why:'Cover "the committee believes." What\'s left is "___ is most deserving," and that blank is the subject of "is." Subjects take "whoever." "Whomever" sounds more formal but it\'s the object form.'},
+{n:9,ctx:`<p>Unlike ${U(9,"the earlier model, the new phone's battery lasts")} two full days on a single charge.</p>`,stem:'Which choice is correct?',ch:['NO CHANGE','that of the earlier model, the new phone lasts','the earlier model, the new phone has a battery that lasts',"the earlier model's battery, the new phone lasting"],a:2,why:'The sentence has to compare a model to a model. NO CHANGE compares the earlier model to a battery. B compares the model\'s battery to the phone. D creates a fragment. Only C compares the earlier model to the new phone.'},
+{n:10,ctx:`<p>The ${U(10,'novelist, Toni Morrison,')} won the Nobel Prize in Literature in 1993.</p>`,stem:'Which choice is correct?',ch:['NO CHANGE','novelist, Toni Morrison','novelist Toni Morrison','novelist Toni Morrison,'],a:2,why:'There are many novelists, so her name is essential to tell us which one. Essential information takes no commas. Putting commas around the name would suggest she is the only novelist.'}]},
+{id:'rhet',tab:'Hard rhetoric',kind:'Production of Writing',title:'Break the tie',rule:'On hard questions, two choices usually pass the first check. Break the tie with the stem\'s exact words and the paragraph\'s point; the right answer fits both. For placement, track every time word and pointer word ("by then," "anyway").',trap:'A reason that\'s true but is about a side detail rather than the paragraph\'s focus.',qs:[
+{n:11,ctx:LIGHT,stem:'For the sake of logic and cohesion, Sentence 5 should be placed:',ch:['where it is now.','after Sentence 1.','after Sentence 2.','after Sentence 3.'],a:3,why:'"By then" needs a specific time right before it, and the only date in the paragraph is 1939, in Sentence 3. Moved there, the paragraph reads: the beacon arrived, she had already been through hurricanes and wars, and she stayed anyway.'},
+{n:12,ctx:LIGHT,stem:'Given that all the choices are accurate, which one best emphasizes how physically demanding the keeper\'s routine was?',ch:['NO CHANGE','climbed, often twice a night in winter storms, the ninety-two steps','climbed the ninety-two painted steps','climbed the tower\'s famous steps'],a:1,why:'"Physically demanding" is the goal. Only G adds effort: climbing again and again, in storms. "Painted" and "famous" add description but say nothing about difficulty.'},
+{n:13,ctx:LIGHT,stem:'The writer is considering deleting the underlined portion and placing a period after "anyway." Should the underlined portion be kept or deleted?',ch:['Kept, because it shows that she went on acting as a keeper even after the job was automated.','Kept, because it explains how the automatic beacon worked.','Deleted, because it shifts the focus from Ida to the ships.','Deleted, because the notebook is not mentioned anywhere else in the paragraph.'],a:0,why:'The paragraph\'s point is Ida\'s devotion, and the phrase shows she kept watching after the job no longer needed her. C is the trap: the ships are mentioned, but they show what Ida did. Being mentioned only once (D) is not a reason to delete something.'},
+{n:14,ctx:LIGHT,stem:'Suppose the writer\'s goal had been to write about how automation changed lighthouse keeping in the twentieth century. Would this paragraph accomplish that goal?',ch:['Yes, because it describes the installation of an automatic beacon in 1939.','Yes, because it shows that keepers like Ida were no longer needed.','No, because it focuses on one keeper\'s dedication rather than on the broader effects of automation.','No, because it does not explain how the automatic beacon worked.'],a:2,why:'Automation appears in only one sentence. The paragraph is about Ida. F points to that one sentence. J says "No" but for a side reason; the real issue is the paragraph\'s focus.'},
+{n:15,ctx:LIGHT,stem:'The writer wants to end the paragraph with a sentence that suggests the light meant more to Ida than a job. Which choice best accomplishes this goal?',ch:['When asked why she stayed, she said only that someone ought to be watching.','The beacon at Gull Point still operates today.','She was paid very little for her work.','Lighthouses were once common along that stretch of coast.'],a:0,why:'Only A shows her reason for staying, in her own words, and that reason isn\'t about pay or duty. B is about the beacon, and C hints that it was just a job.'}]},
+{id:'timed',tab:'Timed passage',kind:'Mixed review',title:'Full pace, hard set',rule:'Nine questions in 6 minutes 18 seconds, which is about 42 seconds each. The question types are mixed, as on the real test, and NO CHANGE is right more than once.',trap:'Start the timer and answer straight through. Review the explanations only after time is up.',timed:true,qs:[
+{n:16,ctx:TIDE,stem:'Which choice is correct?',ch:['NO CHANGE',"gathered—or didn't,","gathered, or didn't—","gathered or, didn't"],a:0,why:'Dashes come in pairs, just like commas. The original opens and closes with a dash. G and H mix a dash with a comma, and J puts the comma in the wrong place.'},
+{n:17,ctx:TIDE,stem:'Which choice is correct?',ch:['NO CHANGE','I did understand','understanding','did I understand'],a:3,why:'When a sentence opens with "Only after...," the helping verb comes before the subject: "Only after X did I understand." Without the flip, the sentence doesn\'t work.'},
+{n:18,ctx:TIDE,stem:'Which choice is correct?',ch:['NO CHANGE','a time that falls','a time that have fallen','it falls'],a:1,why:'The subject of the verb is "a time," which is singular, so the verb is "falls." Nearby "tide" and "flats" are there to distract you. J creates a comma splice.'},
+{n:19,ctx:TIDE,stem:'The writer is considering deleting the underlined sentence. Should it be kept or deleted?',ch:['Deleted, because it contradicts the claim that he read the water.','Kept, because it sets up the next sentence, which shows how he taught by example instead.','Deleted, because it repeats the idea that the narrator had too many questions.','Kept, because it explains why the narrator carried a bucket.'],a:1,why:'The next sentence starts with "Instead." Delete this sentence and "Instead" has nothing to contrast with. C is the trap: the sentence mentions questions, but it adds something new, which is that he rarely answered them.'},
+{n:20,ctx:TIDE,stem:'Which choice is correct?',ch:['NO CHANGE','beneath it a scatter','beneath it; a scatter','beneath it: and a scatter'],a:2,why:'"A darker stripe... beneath it" and "a scatter of broken shells... nearby" are both complete sentences. A comma alone makes a splice, and G runs them together with nothing. A semicolon joins them. J puts a colon and "and" together.'},
+{n:21,ctx:TIDE,stem:'At Point B, the writer is considering adding the following sentence: "Gulls often drop shellfish onto rocks to crack them open." Should the writer make this addition?',ch:['Yes, because it explains how the shells were broken.','Yes, because it adds a vivid detail about gulls.','No, because it contradicts the earlier description of gulls on the sandbar.','No, because it digresses from the narrator\'s account of learning to read the flats.'],a:3,why:'The sentence is true and even seems to explain the broken shells. But the paragraph is about the narrator learning to read signs, not about how gulls behave. This is the true-but-irrelevant trap at its hardest.'},
+{n:22,ctx:TIDE,stem:'Which choice most effectively connects the ending of the essay to its opening?',ch:['NO CHANGE','I have since moved far from the coast.','The clam flats have changed a great deal since then.','He left me his rake, though it mostly sits in the garage.'],a:0,why:'The essay opens with "My grandfather never owned a tide chart." F echoes that line, and "either" links the narrator to the grandfather. J is also a callback, but to a small detail, not to the opening.'},
+{n:23,ctx:TIDE,stem:'Which choice is correct?',ch:['NO CHANGE','stopping, pointing, and waiting.','to stop, pointing, and waiting.','stopping, I point, and wait.'],a:1,why:'The list goes stopping, pointing, ___, so the last item needs the same -ing form: "waiting." It also echoes the grandfather\'s "stop, point, and wait," which is the essay\'s point.'},
+{n:24,ctx:TIDE,stem:'Suppose the writer\'s goal had been to write a personal essay about a skill passed from one generation to the next. Would this essay accomplish that goal?',ch:['Yes, because it shows the narrator learning to read the flats from a grandfather and then teaching a daughter the same way.','Yes, because it explains in detail how to dig for clams.','No, because the grandfather rarely explained anything directly.','No, because the essay focuses mainly on the grandfather\'s death.'],a:0,why:'The essay ends with the narrator teaching a daughter the same way, so the skill is passed on. G is wrong because the essay never explains digging. H is true but describes how he taught, not whether the goal is met.'}]}
+];
+const ALL=SECS.flatMap(s=>s.qs);
+const LET=n=>n%2?['A','B','C','D']:['F','G','H','J'];
+let st={sec:0,idx:0,ans:{},big:false};
+const saved=window.claude?.hot?.data;
+if(saved&&saved.ans)st={...st,...saved};
+window.claude?.hot?.snapshot?.(()=>st);
+const TOTAL=378;let tLeft=TOTAL,tRun=null;
+const $=id=>document.getElementById(id);
+const right=q=>st.ans[q.n]===q.a;
+function renderHead(){
+  const done=ALL.filter(q=>q.n in st.ans).length,ok=ALL.filter(right).length;
+  $('score').textContent=`${ok}/${ALL.length}`;
+  $('scoreLbl').textContent=done?`correct · ${done} answered`:'correct so far';
+  const cur=SECS[st.sec].qs[st.idx].n;
+  $('strip').innerHTML=SECS.map((s,si)=>`<div class="grp"><small>${s.tab}</small><div class="cells">${s.qs.map((q,qi)=>`<button type="button" class="cell ${q.n in st.ans?(right(q)?'ok':'no'):''} ${q.n===cur?'cur':''}" data-s="${si}" data-i="${qi}" aria-label="Question ${q.n}">${q.n}</button>`).join('')}</div></div>`).join('');
+  $('tabs').innerHTML=SECS.map((s,si)=>{const a=s.qs.filter(q=>q.n in st.ans).length,k=s.qs.filter(right).length;return `<button type="button" class="tab" role="tab" aria-selected="${si===st.sec}" data-s="${si}">${s.tab}<em>${a?k+'/'+s.qs.length:s.qs.length+' Qs'}</em></button>`}).join('');
+  document.documentElement.classList.toggle('big',st.big);
+  $('bigBtn').textContent=st.big?'Normal text':'Larger text';
+}
+function fmt(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function renderMove(){
+  const s=SECS[st.sec];
+  let h=`<p class="kind">${s.kind}</p><h2>${s.title}</h2><p>${s.rule}</p><p class="trap">${s.trap}</p>`;
+  if(s.timed)h+=`<div class="timer"><div class="clock ${tLeft===0?'done':''}" id="clock">${tLeft===0?'Time':fmt(tLeft)}</div><div class="bar"><i id="barI" style="width:${tLeft/TOTAL*100}%"></i></div><div class="btns"><button type="button" class="btn pri" id="tGo">${tRun?'Pause':(tLeft<TOTAL&&tLeft>0?'Resume':'Start '+fmt(TOTAL))}</button><button type="button" class="btn" id="tReset">Reset timer</button></div></div>`;
+  $('move').innerHTML=h;
+}
+function renderWork(){
+  const s=SECS[st.sec],q=s.qs[st.idx],L=LET(q.n),got=st.ans[q.n],done=got!==undefined;
+  const ch=q.ch.map((c,i)=>{let cls='ch';if(done){if(i===q.a)cls+=' ok';else if(i===got)cls+=' no';else cls+=' dim'}return `<button type="button" class="${cls}" data-c="${i}" ${done?'aria-disabled="true"':''}><span class="l">${L[i]}</span><span>${c}</span></button>`}).join('');
+  const fb=done?`<div class="fb ${got===q.a?'':'bad'}"><strong>${got===q.a?'Correct.':`Not quite. The answer is ${L[q.a]}.`}</strong><p>${q.why}</p></div>`:'';
+  const last=st.sec===SECS.length-1&&st.idx===s.qs.length-1,first=st.sec===0&&st.idx===0;
+  $('work').innerHTML=`<div class="passage" id="pass">${q.ctx}</div><div class="qhead"><span>Question ${q.n} · ${st.idx+1} of ${s.qs.length} in ${s.tab}</span>${done?'<button type="button" class="btn" id="redo">Try again</button>':''}</div><p class="stem">${q.stem}</p><div class="choices">${ch}</div>${fb}<div class="navq"><button type="button" class="btn" id="prev" ${first?'disabled':''}>← Previous</button><button type="button" class="btn pri" id="next" ${last?'disabled':''}>${st.idx===s.qs.length-1?'Next drill →':'Next →'}</button></div>`;
+  for(const u of $('pass').querySelectorAll('.ul'))u.classList.toggle('on',+u.dataset.n===q.n);
+  if(!$('pass').querySelector('.ul.on'))for(const u of $('pass').querySelectorAll('.ul'))u.style.opacity='.55';
+}
+function render(){renderHead();renderMove();renderWork()}
+function go(si,qi){if(si!==st.sec&&tRun){clearInterval(tRun);tRun=null}st.sec=si;st.idx=qi;render()}
+function step(d){const s=SECS[st.sec];let si=st.sec,qi=st.idx+d;if(qi>=s.qs.length){si++;qi=0}if(qi<0){si--;qi=si>=0?SECS[si].qs.length-1:0}if(si<0||si>=SECS.length)return;go(si,qi)}
+function answer(i){const q=SECS[st.sec].qs[st.idx];if(q.n in st.ans)return;st.ans[q.n]=i;render()}
+function tick(){tLeft=Math.max(0,tLeft-1);const c=$('clock'),b=$('barI');if(c){c.textContent=tLeft?fmt(tLeft):'Time';c.classList.toggle('done',!tLeft)}if(b)b.style.width=tLeft/TOTAL*100+'%';if(!tLeft){clearInterval(tRun);tRun=null;renderMove()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c!==undefined&&t.classList.contains('ch'))answer(+t.dataset.c);
+  else if(t.classList.contains('cell'))go(+t.dataset.s,+t.dataset.i);
+  else if(t.classList.contains('tab'))go(+t.dataset.s,0);
+  else if(t.id==='prev')step(-1);
+  else if(t.id==='next')step(1);
+  else if(t.id==='redo'){delete st.ans[SECS[st.sec].qs[st.idx].n];render()}
+  else if(t.id==='bigBtn'){st.big=!st.big;renderHead()}
+  else if(t.id==='resetAll'){st.ans={};tLeft=TOTAL;if(tRun){clearInterval(tRun);tRun=null}render()}
+  else if(t.id==='tGo'){if(tRun){clearInterval(tRun);tRun=null}else if(tLeft>0){tRun=setInterval(tick,1000)}renderMove()}
+  else if(t.id==='tReset'){if(tRun){clearInterval(tRun);tRun=null}tLeft=TOTAL;renderMove()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){step(1);return}
+  if(e.key==='ArrowLeft'){step(-1);return}
+  const q=SECS[st.sec].qs[st.idx],k=e.key.toUpperCase(),i=LET(q.n).indexOf(k);
+  if(i>=0)answer(i);
+});
+render();
+}
+</script>
+</body>
+</html>
