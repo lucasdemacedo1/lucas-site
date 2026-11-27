@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACT English Drills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, used live in a tutoring session
+   IDEA an editor's galley proof marked in blue pencil: underlined, numbered passages like the test booklet
+   PICTURE the drill itself, plus a 21-cell score strip in the header that fills in blue/red as he answers
+   COLOUR white paper, editor's blue band, correction red for misses, pale highlighter on the active underline
+   TYPE Figtree for the interface, Source Serif 4 for passages
+   LAYOUT laptop: blue header with title left and score strip right; tabs; strategy card left, passage + question right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);--band:light-dark(#2340ff,#1c2a92);--blue:light-dark(#2340ff,#8196ff);--red:light-dark(#d4261f,#ff7a70);--paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--hi:light-dark(#fff0a0,#544a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.sub{margin:0;opacity:.9;max-width:52ch}
+.tools{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tools button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600}
+.tools button:hover{background:rgba(255,255,255,.26)}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.score b{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.score span{opacity:.9}
+.strip{display:flex;gap:10px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:5px}
+.grp small{font-size:13px;opacity:.85;white-space:nowrap}
+.cells{display:flex;gap:4px}
+.cell{width:30px;height:38px;border-radius:5px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13px;font-weight:600;padding:0;display:grid;place-items:center}
+.cell.ok{background:#fff;color:#2340ff;border-color:#fff}
+.cell.no{background:#ff5a4f;border-color:#ff5a4f}
+.cell.cur{box-shadow:0 0 0 3px #fff0a0}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.tab{flex:none;border:0;background:none;padding:14px 14px 12px;min-height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tab em{font-style:normal;font-weight:400;font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.move{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:72px}
+.move h2{font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.move .kind{color:var(--blue);font-weight:700;margin:0 0 12px;font-size:15px}
+.move p{margin:0 0 12px}
+.move .trap{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;margin:0}
+.timer{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.clock.done{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.passage{font:19px/1.7 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.passage h4{font:700 18px/1.3 Figtree,sans-serif;margin:0 0 10px}
+.passage p{margin:0 0 12px}
+.passage p:last-child{margin:0}
+.ul u{text-decoration-thickness:2px;text-underline-offset:4px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:22px;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1 Figtree,sans-serif;margin-left:4px;vertical-align:2px;padding:0 3px}
+.ul{opacity:.55}
+.ul.on{opacity:1}
+.ul.on u{background:var(--hi);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sn{font:700 14px Figtree,sans-serif;color:var(--blue)}
+.pt{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px Figtree,sans-serif;vertical-align:2px}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;color:var(--mut);font-size:15px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px;text-wrap:pretty}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px 10px 10px;min-height:58px;font-size:17px}
+.ch:hover{border-color:var(--blue)}
+.ch .l{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ch.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.ch.ok .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.ch.no .l{background:var(--red);border-color:var(--red);color:#fff}
+.ch.dim{opacity:.55}
+.fb{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:18px}
+.fb.bad{border-left-color:var(--red)}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.navq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.note{color:var(--mut);font-size:14px;margin:26px 0 0}
+.big .passage{font-size:24px}
+.big .stem{font-size:25px}
+.big .ch{font-size:21px}
+.big .fb p{font-size:19px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.move{position:static}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.passage{font-size:17px;padding:18px}.stem{font-size:18px}.cell{width:26px;height:34px}.strip{gap:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>ACT English Drills</h1>
+    <p class="sub">Production of Writing and Knowledge of Language. 21 original questions in ACT format, one drill per move.</p>
+    <div class="tools"><button id="bigBtn" type="button">Larger text</button><button id="resetAll" type="button">Reset all answers</button></div>
+  </div>
+  <div>
+    <div class="score"><b id="score">0/21</b><span id="scoreLbl">correct so far</span></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main class="band"><div class="wrap">
+  <aside class="move" id="move"></aside>
+  <section id="work"></section>
+</div>
+<p class="note wrap">Original practice questions written for this lesson in the style of the ACT English test. They are not official ACT items. Keys: A–D or F–J to answer, ← → to move.</p>
+</main>
+<script>
+{
+const U=(n,t)=>`<span class="ul" data-n="${n}"><u>${t}</u><b class="num">${n}</b></span>`;
+const S=n=>`<b class="sn">[${n}]</b>`;
+const PT=l=>`<b class="pt">${l}</b>`;
+const TRANS='Which choice provides the most logical transition?';
+const BIKE=`<p>${S(1)} Ms. Alvarez opened her bike repair shop in a former laundromat on Grant Street. ${S(2)} She charges teenagers nothing for repairs ${U(9,'if they help fix their own bikes.')} ${S(3)} Over the past five years, more than three hundred students have learned to true a wheel and adjust brakes at her workbench. ${PT('A')} ${S(4)} Several of them now work part-time at the shop.</p>`;
+const SEED=`<p>${S(1)} The first step is to collect seeds from the healthiest plants at the end of the season. ${S(2)} Gardeners then dry these seeds on window screens for about a week. ${S(3)} Saving seeds from your own garden takes only a few simple steps. ${S(4)} Once dry, the seeds go into labeled paper envelopes for the winter.</p>`;
+const KITE=`<p>${S(1)} Each spring, the town of Port Ellis holds a kite festival on its north beach. ${S(2)} These range from simple diamonds to dragons more than forty feet long. ${S(3)} Hundreds of families arrive before sunrise to claim a spot on the sand. ${S(4)} By noon, the sky above the water is crowded with kites.</p>`;
+const MARKET=`<h4>The Night Market on Harlow Street</h4><p>Every Friday from May through September, the parking lot behind the Harlow Street post office turns into a night market. Vendors arrive around five o'clock, unfolding tables and stringing lights between the lampposts. ${U(16,'The post office, a brick building, was built in 1962 and renovated in 1998.')}</p><p>The market started small. In its first summer, only six vendors signed up. ${U(17,'Consequently,')} the waiting list had grown to more than forty names.</p><p>Food stalls line the north edge of the lot, where the smell of grilled corn ${U(18,'drifts and floats')} across the crowd. The market's organizer, Ruth Okafor, ${U(19,'is super into')} keeping booth fees low so that families can afford to sell there.</p><p>By eight o'clock, a local band is usually playing near the entrance. ${PT('B')} Some nights, the crowd stays until the lights come down at ten.</p>`;
+
+const SECS=[
+{id:'warm',tab:'Warm-up',kind:'Knowledge of Language',title:'Cut what repeats',rule:'If two words say the same thing, one has to go. When every choice is grammatical, the shortest one that keeps the meaning usually wins.',trap:'Also match the tone. A formal passage never takes slang, however natural it sounds.',qs:[
+{n:1,ctx:`<p>The art club spent three weekends on the mural, and the volunteers ${U(1,'worked together collaboratively')} to finish it before the festival.</p>`,stem:'Which choice is most concise without changing the meaning of the sentence?',ch:['NO CHANGE','collaborated jointly together','worked together','worked, in a collaborative way, together'],a:2,why:'"Together" and "collaboratively" say the same thing. C keeps the meaning in the fewest words. B and D still repeat the idea.'},
+{n:2,ctx:`<p>By the time most of the town wakes up, the bakery on Fifth Street has been running its ovens since ${U(2,'4 a.m. in the morning.')}</p>`,stem:'Which choice is most concise without changing the meaning of the sentence?',ch:['NO CHANGE','4 a.m.','4 a.m., early in the day.','the early hour of 4 a.m. in the morning.'],a:1,why:'"a.m." already means morning, so "in the morning" repeats it. Every other choice adds words that say nothing new.'},
+{n:3,ctx:`<p>The committee's report was thorough and carefully researched, but its conclusions ${U(3,'were kind of a bummer for')} local farmers who had hoped for new irrigation funding.</p>`,stem:'Which choice is most consistent with the formal tone of the sentence?',ch:['NO CHANGE','were a real letdown for','totally let down','were discouraging for'],a:3,why:'The sentence is formal ("thorough and carefully researched"). "Kind of a bummer," "a real letdown," and "totally" are all casual. Only D matches the register.'}]},
+{id:'trans',tab:'Transitions',kind:'Production of Writing',title:'Label it, then choose',rule:'Cover the choices. Name how the two sentences relate: contrast, cause, more of the same, example, or time. Then find the word that does that job.',trap:'Synonym twins: if two choices mean the same thing, neither can be the answer.',qs:[
+{n:4,ctx:`<p>Maya practiced the sonata every evening for three weeks. ${U(4,'Therefore,')} she froze during the opening bars of the recital.</p>`,stem:TRANS,ch:['NO CHANGE','Similarly,','Even so,','In addition,'],a:2,why:'Practicing a lot and then freezing is a contrast: the second sentence goes against what you\'d expect. "Therefore" signals cause, which is backwards here. "Even so" signals the contrast.'},
+{n:5,ctx:`<p>Rainfall in the valley dropped by half over the decade. ${U(5,'However,')} many farmers switched to drought-resistant crops.</p>`,stem:TRANS,ch:['NO CHANGE','As a result,','Nonetheless,','On the other hand,'],a:1,why:'Less rain caused the switch, so the relationship is cause and effect. "However," "Nonetheless," and "On the other hand" all signal contrast. Three choices that mean the same thing are all wrong.'},
+{n:6,ctx:`<p>The town library now lends far more than books. ${U(6,'For instance,')} patrons can check out telescopes, sewing machines, and even fishing rods.</p>`,stem:TRANS,ch:['NO CHANGE','Instead,','Meanwhile,','Consequently,'],a:0,why:'The second sentence lists examples of "more than books," so "For instance" is right. NO CHANGE is a real answer. Don\'t change something that already works.'},
+{n:7,ctx:`<p>The old bridge closed for repairs in the spring of 2019. ${U(7,'Furthermore,')} commuters relied on a small ferry to cross the river.</p>`,stem:TRANS,ch:['NO CHANGE','Likewise,','In contrast,','In the meantime,'],a:3,why:'The ferry was used while the bridge was closed. That is a time relationship. "Furthermore" and "Likewise" just add a similar point, and nothing here is being contrasted.'}]},
+{id:'add',tab:'Add / Delete',kind:'Production of Writing',title:'Yes or no first, then the reason',rule:'Say the paragraph\'s point in about five words. Decide whether the sentence serves that point. Only then read the reasons, and pick the one that is both true and relevant.',trap:'True but irrelevant: wrong answers often say something accurate about the sentence that has nothing to do with the paragraph\'s point.',qs:[
+{n:8,ctx:BIKE,stem:'The writer is considering adding the following sentence after Sentence 1: "The building\'s previous owner had run the laundromat for more than twenty years." Should the writer make this addition?',ch:['No, because it shifts the focus from the shop and its students to the building\'s past.','Yes, because it explains why the building was available.','Yes, because it shows that the shop has a long history.','No, because it does not explain why the laundromat closed.'],a:0,why:'The point: "free repairs teach teenagers." The laundromat\'s owner is off that point. H is wrong because the laundromat\'s history isn\'t the shop\'s history. J has the right "No" but a reason that doesn\'t matter.'},
+{n:9,ctx:BIKE,stem:'The writer is considering deleting the underlined portion and ending the sentence with a period after "repairs." Should the underlined portion be kept or deleted?',ch:['Kept, because it explains the condition that turns free repairs into lessons, setting up Sentence 3.','Kept, because it shows that the shop earns most of its money from adults.','Deleted, because it repeats information given in Sentence 1.','Deleted, because it contradicts the claim that repairs are free.'],a:0,why:'Without this phrase, Sentence 3 (students learning repair skills) comes out of nowhere. B is never stated. C is false, since Sentence 1 doesn\'t mention it. D is wrong because a condition isn\'t a contradiction.'},
+{n:10,ctx:BIKE,stem:'Suppose the writer\'s goal had been to write a paragraph explaining how to repair a bicycle. Would this paragraph accomplish that goal?',ch:['Yes, because it mentions truing a wheel and adjusting brakes.','Yes, because it shows that Ms. Alvarez is an experienced mechanic.','No, because it says that repairs at the shop are free.','No, because it focuses on the shop\'s role in teaching teenagers rather than on repair steps.'],a:3,why:'Naming a skill isn\'t explaining how to do it. G is never stated. H is true but has nothing to do with the goal. Writer\'s-goal questions are just "Name the point" asked out loud.'}]},
+{id:'place',tab:'Placement',kind:'Production of Writing',title:'Follow the pointer words',rule:'Find words that point backward: this, these, then, the first step, or a name used without introduction. Whatever they point to has to come right before them.',trap:'Read the paragraph in the new order before you commit. If a pointer word has nothing to point to, the order is wrong.',qs:[
+{n:11,ctx:SEED,stem:'For the sake of logic and cohesion, Sentence 3 should be placed:',ch:['where it is now.','before Sentence 1.','after Sentence 1.','after Sentence 4.'],a:1,why:'"The first step" only makes sense once steps have been introduced. Sentence 3 introduces "a few simple steps," so it is the topic sentence and goes first.'},
+{n:12,ctx:KITE,stem:'For the sake of logic and cohesion, Sentence 2 should be placed:',ch:['where it is now.','after Sentence 3.','after Sentence 4.','before Sentence 1.'],a:2,why:'"These" must refer to something that ranges from diamonds to dragons, which means kites. The word "kites" appears only at the end of Sentence 4, so Sentence 2 goes right after it.'}]},
+{id:'best',tab:'Best accomplishes',kind:'Production of Writing',title:'The stem is the goal',rule:'Underline exactly what the question asks for, such as specific evidence, a contrast, or a link back to an earlier idea. Pick the choice that does that, even if another one sounds better.',trap:'Prettier, not better: a vivid choice that doesn\'t do the job in the stem is still wrong.',qs:[
+{n:13,ctx:BIKE,stem:'Which choice, added at Point A, provides the most specific evidence that the program has had a lasting effect on students?',ch:['Many people in town have heard of the shop.','One former student, Darnell Price, now studies mechanical engineering and says the workbench is where he first loved building things.','Riding a bike is a healthy way to get around town.','The shop is open six days a week, from 9 a.m. to 6 p.m.'],a:1,why:'The stem asks for two things: specific, and a lasting effect. B names a student and an outcome years later. A is vague. C is off topic. D is specific but has nothing to do with the effect on students.'},
+{n:14,ctx:KITE,stem:'The writer wants to replace Sentence 1 with a sentence that emphasizes how unexpected the festival\'s popularity has been. Which choice best accomplishes this goal?',ch:['The kite festival takes place every spring on the north beach.','Kites come in many shapes, sizes, and colors.','The north beach in Port Ellis is popular in the summer.','When three friends flew homemade kites on the north beach in 2009, they never imagined their small gathering would one day draw thousands.'],a:3,why:'"Unexpected" is the goal. Only J shows a small start ("three friends") turning into something no one imagined ("thousands"). F is accurate but flat.'},
+{n:15,ctx:SEED,stem:'The writer wants to end the paragraph with a sentence that returns to the idea that saving seeds is simple. Which choice best accomplishes this goal?',ch:['Seeds can also be bought at most hardware stores.','Some seeds, such as those of lettuce, are very small.','With nothing more than a screen and a few envelopes, any gardener can carry this year\'s harvest into next year\'s garden.','Many gardeners grow tomatoes in raised beds.'],a:2,why:'C ties back to "simple" by naming the paragraph\'s only tools (a screen and envelopes) and saying anyone can do it. The others drift away from the paragraph.'}]},
+{id:'timed',tab:'Timed passage',kind:'Mixed review',title:'Put it all together',rule:'Six questions in 4 minutes 15 seconds, which is about 42 seconds each, the real ACT pace. Use all five moves without hints.',trap:'Start the timer, then answer straight through. Review the explanations only after time is up.',timed:true,qs:[
+{n:16,ctx:MARKET,stem:'The writer is considering deleting the underlined sentence. Should it be kept or deleted?',ch:['Kept, because it tells readers how old the building is.','Kept, because it explains why the market uses the parking lot.','Deleted, because it contradicts the claim that the market is held in a parking lot.','Deleted, because it gives details about the building that distract from the paragraph\'s focus on the market.'],a:3,why:'The paragraph is about the market, and the building\'s construction dates have nothing to do with it. F is true but irrelevant. G is never stated in the passage.'},
+{n:17,ctx:MARKET,stem:TRANS,ch:['NO CHANGE','Similarly,','Within two years, however,','For instance,'],a:2,why:'Six vendors at first, then a waiting list of forty: that is a contrast over time. "Consequently" claims that the small start caused the growth, which doesn\'t follow.'},
+{n:18,ctx:MARKET,stem:'Which choice is most concise without changing the meaning of the sentence?',ch:['NO CHANGE','drifts, floating,','floats and drifts along','drifts'],a:3,why:'"Drifts" and "floats" mean the same thing here. J says it once.'},
+{n:19,ctx:MARKET,stem:'Which choice is most consistent with the tone of the passage?',ch:['NO CHANGE','is committed to','is totally all about','kind of cares about'],a:1,why:'The passage is descriptive and plain. "Super into," "totally all about," and "kind of" are slang. B is the only choice in the right register.'},
+{n:20,ctx:MARKET,stem:'Which choice, added at Point B, most effectively shows that the market has become a gathering place for the whole community, not just for shoppers?',ch:['Some vendors now accept credit cards.','Neighbors who never buy anything still come to talk, listen to the music, and watch children chase each other between the tables.','The market closes at ten o\'clock.','Parking is available on several nearby streets.'],a:1,why:'The stem asks for "not just shoppers." G shows people who come without buying anything. The other choices are about shopping logistics.'},
+{n:21,ctx:MARKET,stem:'Suppose the writer\'s goal had been to explain how city governments regulate outdoor markets. Would this essay accomplish that goal?',ch:['No, because it focuses on one market\'s growth and its place in the neighborhood rather than on regulations.','Yes, because it describes when and where the market is held.','Yes, because it names the market\'s organizer.','No, because it says the market is held only in summer.'],a:0,why:'The essay never mentions rules, permits, or the city. Its point is one market\'s growth and its place in the community. D has a "No," but the reason is irrelevant (and not quite accurate, since the market runs May through September).'}]}
+];
+const ALL=SECS.flatMap(s=>s.qs);
+const LET=n=>n%2?['A','B','C','D']:['F','G','H','J'];
+let st={sec:0,idx:0,ans:{},big:false};
+const saved=window.claude?.hot?.data;
+if(saved&&saved.ans)st={...st,...saved};
+window.claude?.hot?.snapshot?.(()=>st);
+const TOTAL=255;let tLeft=TOTAL,tRun=null;
+const $=id=>document.getElementById(id);
+const right=q=>st.ans[q.n]===q.a;
+function renderHead(){
+  const done=ALL.filter(q=>q.n in st.ans).length,ok=ALL.filter(right).length;
+  $('score').textContent=`${ok}/${ALL.length}`;
+  $('scoreLbl').textContent=done?`correct · ${done} answered`:'correct so far';
+  const cur=SECS[st.sec].qs[st.idx].n;
+  $('strip').innerHTML=SECS.map((s,si)=>`<div class="grp"><small>${s.tab}</small><div class="cells">${s.qs.map((q,qi)=>`<button type="button" class="cell ${q.n in st.ans?(right(q)?'ok':'no'):''} ${q.n===cur?'cur':''}" data-s="${si}" data-i="${qi}" aria-label="Question ${q.n}">${q.n}</button>`).join('')}</div></div>`).join('');
+  $('tabs').innerHTML=SECS.map((s,si)=>{const a=s.qs.filter(q=>q.n in st.ans).length,k=s.qs.filter(right).length;return `<button type="button" class="tab" role="tab" aria-selected="${si===st.sec}" data-s="${si}">${s.tab}<em>${a?k+'/'+s.qs.length:s.qs.length+' Qs'}</em></button>`}).join('');
+  document.documentElement.classList.toggle('big',st.big);
+  $('bigBtn').textContent=st.big?'Normal text':'Larger text';
+}
+function fmt(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function renderMove(){
+  const s=SECS[st.sec];
+  let h=`<p class="kind">${s.kind}</p><h2>${s.title}</h2><p>${s.rule}</p><p class="trap">${s.trap}</p>`;
+  if(s.timed)h+=`<div class="timer"><div class="clock ${tLeft===0?'done':''}" id="clock">${tLeft===0?'Time':fmt(tLeft)}</div><div class="bar"><i id="barI" style="width:${tLeft/TOTAL*100}%"></i></div><div class="btns"><button type="button" class="btn pri" id="tGo">${tRun?'Pause':(tLeft<TOTAL&&tLeft>0?'Resume':'Start 4:15')}</button><button type="button" class="btn" id="tReset">Reset timer</button></div></div>`;
+  $('move').innerHTML=h;
+}
+function renderWork(){
+  const s=SECS[st.sec],q=s.qs[st.idx],L=LET(q.n),got=st.ans[q.n],done=got!==undefined;
+  const ch=q.ch.map((c,i)=>{let cls='ch';if(done){if(i===q.a)cls+=' ok';else if(i===got)cls+=' no';else cls+=' dim'}return `<button type="button" class="${cls}" data-c="${i}" ${done?'aria-disabled="true"':''}><span class="l">${L[i]}</span><span>${c}</span></button>`}).join('');
+  const fb=done?`<div class="fb ${got===q.a?'':'bad'}"><strong>${got===q.a?'Correct.':`Not quite. The answer is ${L[q.a]}.`}</strong><p>${q.why}</p></div>`:'';
+  const last=st.sec===SECS.length-1&&st.idx===s.qs.length-1,first=st.sec===0&&st.idx===0;
+  $('work').innerHTML=`<div class="passage" id="pass">${q.ctx}</div><div class="qhead"><span>Question ${q.n} · ${st.idx+1} of ${s.qs.length} in ${s.tab}</span>${done?'<button type="button" class="btn" id="redo">Try again</button>':''}</div><p class="stem">${q.stem}</p><div class="choices">${ch}</div>${fb}<div class="navq"><button type="button" class="btn" id="prev" ${first?'disabled':''}>← Previous</button><button type="button" class="btn pri" id="next" ${last?'disabled':''}>${st.idx===s.qs.length-1?'Next drill →':'Next →'}</button></div>`;
+  for(const u of $('pass').querySelectorAll('.ul'))u.classList.toggle('on',+u.dataset.n===q.n);
+  if(!$('pass').querySelector('.ul.on'))for(const u of $('pass').querySelectorAll('.ul'))u.style.opacity='.55';
+}
+function render(){renderHead();renderMove();renderWork()}
+function go(si,qi){if(si!==st.sec&&tRun){clearInterval(tRun);tRun=null}st.sec=si;st.idx=qi;render()}
+function step(d){const s=SECS[st.sec];let si=st.sec,qi=st.idx+d;if(qi>=s.qs.length){si++;qi=0}if(qi<0){si--;qi=si>=0?SECS[si].qs.length-1:0}if(si<0||si>=SECS.length)return;go(si,qi)}
+function answer(i){const q=SECS[st.sec].qs[st.idx];if(q.n in st.ans)return;st.ans[q.n]=i;render()}
+function tick(){tLeft=Math.max(0,tLeft-1);const c=$('clock'),b=$('barI');if(c){c.textContent=tLeft?fmt(tLeft):'Time';c.classList.toggle('done',!tLeft)}if(b)b.style.width=tLeft/TOTAL*100+'%';if(!tLeft){clearInterval(tRun);tRun=null;renderMove()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c!==undefined&&t.classList.contains('ch'))answer(+t.dataset.c);
+  else if(t.classList.contains('cell'))go(+t.dataset.s,+t.dataset.i);
+  else if(t.classList.contains('tab'))go(+t.dataset.s,0);
+  else if(t.id==='prev')step(-1);
+  else if(t.id==='next')step(1);
+  else if(t.id==='redo'){delete st.ans[SECS[st.sec].qs[st.idx].n];render()}
+  else if(t.id==='bigBtn'){st.big=!st.big;renderHead()}
+  else if(t.id==='resetAll'){st.ans={};tLeft=TOTAL;if(tRun){clearInterval(tRun);tRun=null}render()}
+  else if(t.id==='tGo'){if(tRun){clearInterval(tRun);tRun=null}else if(tLeft>0){tRun=setInterval(tick,1000)}renderMove()}
+  else if(t.id==='tReset'){if(tRun){clearInterval(tRun);tRun=null}tLeft=TOTAL;renderMove()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){step(1);return}
+  if(e.key==='ArrowLeft'){step(-1);return}
+  const q=SECS[st.sec].qs[st.idx],k=e.key.toUpperCase(),i=LET(q.n).indexOf(k);
+  if(i>=0)answer(i);
+});
+render();
+}
+</script>
+</body>
+</html>
