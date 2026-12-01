@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACT Reading Drills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, used live in a tutoring session
+   IDEA an editor's galley proof marked in blue pencil: underlined, numbered passages like the test booklet
+   PICTURE the drill itself, plus a 21-cell score strip in the header that fills in blue/red as he answers
+   COLOUR white paper, editor's blue band, correction red for misses, pale highlighter on the active underline
+   TYPE Figtree for the interface, Source Serif 4 for passages
+   LAYOUT laptop: blue header with title left and score strip right; tabs; strategy card left, passage + question right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);--band:light-dark(#2340ff,#1c2a92);--blue:light-dark(#2340ff,#8196ff);--red:light-dark(#d4261f,#ff7a70);--paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--hi:light-dark(#fff0a0,#544a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.sub{margin:0;opacity:.9;max-width:52ch}
+.tools{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tools button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600}
+.tools a{display:inline-flex;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600;text-decoration:none}
+.tools a:hover,.tools button:hover{background:rgba(255,255,255,.26)}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.score b{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.score span{opacity:.9}
+.strip{display:flex;gap:10px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:5px}
+.grp small{font-size:13px;opacity:.85;white-space:nowrap}
+.cells{display:flex;gap:4px}
+.cell{width:30px;height:38px;border-radius:5px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13px;font-weight:600;padding:0;display:grid;place-items:center}
+.cell.ok{background:#fff;color:#2340ff;border-color:#fff}
+.cell.no{background:#ff5a4f;border-color:#ff5a4f}
+.cell.cur{box-shadow:0 0 0 3px #fff0a0}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.tab{flex:none;border:0;background:none;padding:14px 14px 12px;min-height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tab em{font-style:normal;font-weight:400;font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.move{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:72px}
+.move h2{font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.move .kind{color:var(--blue);font-weight:700;margin:0 0 12px;font-size:15px}
+.move p{margin:0 0 12px}
+.move .trap{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;margin:0}
+.timer{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.clock.done{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.passage{font:19px/1.7 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.passage h4{font:700 18px/1.3 Figtree,sans-serif;margin:0 0 10px}
+.passage p{margin:0 0 12px}
+.passage p:last-child{margin:0}
+.ul u{text-decoration-thickness:2px;text-underline-offset:4px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:22px;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1 Figtree,sans-serif;margin-left:4px;vertical-align:2px;padding:0 3px}
+.ul{opacity:.55}
+.ul.on{opacity:1}
+.ul.on u{background:var(--hi);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sn{font:700 14px Figtree,sans-serif;color:var(--blue)}
+.pt{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px Figtree,sans-serif;vertical-align:2px}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;color:var(--mut);font-size:15px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px;text-wrap:pretty}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px 10px 10px;min-height:58px;font-size:17px}
+.ch:hover{border-color:var(--blue)}
+.ch .l{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ch.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.ch.ok .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.ch.no .l{background:var(--red);border-color:var(--red);color:#fff}
+.ch.dim{opacity:.55}
+.fb{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:18px}
+.fb.bad{border-left-color:var(--red)}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.navq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.note{color:var(--mut);font-size:14px;margin:26px 0 0}
+.big .passage{font-size:24px}
+main .wrap{grid-template-columns:minmax(0,1fr)}
+.move{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:6px 28px;align-items:start}
+.move .kind,.move h2{grid-column:1}
+.move>p:not(.kind),.move .trap,.move .timer{grid-column:2}
+.move .kind+h2+p{grid-row:1/span 2}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start}
+.split .passage{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;font-size:17px;margin:0}
+.big .split .passage{font-size:21px}
+.pn{display:inline-grid;place-items:center;min-width:24px;height:22px;margin-right:8px;border-radius:4px;background:var(--paper);border:1px solid var(--line);color:var(--blue);font:700 13px/1 Figtree,sans-serif;vertical-align:2px}
+.pl{font:700 15px Figtree,sans-serif;color:var(--blue);margin:14px 0 6px!important}
+.dt{border-collapse:collapse;width:100%;margin:4px 0 14px;font:15px/1.4 Figtree,sans-serif}
+.dt th,.dt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.dt th{font-size:13px;color:var(--mut);font-weight:600}
+.dt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.move,.split{grid-template-columns:minmax(0,1fr)}.move>*{grid-column:1!important;grid-row:auto!important}.split .passage{position:static;max-height:none}}
+.big .stem{font-size:25px}
+.big .ch{font-size:21px}
+.big .fb p{font-size:19px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.move{position:static}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.passage{font-size:17px;padding:18px}.stem{font-size:18px}.cell{width:26px;height:34px}.strip{gap:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script src="/act-nav.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>ACT Reading Drills</h1>
+    <p class="sub">Main idea, details and inference, word in context, and a full timed passage. 18 original questions across four passages.</p>
+    <div class="tools"><button id="bigBtn" type="button">Larger text</button><button id="resetAll" type="button">Reset all answers</button></div>
+  </div>
+  <div>
+    <div class="score"><b id="score">0/18</b><span id="scoreLbl">correct so far</span></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main class="band"><div class="wrap">
+  <aside class="move" id="move"></aside>
+  <section id="work"></section>
+</div>
+<p class="note wrap">Original passages and questions written in the style of the ACT reading test. They are not official ACT items. Keys: A–D or F–J to answer, ← → to move.</p>
+</main>
+<script>
+{
+const U=(n,t)=>`<span class="ul" data-n="${n}"><u>${t}</u><b class="num">${n}</b></span>`;
+const S=n=>`<b class="sn">[${n}]</b>`;
+const PT=l=>`<b class="pt">${l}</b>`;
+const P=(n,t)=>`<p><b class="pn">${n}</b>${t}</p>`;
+const LIB=`<h4>Social Science: The Library of Things</h4>${P(1,'For most of the last century, a public library meant one thing: shelves of books, a quiet reading room, and a librarian at the desk who could help you find what you were looking for. Over the past few decades, that picture has changed. Walk into many branches today and you may find a recording studio, a 3D printer, or a shelf of cake pans available to check out.')}${P(2,'Some critics see these additions as a distraction. A library, they argue, should focus on books and leave power drills to hardware stores. If budgets are tight, every dollar spent on a sewing machine is a dollar not spent on the collection.')}${P(3,'Librarians tend to answer that the mission has never been books alone. The idea behind a public library is that people should have access to resources they could not easily afford on their own. A hundred years ago, the most expensive resource most families lacked was a personal collection of books. Today, a family might own dozens of books but have no way to scan a document, borrow a tent for a single camping trip, or try out a keyboard before deciding whether music lessons are worth the cost.')}${P(4,'Seen this way, the cake pans and the recording studio are not departures from the library\'s purpose but extensions of it. The format of what is shared has changed. The principle, that a community is richer when it pools what individuals cannot buy alone, has not.')}`;
+const OCT=`<h4>Natural Science: How an Octopus Changes Color</h4>${P(1,'An octopus resting on a reef can go from mottled brown to pale sand in less than a second. The change is not a slow shift in skin chemistry but a muscular act. Its skin is packed with thousands of chromatophores, tiny elastic sacs of pigment, each ringed by muscles that are wired directly to the nervous system. When the muscles pull, a sac stretches wide and its color spreads across the skin; when they relax, the sac shrinks to a dot that is nearly invisible.')}${P(2,'Chromatophores are only the top layer. Beneath them lie cells that contain no pigment at all but instead reflect light. Some of these cells produce shimmering blues and greens; others scatter light evenly and appear white. By combining the layers, an octopus can produce patterns that pigment alone could not.')}${P(3,'What makes the display puzzling is that most octopuses appear to be colorblind. Their eyes have only one type of light-sensitive cell, which in humans would mean seeing the world in shades of gray. Yet octopuses match the colors of their surroundings with remarkable accuracy.')}${P(4,'Researchers have proposed several explanations. One is that the skin itself may sense light, since light-sensitive proteins similar to those in the eye have been found in the skin of some species. Another is that the unusual shape of the octopus pupil could allow the animal to detect color in a way human eyes cannot. Neither idea has been confirmed, and it is possible that the answer involves both.')}`;
+const BAKE=`<h4>Literary Narrative: Flour Delivery</h4>${P(1,'The bakery opened at five, which meant Nadia\'s grandfather was already gone when she woke. By the time she came downstairs, the apartment smelled of yeast and burnt sugar, and a note waited on the kitchen table in his slanted capitals: FLOUR DELIVERY AT 7. DON\'T LET THEM LEAVE IT IN THE RAIN.')}${P(2,'She had worked the counter every summer since she was twelve, but this was the first summer he had let her handle anything that mattered. She read the note twice, then a third time, as if it might contain more instructions folded inside it.')}${P(3,'At ten to seven she stood in the doorway with her arms crossed, watching the street. The truck came late, its wipers slapping. The driver, a young man with a clipboard, began stacking sacks on the curb. "Inside," Nadia said, and her voice came out sharper than she meant. He looked at her, then at the sky, and carried every sack through the door.')}${P(4,'Afterward she swept the flour dust from the floor and did not tell her grandfather about the moment on the curb. But when he came home that evening and lifted one of the dry sacks, she saw him nod, very slightly, the way he nodded at bread that had risen right.')}`;
+const MAP=`<h4>Humanities: The Map Is Not the World</h4>${P(1,'Every flat map of the world is, in a sense, wrong. The earth is a sphere, and there is no way to flatten a sphere without stretching or tearing it somewhere. Mapmakers must decide what to distort, and those decisions shape how millions of people picture the planet.')}${P(2,'The most familiar world map, the Mercator projection, was designed in 1569 for sailors. Its great advantage is that a straight line drawn on it corresponds to a constant compass heading, which made it invaluable for navigation. The cost is size. The farther a region lies from the equator, the more the Mercator map enlarges it. Greenland appears roughly as large as Africa, though Africa is about fourteen times bigger.')}${P(3,'For navigators, this trade was worth making. The trouble began when the Mercator map left the ship and entered the classroom, where it was used not to plot courses but to show what the world looks like. Generations of students absorbed a picture in which Europe and North America loomed large and much of Africa and South America seemed modest.')}${P(4,'Other projections make different trades. Some preserve area accurately but bend the shapes of continents; others compromise, distorting both a little rather than either a lot. None is perfect, and cartographers increasingly argue that the right question is not which map is correct but which map suits the job at hand.')}${P(5,'That shift is a small lesson in how to read any representation. A map, like a graph or a summary, is always a set of choices. Knowing what was chosen, and what was given up, is part of knowing what you are looking at.')}`;
+
+const SECS=[
+{id:'main',tab:'Main idea',kind:'Key Ideas and Details',title:'Summarize as you go',rule:'After each paragraph, jot a 3–5 word note. The main idea is what all the notes have in common. Purpose questions ask why the author wrote something: to explain, argue, describe, or compare.',trap:'Answers that are true of one paragraph but too narrow for the whole passage, or too broad for it.',qs:[
+{n:1,ctx:LIB,stem:'The main idea of the passage is that:',ch:['public libraries should return to focusing mainly on books.','libraries have become less popular because of new technology.','modern library services extend the library\'s long-standing purpose of sharing resources people can\'t easily afford.','critics and librarians agree that library budgets are too tight.'],a:2,why:'The notes run: libraries changed; critics object; librarians say the mission was never just books; the new services extend the old purpose. C covers all four. A is the critics\' view, which the passage answers. B and D are never said.'},
+{n:2,ctx:LIB,stem:'The main function of the second paragraph is to:',ch:['describe a criticism that the rest of the passage responds to.','provide evidence that libraries are wasting money.','explain how library budgets are created.','introduce the author\'s own view of libraries.'],a:0,why:'Paragraph 2 starts "Some critics," and paragraphs 3–4 answer them. G treats the critics\' claim as proven. J is wrong because the author\'s view comes later and goes the other way.'},
+{n:3,ctx:LIB,stem:'According to the passage, a hundred years ago the most expensive resource most families lacked was:',ch:['a quiet place to read.','access to a librarian.','a musical instrument.','a personal collection of books.'],a:3,why:'Paragraph 3 says it directly: "the most expensive resource most families lacked was a personal collection of books." For "according to the passage" questions, find the line before you answer.'},
+{n:4,ctx:LIB,stem:'The author would most likely agree with which of the following statements?',ch:['Libraries should stop lending books.','Lending tools and equipment is consistent with what libraries have always tried to do.','Hardware stores should partner with libraries.','Libraries were more useful a century ago.'],a:1,why:'Paragraph 4: the new items are "not departures from the library\'s purpose but extensions of it." F and J go much further than the author does, and H is never mentioned.'}]},
+{id:'detail',tab:'Details & inference',kind:'Key Ideas and Details',title:'Prove it with a line',rule:'Every correct answer is backed by words in the passage. Go back, find the line, and match it. An inference is one small step past the text, not a leap.',trap:'Answers that reuse the passage\'s exact words but twist the meaning, and answers that sound reasonable but the passage never says.',qs:[
+{n:5,ctx:OCT,stem:'According to the passage, chromatophores change an octopus\'s color by:',ch:['releasing pigment into the surrounding skin.','reflecting blue and green light.','slowly changing the chemistry of the skin.','stretching and shrinking as muscles pull and relax.'],a:3,why:'Paragraph 1: "When the muscles pull, a sac stretches wide... when they relax, the sac shrinks." B describes the reflecting cells beneath, not chromatophores. C is exactly what paragraph 1 says the change is not.'},
+{n:6,ctx:OCT,stem:'It can reasonably be inferred from paragraph 2 that without its reflecting cells, an octopus would:',ch:['be able to produce fewer kinds of patterns.','be unable to change color at all.','lose its ability to see.','appear completely white.'],a:0,why:'Paragraph 2 says combining layers lets an octopus make "patterns that pigment alone could not." Remove a layer and fewer patterns are possible. G is a leap too far, because the chromatophores still work.'},
+{n:7,ctx:OCT,stem:'The information about the octopus\'s eye in paragraph 3 mainly serves to:',ch:['explain how octopuses see color.','present a puzzle that the final paragraph tries to explain.','show that octopuses see better than humans.','contradict the description of chromatophores.'],a:1,why:'Paragraph 3 calls it "puzzling," and paragraph 4 opens with "Researchers have proposed several explanations." A is wrong because the passage says we don\'t know how they see color.'},
+{n:8,ctx:OCT,stem:'Which statement about the explanations in paragraph 4 is supported by the passage?',ch:['Scientists have proven that octopus skin senses light.','The pupil explanation has been ruled out.','Neither explanation has been confirmed.','Both explanations apply only to humans.'],a:2,why:'The last sentence: "Neither idea has been confirmed." F turns "may sense light" into "proven," which is the classic overstatement trap.'}]},
+{id:'craft',tab:'Craft & structure',kind:'Craft and Structure',title:'Swap and test',rule:'For a word in context, cover the word, predict your own word, then pick the closest match. For a paragraph\'s or detail\'s function, ask what it does: introduce, give an example, shift, contrast, or conclude.',trap:'Picking the most common meaning of a word instead of its meaning in this sentence.',qs:[
+{n:9,ctx:BAKE,stem:'As it is used in paragraph 3, the word sharper most nearly means:',ch:['more intelligent.','more clearly defined.','more forceful.','more accurate.'],a:2,why:'Cover the word: "her voice came out ___ than she meant." The prediction is something like "harsher," so "more forceful" fits. "Sharp" can mean intelligent or clear, but not about a voice in this sentence.'},
+{n:10,ctx:BAKE,stem:'Nadia reads the note "a third time, as if it might contain more instructions folded inside it" (paragraph 2) most likely because she:',ch:['cannot read her grandfather\'s handwriting.','thinks her grandfather forgot something important.','is bored waiting for the truck.','is nervous about doing the job correctly.'],a:3,why:'The sentence before says this is the first summer he let her "handle anything that mattered." Rereading a short note means she wants to get it right. G overreads it, since nothing suggests he forgot something.'},
+{n:11,ctx:BAKE,stem:'The last paragraph mainly serves to:',ch:['suggest that Nadia\'s grandfather quietly approves of how she handled the task.','show that Nadia\'s grandfather is unhappy with her work.','explain why the flour was delivered late.','introduce a new conflict between Nadia and the driver.'],a:0,why:'He lifts a dry sack and nods "the way he nodded at bread that had risen right." That nod is approval, given without words. B gets the tone backward.'},
+{n:12,ctx:BAKE,stem:'Comparing the grandfather\'s nod to the way "he nodded at bread that had risen right" suggests that:',ch:['he cares more about bread than about Nadia.','he did not notice that the sacks were dry.','his approval is understated and reserved for work done well.','he plans to teach Nadia to bake.'],a:2,why:'Bread that has "risen right" is a job done properly, and the nod is "very slightly." The comparison says his praise is small and earned. F reads the comparison too literally.'}]},
+{id:'timed',tab:'Timed passage',kind:'Mixed review',title:'One passage at full pace',rule:'Six questions in 6 minutes 40 seconds, the real ACT pace of about 67 seconds per question. Spend about 3 minutes reading with margin notes, then answer.',trap:'Start the timer, read once, and answer straight through. Review the explanations only after time is up.',timed:true,qs:[
+{n:13,ctx:MAP,stem:'Which statement best expresses the central idea of the passage?',ch:['The Mercator projection should no longer be used for any purpose.','Greenland is much larger than most people think.','Sailors in the 1500s needed better maps.','Every world map involves trade-offs, so readers should know what a map was designed to do.'],a:3,why:'The passage opens with "every flat map... is wrong" and ends with "Knowing what was chosen... is part of knowing what you are looking at." A goes too far, since paragraph 3 says the trade was worth it for navigators. B is backward: Greenland is smaller than it looks.'},
+{n:14,ctx:MAP,stem:'According to the passage, the main advantage of the Mercator projection for sailors was that:',ch:['a straight line on it matched a constant compass heading.','it showed the true sizes of continents.','it was the first map to include Greenland.','it could be printed easily.'],a:0,why:'Paragraph 2: "a straight line drawn on it corresponds to a constant compass heading." G is the opposite of the map\'s known weakness.'},
+{n:15,ctx:MAP,stem:'The third paragraph mainly serves to:',ch:['argue that sailors misunderstood the map.','describe how the map was first drawn.','explain how the map came to be used in a setting it wasn\'t designed for, and the effect of that use.','compare the Mercator map with other projections.'],a:2,why:'Paragraph 3 moves the map "from the ship" to "the classroom" and shows the result: a distorted picture of the world. D is wrong because the comparison with other projections comes in paragraph 4.'},
+{n:16,ctx:MAP,stem:'As it is used in paragraph 3, the word loomed most nearly means:',ch:['threatened.','appeared large.','waited.','wove.'],a:1,why:'Europe and North America "loomed large" while Africa and South America "seemed modest." The contrast is about size. "Threatened" is a common meaning of "loom" but doesn\'t fit here.'},
+{n:17,ctx:MAP,stem:'The author most likely mentions "a graph or a summary" in the last paragraph to:',ch:['suggest that maps are less reliable than graphs.','introduce a new topic.','criticize cartographers.','extend the passage\'s point about maps to other kinds of representations.'],a:3,why:'"A map, like a graph or a summary, is always a set of choices." The word "like" signals that the lesson applies more broadly. A invents a comparison the passage never makes.'},
+{n:18,ctx:MAP,stem:'Based on the passage, how does Africa\'s actual size compare with Greenland\'s?',ch:['They are about the same size.','Africa is about fourteen times larger.','Greenland is about fourteen times larger.','Africa is about twice as large.'],a:1,why:'Paragraph 2: "Africa is about fourteen times bigger." F is how they look on the Mercator map, not how they actually are.'}]}
+];
+const ALL=SECS.flatMap(s=>s.qs);
+const LET=n=>n%2?['A','B','C','D']:['F','G','H','J'];
+let st={sec:0,idx:0,ans:{},big:false};
+const saved=window.claude?.hot?.data;
+if(saved&&saved.ans)st={...st,...saved};
+window.claude?.hot?.snapshot?.(()=>st);
+const TOTAL=400;let tLeft=TOTAL,tRun=null;
+const $=id=>document.getElementById(id);
+const right=q=>st.ans[q.n]===q.a;
+function renderHead(){
+  const done=ALL.filter(q=>q.n in st.ans).length,ok=ALL.filter(right).length;
+  $('score').textContent=`${ok}/${ALL.length}`;
+  $('scoreLbl').textContent=done?`correct · ${done} answered`:'correct so far';
+  const cur=SECS[st.sec].qs[st.idx].n;
+  $('strip').innerHTML=SECS.map((s,si)=>`<div class="grp"><small>${s.tab}</small><div class="cells">${s.qs.map((q,qi)=>`<button type="button" class="cell ${q.n in st.ans?(right(q)?'ok':'no'):''} ${q.n===cur?'cur':''}" data-s="${si}" data-i="${qi}" aria-label="Question ${q.n}">${q.n}</button>`).join('')}</div></div>`).join('');
+  $('tabs').innerHTML=SECS.map((s,si)=>{const a=s.qs.filter(q=>q.n in st.ans).length,k=s.qs.filter(right).length;return `<button type="button" class="tab" role="tab" aria-selected="${si===st.sec}" data-s="${si}">${s.tab}<em>${a?k+'/'+s.qs.length:s.qs.length+' Qs'}</em></button>`}).join('');
+  document.documentElement.classList.toggle('big',st.big);
+  $('bigBtn').textContent=st.big?'Normal text':'Larger text';
+}
+function fmt(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function renderMove(){
+  const s=SECS[st.sec];
+  let h=`<p class="kind">${s.kind}</p><h2>${s.title}</h2><p>${s.rule}</p><p class="trap">${s.trap}</p>`;
+  if(s.timed)h+=`<div class="timer"><div class="clock ${tLeft===0?'done':''}" id="clock">${tLeft===0?'Time':fmt(tLeft)}</div><div class="bar"><i id="barI" style="width:${tLeft/TOTAL*100}%"></i></div><div class="btns"><button type="button" class="btn pri" id="tGo">${tRun?'Pause':(tLeft<TOTAL&&tLeft>0?'Resume':'Start '+fmt(TOTAL))}</button><button type="button" class="btn" id="tReset">Reset timer</button></div></div>`;
+  $('move').innerHTML=h;
+}
+function renderWork(){
+  const s=SECS[st.sec],q=s.qs[st.idx],L=LET(q.n),got=st.ans[q.n],done=got!==undefined;
+  const ch=q.ch.map((c,i)=>{let cls='ch';if(done){if(i===q.a)cls+=' ok';else if(i===got)cls+=' no';else cls+=' dim'}return `<button type="button" class="${cls}" data-c="${i}" ${done?'aria-disabled="true"':''}><span class="l">${L[i]}</span><span>${c}</span></button>`}).join('');
+  const fb=done?`<div class="fb ${got===q.a?'':'bad'}"><strong>${got===q.a?'Correct.':`Not quite. The answer is ${L[q.a]}.`}</strong><p>${q.why}</p></div>`:'';
+  const last=st.sec===SECS.length-1&&st.idx===s.qs.length-1,first=st.sec===0&&st.idx===0;
+  const prevP=$('pass'),keepTop=prevP&&prevP.dataset.k===s.id?prevP.scrollTop:0;
+  $('work').innerHTML=`<div class="split"><div class="passage" id="pass" data-k="${s.id}" tabindex="0">${q.ctx}</div><div class="qcol"><div class="qhead"><span>Question ${q.n} · ${st.idx+1} of ${s.qs.length} in ${s.tab}</span>${done?'<button type="button" class="btn" id="redo">Try again</button>':''}</div><p class="stem">${q.stem}</p><div class="choices">${ch}</div>${fb}<div class="navq"><button type="button" class="btn" id="prev" ${first?'disabled':''}>← Previous</button><button type="button" class="btn pri" id="next" ${last?'disabled':''}>${st.idx===s.qs.length-1?'Next drill →':'Next →'}</button></div></div></div>`;
+  $('pass').scrollTop=keepTop;
+  for(const u of $('pass').querySelectorAll('.ul'))u.classList.toggle('on',+u.dataset.n===q.n);
+  if(!$('pass').querySelector('.ul.on'))for(const u of $('pass').querySelectorAll('.ul'))u.style.opacity='.55';
+}
+function render(){renderHead();renderMove();renderWork()}
+function go(si,qi){if(si!==st.sec&&tRun){clearInterval(tRun);tRun=null}st.sec=si;st.idx=qi;render()}
+function step(d){const s=SECS[st.sec];let si=st.sec,qi=st.idx+d;if(qi>=s.qs.length){si++;qi=0}if(qi<0){si--;qi=si>=0?SECS[si].qs.length-1:0}if(si<0||si>=SECS.length)return;go(si,qi)}
+function answer(i){const q=SECS[st.sec].qs[st.idx];if(q.n in st.ans)return;st.ans[q.n]=i;render()}
+function tick(){tLeft=Math.max(0,tLeft-1);const c=$('clock'),b=$('barI');if(c){c.textContent=tLeft?fmt(tLeft):'Time';c.classList.toggle('done',!tLeft)}if(b)b.style.width=tLeft/TOTAL*100+'%';if(!tLeft){clearInterval(tRun);tRun=null;renderMove()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c!==undefined&&t.classList.contains('ch'))answer(+t.dataset.c);
+  else if(t.classList.contains('cell'))go(+t.dataset.s,+t.dataset.i);
+  else if(t.classList.contains('tab'))go(+t.dataset.s,0);
+  else if(t.id==='prev')step(-1);
+  else if(t.id==='next')step(1);
+  else if(t.id==='redo'){delete st.ans[SECS[st.sec].qs[st.idx].n];render()}
+  else if(t.id==='bigBtn'){st.big=!st.big;renderHead()}
+  else if(t.id==='resetAll'){st.ans={};tLeft=TOTAL;if(tRun){clearInterval(tRun);tRun=null}render()}
+  else if(t.id==='tGo'){if(tRun){clearInterval(tRun);tRun=null}else if(tLeft>0){tRun=setInterval(tick,1000)}renderMove()}
+  else if(t.id==='tReset'){if(tRun){clearInterval(tRun);tRun=null}tLeft=TOTAL;renderMove()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){step(1);return}
+  if(e.key==='ArrowLeft'){step(-1);return}
+  const q=SECS[st.sec].qs[st.idx],k=e.key.toUpperCase(),i=LET(q.n).indexOf(k);
+  if(i>=0)answer(i);
+});
+render();
+}
+</script>
+</body>
+</html>

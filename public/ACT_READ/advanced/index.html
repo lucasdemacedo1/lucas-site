@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACT Reading Drills: Advanced</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, used live in a tutoring session
+   IDEA an editor's galley proof marked in blue pencil: underlined, numbered passages like the test booklet
+   PICTURE the drill itself, plus a 21-cell score strip in the header that fills in blue/red as he answers
+   COLOUR white paper, editor's blue band, correction red for misses, pale highlighter on the active underline
+   TYPE Figtree for the interface, Source Serif 4 for passages
+   LAYOUT laptop: blue header with title left and score strip right; tabs; strategy card left, passage + question right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);--band:light-dark(#2340ff,#1c2a92);--blue:light-dark(#2340ff,#8196ff);--red:light-dark(#d4261f,#ff7a70);--paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--hi:light-dark(#fff0a0,#544a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.sub{margin:0;opacity:.9;max-width:52ch}
+.tools{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tools button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600}
+.tools a{display:inline-flex;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600;text-decoration:none}
+.tools a:hover,.tools button:hover{background:rgba(255,255,255,.26)}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.score b{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.score span{opacity:.9}
+.strip{display:flex;gap:10px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:5px}
+.grp small{font-size:13px;opacity:.85;white-space:nowrap}
+.cells{display:flex;gap:4px}
+.cell{width:30px;height:38px;border-radius:5px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13px;font-weight:600;padding:0;display:grid;place-items:center}
+.cell.ok{background:#fff;color:#2340ff;border-color:#fff}
+.cell.no{background:#ff5a4f;border-color:#ff5a4f}
+.cell.cur{box-shadow:0 0 0 3px #fff0a0}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.tab{flex:none;border:0;background:none;padding:14px 14px 12px;min-height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tab em{font-style:normal;font-weight:400;font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.move{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:72px}
+.move h2{font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.move .kind{color:var(--blue);font-weight:700;margin:0 0 12px;font-size:15px}
+.move p{margin:0 0 12px}
+.move .trap{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;margin:0}
+.timer{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.clock.done{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.passage{font:19px/1.7 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.passage h4{font:700 18px/1.3 Figtree,sans-serif;margin:0 0 10px}
+.passage p{margin:0 0 12px}
+.passage p:last-child{margin:0}
+.ul u{text-decoration-thickness:2px;text-underline-offset:4px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:22px;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1 Figtree,sans-serif;margin-left:4px;vertical-align:2px;padding:0 3px}
+.ul{opacity:.55}
+.ul.on{opacity:1}
+.ul.on u{background:var(--hi);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sn{font:700 14px Figtree,sans-serif;color:var(--blue)}
+.pt{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px Figtree,sans-serif;vertical-align:2px}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;color:var(--mut);font-size:15px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px;text-wrap:pretty}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px 10px 10px;min-height:58px;font-size:17px}
+.ch:hover{border-color:var(--blue)}
+.ch .l{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ch.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.ch.ok .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.ch.no .l{background:var(--red);border-color:var(--red);color:#fff}
+.ch.dim{opacity:.55}
+.fb{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:18px}
+.fb.bad{border-left-color:var(--red)}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.navq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.note{color:var(--mut);font-size:14px;margin:26px 0 0}
+.big .passage{font-size:24px}
+main .wrap{grid-template-columns:minmax(0,1fr)}
+.move{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:6px 28px;align-items:start}
+.move .kind,.move h2{grid-column:1}
+.move>p:not(.kind),.move .trap,.move .timer{grid-column:2}
+.move .kind+h2+p{grid-row:1/span 2}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start}
+.split .passage{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;font-size:17px;margin:0}
+.big .split .passage{font-size:21px}
+.pn{display:inline-grid;place-items:center;min-width:24px;height:22px;margin-right:8px;border-radius:4px;background:var(--paper);border:1px solid var(--line);color:var(--blue);font:700 13px/1 Figtree,sans-serif;vertical-align:2px}
+.pl{font:700 15px Figtree,sans-serif;color:var(--blue);margin:14px 0 6px!important}
+.dt{border-collapse:collapse;width:100%;margin:4px 0 14px;font:15px/1.4 Figtree,sans-serif}
+.dt th,.dt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.dt th{font-size:13px;color:var(--mut);font-weight:600}
+.dt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.move,.split{grid-template-columns:minmax(0,1fr)}.move>*{grid-column:1!important;grid-row:auto!important}.split .passage{position:static;max-height:none}}
+.big .stem{font-size:25px}
+.big .ch{font-size:21px}
+.big .fb p{font-size:19px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.move{position:static}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.passage{font-size:17px;padding:18px}.stem{font-size:18px}.cell{width:26px;height:34px}.strip{gap:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script src="/act-nav.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>ACT Reading Drills: Advanced</h1>
+    <p class="sub">The 30–36 level: paired passages, the author's real position, narrator and craft, and a science passage with a data table. 18 original questions.</p>
+    <div class="tools"><button id="bigBtn" type="button">Larger text</button><button id="resetAll" type="button">Reset all answers</button></div>
+  </div>
+  <div>
+    <div class="score"><b id="score">0/18</b><span id="scoreLbl">correct so far</span></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main class="band"><div class="wrap">
+  <aside class="move" id="move"></aside>
+  <section id="work"></section>
+</div>
+<p class="note wrap">Original passages and questions written in the style of the ACT reading test. They are not official ACT items. Keys: A–D or F–J to answer, ← → to move.</p>
+</main>
+<script>
+{
+const U=(n,t)=>`<span class="ul" data-n="${n}"><u>${t}</u><b class="num">${n}</b></span>`;
+const S=n=>`<b class="sn">[${n}]</b>`;
+const PT=l=>`<b class="pt">${l}</b>`;
+const P=(n,t)=>`<p><b class="pn">${n}</b>${t}</p>`;
+const PAIR=`<h4>Paired passages: Notes by Hand or by Laptop</h4><p class="pl">Passage A</p>${P(1,'When students take notes on laptops, they tend to type quickly enough to capture a lecture nearly word for word. That sounds like an advantage, but it may be the opposite. A student writing by hand cannot keep up with the speaker, so she is forced to decide what matters and put it in her own words. That act of choosing and rephrasing is itself a form of learning. One widely cited study found that students who took notes by hand answered conceptual questions better than those who typed. The slower tool, in other words, may make for the faster mind.')}<p class="pl">Passage B</p>${P(2,'The case for handwritten notes has an appealing simplicity: slow down, think more. But the evidence is less tidy than the headlines suggest. Later attempts to repeat the best-known study produced mixed results, and the advantage of handwriting often shrank or disappeared. What seems to matter is not the tool but the habit. A student who types a lecture word for word learns little; so does a student who copies slides by hand. A student who pauses to summarize, on paper or on a screen, tends to remember more. Telling students to put away their laptops treats the symptom. Teaching them how to take notes treats the cause.')}`;
+const ROAD=`<h4>Social Science: The Extra Lane</h4>${P(1,'For most of the twentieth century, the response to a crowded highway was straightforward: build more lanes. If a road carried more cars than it was designed for, the solution seemed obvious, and engineers, planners, and drivers largely agreed on it.')}${P(2,'The difficulty is that new lanes rarely stay uncrowded for long. When a highway becomes faster, trips that people once avoided start to seem reasonable. Some commuters who took the train switch to the car; some who traveled at off-peak hours move back to rush hour; some families decide that a house farther from work is now within reach. Within a few years, the wider road is often about as congested as the old one. Economists call this pattern induced demand.')}${P(3,'None of this means that road building is always a mistake. A new road may serve a growing region, connect places that had no good route, or make deliveries more reliable. What it rarely does is the thing it is most often promised to do: make rush hour permanently easier.')}${P(4,'The more useful question, then, is not how to fit more cars on the road but how to give people reasons to make fewer car trips at the busiest times. Pricing busy roads, improving transit, and allowing housing near jobs all attack congestion from the side of demand rather than supply. They are harder to explain at a ribbon-cutting. They are also more likely to work.')}`;
+const BOX=`<h4>Literary Narrative: Receipts</h4>${P(1,'My mother kept every receipt. They lived in a shoebox on top of the refrigerator, sorted by month and bound with rubber bands that dried out and snapped every few years, at which point she replaced them without comment. As a teenager I found the box embarrassing, the way I found most things about her embarrassing: the careful handwriting on the grocery list, the coupons, the way she counted her change twice before leaving the register.')}${P(2,'I understood the box only much later, after I had moved across the country and opened my first bank account and discovered how quickly money can turn into a rumor. You think you have it; you do not; you cannot say where it went. My mother had grown up in a house where money was always a rumor. The receipts were her way of making it a fact.')}${P(3,'When she died, my brother and I found forty-one shoeboxes in her closet. He wanted to throw them out. I took them home, all forty-one, and they sit now on a shelf in my garage, where I have never once opened them and never once considered letting them go.')}`;
+const HEAT=`<h4>Natural Science: Islands of Heat</h4>${P(1,'On a summer afternoon, the center of a large city can be several degrees warmer than the farmland around it. This difference, known as the urban heat island effect, comes largely from the materials cities are built from. Asphalt and dark roofs absorb sunlight and release the stored heat slowly, so city surfaces stay warm long after sunset.')}${P(2,'Vegetation works in the opposite direction. Trees shade the ground beneath them, and they also release water vapor through their leaves, a process that draws heat from the surrounding air. A street lined with mature trees can be noticeably cooler than a bare street a block away.')}${P(3,'A team of students measured afternoon surface temperatures in four neighborhoods of one city on the same clear July day. Their results appear in the table.')}<div class="scroll"><table class="dt"><thead><tr><th>Neighborhood</th><th class="r">Tree canopy cover (%)</th><th class="r">Surface temperature at 3 p.m. (°F)</th></tr></thead><tbody><tr><td>Riverside</td><td class="r">45</td><td class="r">96</td></tr><tr><td>Market District</td><td class="r">8</td><td class="r">124</td></tr><tr><td>Hillcrest</td><td class="r">30</td><td class="r">104</td></tr><tr><td>Eastgate</td><td class="r">15</td><td class="r">117</td></tr></tbody></table></div>${P(4,'The students noted one complication. Eastgate, which had more tree cover than the Market District, also had many large buildings with white, reflective roofs installed the previous year. They cautioned that tree cover was probably not the only factor behind the differences they measured.')}`;
+
+const SECS=[
+{id:'pair',tab:'Paired passages',kind:'Integration of Knowledge and Ideas',title:'Map both authors',rule:'Answer Passage A\'s questions, then Passage B\'s, then the ones about both. Before the both-passage questions, write one line on each author\'s position and one line on where they agree or disagree.',trap:'Answer choices that are true of only one passage, or that hand one author the other\'s view.',qs:[
+{n:1,ctx:PAIR,stem:'The author of Passage A suggests that handwriting helps learning mainly because it:',ch:['is faster than typing.','prevents students from being distracted by the internet.','forces students to choose and rephrase what matters.','allows students to copy lectures word for word.'],a:2,why:'"She is forced to decide what matters and put it in her own words. That act... is itself a form of learning." B sounds reasonable, but Passage A never mentions distraction. D describes laptops, not handwriting.'},
+{n:2,ctx:PAIR,stem:'The author of Passage B would most likely respond to the last sentence of Passage A ("The slower tool... may make for the faster mind") by pointing out that:',ch:['handwriting is actually faster than typing.','the benefit comes from summarizing, which can happen with either tool.','laptops should be banned from lectures.','the original study was never published.'],a:1,why:'Passage B: "What seems to matter is not the tool but the habit... on paper or on a screen." H is the opposite of B\'s view, since B says banning laptops "treats the symptom." J is never said.'},
+{n:3,ctx:PAIR,stem:'Both authors would most likely agree that:',ch:['laptops should be removed from classrooms.','the best-known study was conclusive.','students remember more when they write slowly, regardless of what they write.','copying a lecture word for word is not an effective way to learn.'],a:3,why:'A says word-for-word capture "may be the opposite" of an advantage, and B says a student who types word for word "learns little." That\'s the overlap. Passage B rejects banning laptops (A) and doubts the study (B), and C contradicts Passage B\'s point that the habit matters more than the tool.'},
+{n:4,ctx:PAIR,stem:'Compared with Passage A, Passage B is more:',ch:['confident that handwriting is the best method.','focused on the history of note-taking.','cautious about drawing conclusions from a single study.','critical of students.'],a:2,why:'Passage B: "the evidence is less tidy than the headlines suggest. Later attempts to repeat the best-known study produced mixed results." F describes Passage A.'}]},
+{id:'view',tab:'Author\'s view',kind:'Key Ideas and Details',title:'Pin the author\'s position',rule:'Separate what the author reports from what the author believes. Look for the turn, words like "but," "yet," or "the difficulty is." The author\'s own view usually comes after it.',trap:'Choosing a view the author describes only in order to argue against it.',qs:[
+{n:5,ctx:ROAD,stem:'The author\'s attitude toward road building can best be described as:',ch:['skeptical that it relieves congestion, while granting that it has other uses.','entirely opposed.','enthusiastic about its long-term benefits.','indifferent.'],a:0,why:'Paragraph 3 is the key: "None of this means that road building is always a mistake... What it rarely does is... make rush hour permanently easier." B ignores that concession, which is the classic extreme-answer trap.'},
+{n:6,ctx:ROAD,stem:'The author presents the view in paragraph 1 primarily as:',ch:['the author\'s own recommendation.','a fact that the passage proves.','an unusual opinion held by a few engineers.','a widely held belief that the passage goes on to question.'],a:3,why:'"Engineers, planners, and drivers largely agreed," and then paragraph 2 opens with "The difficulty is." That\'s the turn. F hands the author a view they\'re arguing against. H contradicts "largely agreed."'},
+{n:7,ctx:ROAD,stem:'Based on paragraph 2, which of the following would be an example of induced demand?',ch:['A new bus line opens, and fewer people drive.','A road closes for repairs, and drivers take a detour.','A bridge is widened, and within three years traffic on it is as heavy as before.','Gas prices rise, and people drive less.'],a:2,why:'Induced demand means adding capacity makes driving attractive enough that the road fills back up: "Within a few years, the wider road is often about as congested as the old one." The other choices involve no added capacity.'},
+{n:8,ctx:ROAD,stem:'The final two sentences of the passage ("They are harder to explain... more likely to work") suggest that the author believes:',ch:['solutions that are easy to announce are not always the most effective.','ribbon-cuttings should be banned.','transit is cheaper than roads.','congestion cannot be reduced.'],a:0,why:'The contrast is between "harder to explain" and "more likely to work." The things that look good at a ceremony aren\'t the things that work. J contradicts the whole last paragraph.'}]},
+{id:'craft',tab:'Narrator & craft',kind:'Craft and Structure',title:'Name the move',rule:'Point of view: who is narrating, and when are they telling it? Function: what does this detail do for the passage? Figurative phrases: translate them into plain words before reading the choices.',trap:'Extreme readings (bitter, ashamed, furious) of a passage whose tone is measured.',qs:[
+{n:9,ctx:BOX,stem:'The point of view of the passage is that of:',ch:['a teenager describing her mother as events happen.','the narrator\'s brother describing the family.','an outside observer describing a family.','an adult looking back and reinterpreting a parent\'s habits.'],a:3,why:'"As a teenager I found..." and "I understood the box only much later" show an adult narrator looking back, and the meaning of the box changes with time. A misses that the teenage years are remembered, not happening now.'},
+{n:10,ctx:BOX,stem:'The detail about the rubber bands in paragraph 1 mainly serves to:',ch:['suggest that the mother was careless with her belongings.','show how long and steadily the mother kept up her habit.','explain why the narrator was embarrassed.','introduce the brother.'],a:1,why:'Bands that "dried out and snapped every few years" and were replaced "without comment" show years of quiet, steady effort. F reverses it, since replacing them is the opposite of careless.'},
+{n:11,ctx:BOX,stem:'As it is used in paragraph 2, the phrase "money can turn into a rumor" most nearly means that money can:',ch:['be discussed by other people.','become something you believe you have but can\'t account for.','increase in value.','be stolen.'],a:1,why:'The next sentence translates the phrase: "You think you have it; you do not; you cannot say where it went." A takes "rumor" literally.'},
+{n:12,ctx:BOX,stem:'The narrator\'s decision to keep the shoeboxes without ever opening them (paragraph 3) most strongly suggests that the narrator:',ch:['intends to sort the receipts later.','disagrees with the brother about money.','values the boxes as a reminder of the mother rather than for the receipts themselves.','regrets being embarrassed as a teenager and wants to hide the boxes.'],a:2,why:'Never opened, never let go: the boxes matter as what they stand for, not for what\'s inside. F contradicts "never once opened." J adds hiding, which the passage doesn\'t support.'}]},
+{id:'timed',tab:'Timed science + data',kind:'Mixed review',title:'Text plus table, full pace',rule:'Six questions in 6 minutes 40 seconds, including data questions. For a table, read the headers and units first, then look for the pattern across rows.',trap:'Start the timer and answer straight through. Review the explanations only after time is up.',timed:true,qs:[
+{n:13,ctx:HEAT,stem:'The main purpose of the passage is to:',ch:['explain the urban heat island effect and present a small study of a factor that may affect it.','argue that cities should replace asphalt with farmland.','prove that trees are the only cause of temperature differences in cities.','describe how to measure surface temperatures.'],a:0,why:'Paragraphs 1–2 explain the effect, and paragraphs 3–4 present the students\' study. C contradicts paragraph 4, where the students say tree cover was "probably not the only factor."'},
+{n:14,ctx:HEAT,stem:'According to the passage, trees cool their surroundings by:',ch:['absorbing heat and releasing it after sunset.','reflecting sunlight like white roofs.','blocking the wind.','shading the ground and releasing water vapor.'],a:3,why:'Paragraph 2: trees "shade the ground" and "release water vapor through their leaves." F describes asphalt, not trees.'},
+{n:15,ctx:HEAT,stem:'Based on the table, as tree canopy cover increased across the four neighborhoods, surface temperature:',ch:['increased.','decreased.','stayed about the same.','increased, then decreased.'],a:1,why:'Sort the rows by canopy: 8% → 124°F, 15% → 117°F, 30% → 104°F, 45% → 96°F. Every step up in cover comes with a lower temperature. The table isn\'t in canopy order, so sort it before judging the trend.'},
+{n:16,ctx:HEAT,stem:'The difference in surface temperature between the neighborhood with the most tree cover and the one with the least was:',ch:['7°F','20°F','28°F','37°F'],a:2,why:'The most cover is Riverside (45%, 96°F) and the least is the Market District (8%, 124°F): 124 − 96 = 28. F compares the Market District with Eastgate.'},
+{n:17,ctx:HEAT,stem:'The students\' caution in paragraph 4 is most likely based on the possibility that:',ch:['their thermometers were broken.','the Market District has more trees than they reported.','July is not a typical month.','the white roofs, not just the trees, helped lower Eastgate\'s temperature.'],a:3,why:'Eastgate had new reflective roofs, a second possible cause of its lower temperature. That\'s why tree cover "was probably not the only factor." None of the other choices is mentioned.'},
+{n:18,ctx:HEAT,stem:'Which new finding would most strengthen the claim that tree cover itself lowers surface temperature?',ch:['A fifth neighborhood with 45% canopy cover and dark roofs measured about the same as Riverside.','A fifth neighborhood with 8% canopy cover measured 124°F.','Eastgate installed even more white roofs.','The temperatures were measured again in winter.'],a:0,why:'F keeps the tree cover high and rules out reflective roofs, so the cooling can\'t be credited to the roofs. G only repeats an existing data point, and H adds to the confusion rather than resolving it.'}]}
+];
+const ALL=SECS.flatMap(s=>s.qs);
+const LET=n=>n%2?['A','B','C','D']:['F','G','H','J'];
+let st={sec:0,idx:0,ans:{},big:false};
+const saved=window.claude?.hot?.data;
+if(saved&&saved.ans)st={...st,...saved};
+window.claude?.hot?.snapshot?.(()=>st);
+const TOTAL=400;let tLeft=TOTAL,tRun=null;
+const $=id=>document.getElementById(id);
+const right=q=>st.ans[q.n]===q.a;
+function renderHead(){
+  const done=ALL.filter(q=>q.n in st.ans).length,ok=ALL.filter(right).length;
+  $('score').textContent=`${ok}/${ALL.length}`;
+  $('scoreLbl').textContent=done?`correct · ${done} answered`:'correct so far';
+  const cur=SECS[st.sec].qs[st.idx].n;
+  $('strip').innerHTML=SECS.map((s,si)=>`<div class="grp"><small>${s.tab}</small><div class="cells">${s.qs.map((q,qi)=>`<button type="button" class="cell ${q.n in st.ans?(right(q)?'ok':'no'):''} ${q.n===cur?'cur':''}" data-s="${si}" data-i="${qi}" aria-label="Question ${q.n}">${q.n}</button>`).join('')}</div></div>`).join('');
+  $('tabs').innerHTML=SECS.map((s,si)=>{const a=s.qs.filter(q=>q.n in st.ans).length,k=s.qs.filter(right).length;return `<button type="button" class="tab" role="tab" aria-selected="${si===st.sec}" data-s="${si}">${s.tab}<em>${a?k+'/'+s.qs.length:s.qs.length+' Qs'}</em></button>`}).join('');
+  document.documentElement.classList.toggle('big',st.big);
+  $('bigBtn').textContent=st.big?'Normal text':'Larger text';
+}
+function fmt(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function renderMove(){
+  const s=SECS[st.sec];
+  let h=`<p class="kind">${s.kind}</p><h2>${s.title}</h2><p>${s.rule}</p><p class="trap">${s.trap}</p>`;
+  if(s.timed)h+=`<div class="timer"><div class="clock ${tLeft===0?'done':''}" id="clock">${tLeft===0?'Time':fmt(tLeft)}</div><div class="bar"><i id="barI" style="width:${tLeft/TOTAL*100}%"></i></div><div class="btns"><button type="button" class="btn pri" id="tGo">${tRun?'Pause':(tLeft<TOTAL&&tLeft>0?'Resume':'Start '+fmt(TOTAL))}</button><button type="button" class="btn" id="tReset">Reset timer</button></div></div>`;
+  $('move').innerHTML=h;
+}
+function renderWork(){
+  const s=SECS[st.sec],q=s.qs[st.idx],L=LET(q.n),got=st.ans[q.n],done=got!==undefined;
+  const ch=q.ch.map((c,i)=>{let cls='ch';if(done){if(i===q.a)cls+=' ok';else if(i===got)cls+=' no';else cls+=' dim'}return `<button type="button" class="${cls}" data-c="${i}" ${done?'aria-disabled="true"':''}><span class="l">${L[i]}</span><span>${c}</span></button>`}).join('');
+  const fb=done?`<div class="fb ${got===q.a?'':'bad'}"><strong>${got===q.a?'Correct.':`Not quite. The answer is ${L[q.a]}.`}</strong><p>${q.why}</p></div>`:'';
+  const last=st.sec===SECS.length-1&&st.idx===s.qs.length-1,first=st.sec===0&&st.idx===0;
+  const prevP=$('pass'),keepTop=prevP&&prevP.dataset.k===s.id?prevP.scrollTop:0;
+  $('work').innerHTML=`<div class="split"><div class="passage" id="pass" data-k="${s.id}" tabindex="0">${q.ctx}</div><div class="qcol"><div class="qhead"><span>Question ${q.n} · ${st.idx+1} of ${s.qs.length} in ${s.tab}</span>${done?'<button type="button" class="btn" id="redo">Try again</button>':''}</div><p class="stem">${q.stem}</p><div class="choices">${ch}</div>${fb}<div class="navq"><button type="button" class="btn" id="prev" ${first?'disabled':''}>← Previous</button><button type="button" class="btn pri" id="next" ${last?'disabled':''}>${st.idx===s.qs.length-1?'Next drill →':'Next →'}</button></div></div></div>`;
+  $('pass').scrollTop=keepTop;
+  for(const u of $('pass').querySelectorAll('.ul'))u.classList.toggle('on',+u.dataset.n===q.n);
+  if(!$('pass').querySelector('.ul.on'))for(const u of $('pass').querySelectorAll('.ul'))u.style.opacity='.55';
+}
+function render(){renderHead();renderMove();renderWork()}
+function go(si,qi){if(si!==st.sec&&tRun){clearInterval(tRun);tRun=null}st.sec=si;st.idx=qi;render()}
+function step(d){const s=SECS[st.sec];let si=st.sec,qi=st.idx+d;if(qi>=s.qs.length){si++;qi=0}if(qi<0){si--;qi=si>=0?SECS[si].qs.length-1:0}if(si<0||si>=SECS.length)return;go(si,qi)}
+function answer(i){const q=SECS[st.sec].qs[st.idx];if(q.n in st.ans)return;st.ans[q.n]=i;render()}
+function tick(){tLeft=Math.max(0,tLeft-1);const c=$('clock'),b=$('barI');if(c){c.textContent=tLeft?fmt(tLeft):'Time';c.classList.toggle('done',!tLeft)}if(b)b.style.width=tLeft/TOTAL*100+'%';if(!tLeft){clearInterval(tRun);tRun=null;renderMove()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c!==undefined&&t.classList.contains('ch'))answer(+t.dataset.c);
+  else if(t.classList.contains('cell'))go(+t.dataset.s,+t.dataset.i);
+  else if(t.classList.contains('tab'))go(+t.dataset.s,0);
+  else if(t.id==='prev')step(-1);
+  else if(t.id==='next')step(1);
+  else if(t.id==='redo'){delete st.ans[SECS[st.sec].qs[st.idx].n];render()}
+  else if(t.id==='bigBtn'){st.big=!st.big;renderHead()}
+  else if(t.id==='resetAll'){st.ans={};tLeft=TOTAL;if(tRun){clearInterval(tRun);tRun=null}render()}
+  else if(t.id==='tGo'){if(tRun){clearInterval(tRun);tRun=null}else if(tLeft>0){tRun=setInterval(tick,1000)}renderMove()}
+  else if(t.id==='tReset'){if(tRun){clearInterval(tRun);tRun=null}tLeft=TOTAL;renderMove()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){step(1);return}
+  if(e.key==='ArrowLeft'){step(-1);return}
+  const q=SECS[st.sec].qs[st.idx],k=e.key.toUpperCase(),i=LET(q.n).indexOf(k);
+  if(i>=0)answer(i);
+});
+render();
+}
+</script>
+</body>
+</html>
