@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACT Math Drills: Advanced</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, used live in a tutoring session
+   IDEA an editor's galley proof marked in blue pencil: underlined, numbered passages like the test booklet
+   PICTURE the drill itself, plus a 21-cell score strip in the header that fills in blue/red as he answers
+   COLOUR white paper, editor's blue band, correction red for misses, pale highlighter on the active underline
+   TYPE Figtree for the interface, Source Serif 4 for passages
+   LAYOUT laptop: blue header with title left and score strip right; tabs; strategy card left, passage + question right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);--band:light-dark(#2340ff,#1c2a92);--blue:light-dark(#2340ff,#8196ff);--red:light-dark(#d4261f,#ff7a70);--paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--hi:light-dark(#fff0a0,#544a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.sub{margin:0;opacity:.9;max-width:52ch}
+.tools{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tools button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600}
+.tools a{display:inline-flex;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600;text-decoration:none}
+.tools a:hover,.tools button:hover{background:rgba(255,255,255,.26)}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.score b{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.score span{opacity:.9}
+.strip{display:flex;gap:10px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:5px}
+.grp small{font-size:13px;opacity:.85;white-space:nowrap}
+.cells{display:flex;gap:4px}
+.cell{width:30px;height:38px;border-radius:5px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13px;font-weight:600;padding:0;display:grid;place-items:center}
+.cell.ok{background:#fff;color:#2340ff;border-color:#fff}
+.cell.no{background:#ff5a4f;border-color:#ff5a4f}
+.cell.cur{box-shadow:0 0 0 3px #fff0a0}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.tab{flex:none;border:0;background:none;padding:14px 14px 12px;min-height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tab em{font-style:normal;font-weight:400;font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.move{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:72px}
+.move h2{font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.move .kind{color:var(--blue);font-weight:700;margin:0 0 12px;font-size:15px}
+.move p{margin:0 0 12px}
+.move .trap{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;margin:0}
+.timer{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.clock.done{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.passage{font:19px/1.7 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.passage h4{font:700 18px/1.3 Figtree,sans-serif;margin:0 0 10px}
+.passage p{margin:0 0 12px}
+.passage p:last-child{margin:0}
+.ul u{text-decoration-thickness:2px;text-underline-offset:4px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:22px;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1 Figtree,sans-serif;margin-left:4px;vertical-align:2px;padding:0 3px}
+.ul{opacity:.55}
+.ul.on{opacity:1}
+.ul.on u{background:var(--hi);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sn{font:700 14px Figtree,sans-serif;color:var(--blue)}
+.pt{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px Figtree,sans-serif;vertical-align:2px}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;color:var(--mut);font-size:15px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px;text-wrap:pretty}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px 10px 10px;min-height:58px;font-size:17px}
+.ch:hover{border-color:var(--blue)}
+.ch .l{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ch.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.ch.ok .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.ch.no .l{background:var(--red);border-color:var(--red);color:#fff}
+.ch.dim{opacity:.55}
+.fb{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:18px}
+.fb.bad{border-left-color:var(--red)}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.navq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.note{color:var(--mut);font-size:14px;margin:26px 0 0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.mfig{display:block;width:min(100%,320px);height:auto;margin:0 auto 12px;font:600 16px Figtree,sans-serif}
+.mfig text{fill:currentColor}
+.passage p{font-variant-numeric:lining-nums}
+.big .passage{font-size:24px}
+.big .stem{font-size:25px}
+.big .ch{font-size:21px}
+.big .fb p{font-size:19px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.move{position:static}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.passage{font-size:17px;padding:18px}.stem{font-size:18px}.cell{width:26px;height:34px}.strip{gap:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script src="/act-nav.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>ACT Math Drills: Advanced</h1>
+    <p class="sub">The 30–36 level: discriminants, inverses, special triangles, quadrant signs, counting with repeats, logs, and rational functions. 22 original questions.</p>
+    <div class="tools"><button id="bigBtn" type="button">Larger text</button><button id="resetAll" type="button">Reset all answers</button></div>
+  </div>
+  <div>
+    <div class="score"><b id="score">0/22</b><span id="scoreLbl">correct so far</span></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main class="band"><div class="wrap">
+  <aside class="move" id="move"></aside>
+  <section id="work"></section>
+</div>
+<p class="note wrap">Original practice questions written in the style of the ACT math test (four answer choices, calculator allowed). They are not official ACT items. Keys: A–D or F–J to answer, ← → to move.</p>
+</main>
+<script>
+{
+const U=(n,t)=>`<span class="ul" data-n="${n}"><u>${t}</u><b class="num">${n}</b></span>`;
+const S=n=>`<b class="sn">[${n}]</b>`;
+const PT=l=>`<b class="pt">${l}</b>`;
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const POLE=`<svg class="mfig" viewBox="0 0 280 150" role="img" aria-label="20-foot flagpole, its shadow on the ground, sun's angle of elevation 35 degrees"><path d="M230 125 V25" stroke="currentColor" stroke-width="3"/><path d="M30 125 H250" stroke="currentColor" stroke-width="1.5"/><path d="M30 125 L230 25" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5"/><path d="M216 125 v-14 h14" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M72 125 A42 42 0 0 0 68 106" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="80" y="117">35°</text><text x="246" y="80">20 ft</text><text x="130" y="145" text-anchor="middle">shadow</text></svg>`;
+const SECS=[
+{id:'alg',tab:'Algebra',kind:'Preparing for Higher Math',title:'Use structure, not brute force',rule:'"Exactly one real solution" means the discriminant b<sup>2</sup> − 4ac is 0. A system with no solution has the same slope and different intercepts. An absolute-value inequality with &lt; becomes a sandwich: −7 &lt; 2x − 5 &lt; 7.',trap:'Solving correctly and then forgetting to check the answer against what the question actually asks, or against a zero denominator.',qs:[
+{n:1,ctx:'<p>x<sup>2</sup> − 6x + k = 0</p>',stem:'For what value of k does the equation above have exactly one real solution?',ch:['−9','3','6','9'],a:3,why:'One real solution means b<sup>2</sup> − 4ac = 0: 36 − 4k = 0, so k = 9. Check: x<sup>2</sup> − 6x + 9 = (x − 3)<sup>2</sup>, which has the single root 3.'},
+{n:2,ctx:'<p>ax + 3y = 7<br>4x + 6y = 11</p>',stem:'For what value of a does the system above have no solution?',ch:['2','3','4','8'],a:0,why:`No solution means parallel lines: same slope, different intercept. The slopes are −${F('a',3)} and −${F(4,6)}, so ${F('a',3)} = ${F(2,3)} and a = 2. The intercepts are ${F(7,3)} and ${F(11,6)}, which differ, so the lines never meet. H (a = 4) makes the x-coefficients equal, which isn't the condition.`},
+{n:3,ctx:'<p>|2x − 5| &lt; 7</p>',stem:'Which of the following is the solution set of the inequality above?',ch:['x &lt; 6','−1 &lt; x &lt; 6','x &lt; −1 or x &gt; 6','−6 &lt; x &lt; 1'],a:1,why:'"Less than" with an absolute value makes a sandwich: −7 &lt; 2x − 5 &lt; 7. Add 5 to get −2 &lt; 2x &lt; 12, so −1 &lt; x &lt; 6. Choice C is the answer for &gt; 7, and A drops the negative case.'},
+{n:4,ctx:`<p>${F(1,'x')} + ${F(1,'2x')} = ${F(3,4)}</p>`,stem:'What is the value of x?',ch:[F(1,2),'1','2','4'],a:2,why:`Common denominator: ${F(2,'2x')} + ${F(1,'2x')} = ${F(3,'2x')}. Then ${F(3,'2x')} = ${F(3,4)}, so 2x = 4 and x = 2. Check: ${F(1,2)} + ${F(1,4)} = ${F(3,4)}. ✓`}]},
+{id:'func',tab:'Functions',kind:'Preparing for Higher Math',title:'Inside out',rule:'For f(g(2)), do g first, then f. For an inverse value f<sup>−1</sup>(4), set f(x) = 4 and solve for x. Growth that doubles every k years is start · 2<sup>t/k</sup>.',trap:'Computing g(f(2)) instead of f(g(2)), or finding f(4) when the question asks for f<sup>−1</sup>(4).',qs:[
+{n:5,ctx:'<p>f(x) = x<sup>2</sup> + 1<br>g(x) = 2x − 3</p>',stem:'What is the value of f(g(2))?',ch:['2','5','7','10'],a:0,why:'Inside first: g(2) = 2(2) − 3 = 1. Then f(1) = 1 + 1 = 2. Choice C is g(f(2)) = g(5) = 7, which works the functions in the wrong order.'},
+{n:6,ctx:'<p>A parabola in the standard (x, y) coordinate plane has its vertex at (2, −3) and passes through the point (4, 5).</p>',stem:'What is the y-intercept of the parabola?',ch:['−3','5','1','8'],a:1,why:'Vertex form: y = a(x − 2)<sup>2</sup> − 3. Plug in (4, 5): 5 = 4a − 3, so a = 2. At x = 0, y = 2(4) − 3 = 5. Choice F is the vertex\'s y-value, not the intercept.'},
+{n:7,ctx:'<p>A town of 2,000 people doubles in population every 6 years.</p>',stem:'Which expression gives the population after t years?',ch:['2,000 · 2<sup>6t</sup>',`2,000 · 2<sup>t/6</sup>`,`2,000 · (${F('t',6)})<sup>2</sup>`,`2,000 + 2<sup>t/6</sup>`],a:1,why:'The number of doublings after t years is t ÷ 6, so the population is 2,000 · 2<sup>t/6</sup>. Check: at t = 6, that\'s 2,000 · 2 = 4,000. ✓ Choice A would double 36 times in 6 years.'},
+{n:8,ctx:`<p>f(x) = ${F('3x − 1',2)}</p>`,stem:'What is the value of f<sup>−1</sup>(4)?',ch:[F(1,4),'5.5','8','3'],a:3,why:`f<sup>−1</sup>(4) asks which x gives f(x) = 4. ${F('3x − 1',2)} = 4, so 3x − 1 = 8 and x = 3. Choice G is f(4), which goes the wrong direction.`}]},
+{id:'geo',tab:'Geometry & trig',kind:'Preparing for Higher Math',title:'Know the special shapes',rule:'In a 30-60-90 triangle the sides are x, x√3, and 2x. Arc length = (angle ÷ 360) · 2πr. Complete the square to find a circle\'s center and radius. For trig signs by quadrant, remember ASTC: All, Sine, Tangent, Cosine.',trap:'Forgetting the quadrant\'s sign, or reading r<sup>2</sup> as r.',qs:[
+{n:9,ctx:'<p>A right triangle has a hypotenuse of 10 and one angle of 30°.</p>',stem:'What is the length of the side opposite the 60° angle?',ch:['5','5√2','5√3','10√3'],a:2,why:'30-60-90 sides are x, x√3, and 2x. The hypotenuse 2x = 10, so x = 5. That\'s the short side, opposite 30°. The side opposite 60° is 5√3. Choice A is the side opposite 30°.'},
+{n:10,ctx:`<p>sin θ = ${F(3,5)}, and θ is in Quadrant II.</p>`,stem:'What is tan θ?',ch:[`−${F(4,3)}`,`−${F(3,4)}`,F(3,4),F(4,3)],a:1,why:`It's a 3-4-5 triangle, so |cos θ| = ${F(4,5)}. In Quadrant II, cosine is negative, so cos θ = −${F(4,5)} and tan θ = ${F('sin','cos')} = −${F(3,4)}. Choice H is correct except for the sign.`},
+{n:11,ctx:'<p>A circle has a radius of 9 centimeters. A central angle of the circle measures 40°.</p>',stem:'What is the length of the arc intercepted by the angle, in centimeters?',ch:['π','4π','9π','2π'],a:3,why:`Arc length = ${F(40,360)} · 2π(9) = ${F(1,9)} · 18π = 2π. Choice C (9π) uses the area formula, πr<sup>2</sup> = 81π, times ${F(1,9)}.`},
+{n:12,ctx:'<p>x<sup>2</sup> + y<sup>2</sup> − 6x + 8y = 0</p>',stem:'What is the radius of the circle with the equation above?',ch:['5','10','25','√10'],a:0,why:'Complete the square: (x<sup>2</sup> − 6x + 9) + (y<sup>2</sup> + 8y + 16) = 0 + 9 + 16, so (x − 3)<sup>2</sup> + (y + 4)<sup>2</sup> = 25. That means r<sup>2</sup> = 25 and r = 5. Choice H is r<sup>2</sup>.'}]},
+{id:'stat',tab:'Counting & probability',kind:'Preparing for Higher Math',title:'Count carefully',rule:'For arrangements with repeated letters, divide n! by the factorial of each repeat. Two dice have 36 equally likely outcomes, so list them. "Neither" = total − (A + B − both).',trap:'Double counting the overlap, or forgetting that 6 + 2 and 2 + 6 are different outcomes.',qs:[
+{n:13,ctx:'<p>LEVEL</p>',stem:'How many distinct arrangements of all 5 letters in the word above are possible?',ch:['30','20','60','120'],a:0,why:`5! = 120, but L repeats twice and E repeats twice, so divide by 2! · 2!: ${F(120,4)} = 30. Choice D ignores the repeats, and C divides out only one of them.`},
+{n:14,ctx:'<p>Two fair six-sided dice are rolled.</p>',stem:'What is the probability that the sum is 8?',ch:[F(1,6),F(1,9),F(5,36),F(7,36)],a:2,why:`The ways to roll 8 are (2,6), (3,5), (4,4), (5,3), and (6,2). That's 5 of the 36 outcomes, so ${F(5,36)}. Choice F is the probability of rolling a 7, which has 6 ways.`},
+{n:15,ctx:'<p>The mean of 8 numbers is 15. When one number is removed, the mean of the remaining 7 numbers is 14.</p>',stem:'What number was removed?',ch:['1','14.5','21','22'],a:3,why:'Work with totals: 8 × 15 = 120 and 7 × 14 = 98, so the removed number is 120 − 98 = 22. Choice A just subtracts the two means.'},
+{n:16,ctx:'<p>Of 200 students, 120 play a sport, 80 are in band, and 30 do both.</p>',stem:'If a student is chosen at random, what is the probability that the student does neither?',ch:[F(3,20),F(1,4),F(3,10),F(17,20)],a:0,why:`Sport or band = 120 + 80 − 30 = 170, so neither = 200 − 170 = 30 and the probability is ${F(30,200)} = ${F(3,20)}. Choice J is "sport or band." Forgetting to subtract the 30 gives 200 students in a group, which would mean zero do neither.`}]},
+{id:'timed',tab:'Timed set',kind:'Mixed review',title:'Hard set at full pace',rule:'Six questions in 6 minutes 40 seconds: exponents, complex numbers, sequences, logs, trig, and rational functions. Each one has a trap answer built from the most common mistake.',trap:'Start the timer and work straight through. Review the explanations only after time is up.',timed:true,qs:[
+{n:17,ctx:'<p>2<sup>x + 1</sup> = 8<sup>x − 1</sup></p>',stem:'What is the value of x?',ch:['1','3','4','2'],a:3,why:'Rewrite 8 as 2<sup>3</sup>: 2<sup>x+1</sup> = 2<sup>3x−3</sup>. Set the exponents equal: x + 1 = 3x − 3, so x = 2.'},
+{n:18,ctx:'<p>(3 + 2i)(1 − i)</p>',stem:'Which of the following is equivalent to the expression above? (Note: i<sup>2</sup> = −1)',ch:['1 − i','3 − 2i','5 − i','5 + i'],a:2,why:'FOIL: 3 − 3i + 2i − 2i<sup>2</sup> = 3 − i + 2 = 5 − i. Choice J gets the i term\'s sign wrong.'},
+{n:19,ctx:'<p>In an arithmetic sequence, the 4th term is 17 and the 10th term is 41.</p>',stem:'What is the 1st term?',ch:['1','5','4','13'],a:1,why:`Six steps separate the 4th and 10th terms: d = ${F('41 − 17',6)} = 4. Step back three times from the 4th term: 17 − 12 = 5. Choice C is the common difference.`},
+{n:20,ctx:'<p>log<sub>2</sub>(x) + log<sub>2</sub>(x − 2) = 3</p>',stem:'What is the solution set of the equation above?',ch:['{−2}','{2}','{4}','{−2, 4}'],a:2,why:'Combine the logs: log<sub>2</sub>(x(x − 2)) = 3, so x<sup>2</sup> − 2x = 8, which factors as (x − 4)(x + 2) = 0. Then x = −2 is thrown out because you can\'t take the log of a negative number. Only 4 works. J is the trap.'},
+{n:21,ctx:`${POLE}<p>A 20-foot flagpole casts a shadow on level ground. The angle of elevation of the sun is 35°.</p>`,stem:'Which expression gives the length of the shadow, in feet?',ch:['20 sin 35°','20 tan 35°','20 ÷ sin 35°','20 ÷ tan 35°'],a:3,why:`From the 35° angle, the pole is opposite and the shadow is adjacent. tan 35° = ${F(20,'shadow')}, so shadow = 20 ÷ tan 35°. Choice B flips the ratio.`},
+{n:22,ctx:`<p>f(x) = ${F('x<sup>2</sup> − 9','x<sup>2</sup> − x − 6')}</p>`,stem:'Which of the following is a vertical asymptote of the graph of f?',ch:['x = −3','x = −2','x = 2','x = 3'],a:1,why:`Factor: ${F('(x − 3)(x + 3)','(x − 3)(x + 2)')}. The (x − 3) cancels, which makes a hole at x = 3, not an asymptote. The leftover denominator gives the vertical asymptote x = −2. J is the trap.`}]}
+];
+const ALL=SECS.flatMap(s=>s.qs);
+const LET=n=>n%2?['A','B','C','D']:['F','G','H','J'];
+let st={sec:0,idx:0,ans:{},big:false};
+const saved=window.claude?.hot?.data;
+if(saved&&saved.ans)st={...st,...saved};
+window.claude?.hot?.snapshot?.(()=>st);
+const TOTAL=400;let tLeft=TOTAL,tRun=null;
+const $=id=>document.getElementById(id);
+const right=q=>st.ans[q.n]===q.a;
+function renderHead(){
+  const done=ALL.filter(q=>q.n in st.ans).length,ok=ALL.filter(right).length;
+  $('score').textContent=`${ok}/${ALL.length}`;
+  $('scoreLbl').textContent=done?`correct · ${done} answered`:'correct so far';
+  const cur=SECS[st.sec].qs[st.idx].n;
+  $('strip').innerHTML=SECS.map((s,si)=>`<div class="grp"><small>${s.tab}</small><div class="cells">${s.qs.map((q,qi)=>`<button type="button" class="cell ${q.n in st.ans?(right(q)?'ok':'no'):''} ${q.n===cur?'cur':''}" data-s="${si}" data-i="${qi}" aria-label="Question ${q.n}">${q.n}</button>`).join('')}</div></div>`).join('');
+  $('tabs').innerHTML=SECS.map((s,si)=>{const a=s.qs.filter(q=>q.n in st.ans).length,k=s.qs.filter(right).length;return `<button type="button" class="tab" role="tab" aria-selected="${si===st.sec}" data-s="${si}">${s.tab}<em>${a?k+'/'+s.qs.length:s.qs.length+' Qs'}</em></button>`}).join('');
+  document.documentElement.classList.toggle('big',st.big);
+  $('bigBtn').textContent=st.big?'Normal text':'Larger text';
+}
+function fmt(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function renderMove(){
+  const s=SECS[st.sec];
+  let h=`<p class="kind">${s.kind}</p><h2>${s.title}</h2><p>${s.rule}</p><p class="trap">${s.trap}</p>`;
+  if(s.timed)h+=`<div class="timer"><div class="clock ${tLeft===0?'done':''}" id="clock">${tLeft===0?'Time':fmt(tLeft)}</div><div class="bar"><i id="barI" style="width:${tLeft/TOTAL*100}%"></i></div><div class="btns"><button type="button" class="btn pri" id="tGo">${tRun?'Pause':(tLeft<TOTAL&&tLeft>0?'Resume':'Start '+fmt(TOTAL))}</button><button type="button" class="btn" id="tReset">Reset timer</button></div></div>`;
+  $('move').innerHTML=h;
+}
+function renderWork(){
+  const s=SECS[st.sec],q=s.qs[st.idx],L=LET(q.n),got=st.ans[q.n],done=got!==undefined;
+  const ch=q.ch.map((c,i)=>{let cls='ch';if(done){if(i===q.a)cls+=' ok';else if(i===got)cls+=' no';else cls+=' dim'}return `<button type="button" class="${cls}" data-c="${i}" ${done?'aria-disabled="true"':''}><span class="l">${L[i]}</span><span>${c}</span></button>`}).join('');
+  const fb=done?`<div class="fb ${got===q.a?'':'bad'}"><strong>${got===q.a?'Correct.':`Not quite. The answer is ${L[q.a]}.`}</strong><p>${q.why}</p></div>`:'';
+  const last=st.sec===SECS.length-1&&st.idx===s.qs.length-1,first=st.sec===0&&st.idx===0;
+  $('work').innerHTML=`<div class="passage" id="pass">${q.ctx}</div><div class="qhead"><span>Question ${q.n} · ${st.idx+1} of ${s.qs.length} in ${s.tab}</span>${done?'<button type="button" class="btn" id="redo">Try again</button>':''}</div><p class="stem">${q.stem}</p><div class="choices">${ch}</div>${fb}<div class="navq"><button type="button" class="btn" id="prev" ${first?'disabled':''}>← Previous</button><button type="button" class="btn pri" id="next" ${last?'disabled':''}>${st.idx===s.qs.length-1?'Next drill →':'Next →'}</button></div>`;
+  for(const u of $('pass').querySelectorAll('.ul'))u.classList.toggle('on',+u.dataset.n===q.n);
+  if(!$('pass').querySelector('.ul.on'))for(const u of $('pass').querySelectorAll('.ul'))u.style.opacity='.55';
+}
+function render(){renderHead();renderMove();renderWork()}
+function go(si,qi){if(si!==st.sec&&tRun){clearInterval(tRun);tRun=null}st.sec=si;st.idx=qi;render()}
+function step(d){const s=SECS[st.sec];let si=st.sec,qi=st.idx+d;if(qi>=s.qs.length){si++;qi=0}if(qi<0){si--;qi=si>=0?SECS[si].qs.length-1:0}if(si<0||si>=SECS.length)return;go(si,qi)}
+function answer(i){const q=SECS[st.sec].qs[st.idx];if(q.n in st.ans)return;st.ans[q.n]=i;render()}
+function tick(){tLeft=Math.max(0,tLeft-1);const c=$('clock'),b=$('barI');if(c){c.textContent=tLeft?fmt(tLeft):'Time';c.classList.toggle('done',!tLeft)}if(b)b.style.width=tLeft/TOTAL*100+'%';if(!tLeft){clearInterval(tRun);tRun=null;renderMove()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c!==undefined&&t.classList.contains('ch'))answer(+t.dataset.c);
+  else if(t.classList.contains('cell'))go(+t.dataset.s,+t.dataset.i);
+  else if(t.classList.contains('tab'))go(+t.dataset.s,0);
+  else if(t.id==='prev')step(-1);
+  else if(t.id==='next')step(1);
+  else if(t.id==='redo'){delete st.ans[SECS[st.sec].qs[st.idx].n];render()}
+  else if(t.id==='bigBtn'){st.big=!st.big;renderHead()}
+  else if(t.id==='resetAll'){st.ans={};tLeft=TOTAL;if(tRun){clearInterval(tRun);tRun=null}render()}
+  else if(t.id==='tGo'){if(tRun){clearInterval(tRun);tRun=null}else if(tLeft>0){tRun=setInterval(tick,1000)}renderMove()}
+  else if(t.id==='tReset'){if(tRun){clearInterval(tRun);tRun=null}tLeft=TOTAL;renderMove()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){step(1);return}
+  if(e.key==='ArrowLeft'){step(-1);return}
+  const q=SECS[st.sec].qs[st.idx],k=e.key.toUpperCase(),i=LET(q.n).indexOf(k);
+  if(i>=0)answer(i);
+});
+render();
+}
+</script>
+</body>
+</html>
