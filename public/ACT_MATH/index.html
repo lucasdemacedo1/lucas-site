@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACT Math Drills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, used live in a tutoring session
+   IDEA an editor's galley proof marked in blue pencil: underlined, numbered passages like the test booklet
+   PICTURE the drill itself, plus a 21-cell score strip in the header that fills in blue/red as he answers
+   COLOUR white paper, editor's blue band, correction red for misses, pale highlighter on the active underline
+   TYPE Figtree for the interface, Source Serif 4 for passages
+   LAYOUT laptop: blue header with title left and score strip right; tabs; strategy card left, passage + question right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);--band:light-dark(#2340ff,#1c2a92);--blue:light-dark(#2340ff,#8196ff);--red:light-dark(#d4261f,#ff7a70);--paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--hi:light-dark(#fff0a0,#544a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.sub{margin:0;opacity:.9;max-width:52ch}
+.tools{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tools button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600}
+.tools a{display:inline-flex;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600;text-decoration:none}
+.tools a:hover,.tools button:hover{background:rgba(255,255,255,.26)}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.score b{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.score span{opacity:.9}
+.strip{display:flex;gap:10px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:5px}
+.grp small{font-size:13px;opacity:.85;white-space:nowrap}
+.cells{display:flex;gap:4px}
+.cell{width:30px;height:38px;border-radius:5px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13px;font-weight:600;padding:0;display:grid;place-items:center}
+.cell.ok{background:#fff;color:#2340ff;border-color:#fff}
+.cell.no{background:#ff5a4f;border-color:#ff5a4f}
+.cell.cur{box-shadow:0 0 0 3px #fff0a0}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.tab{flex:none;border:0;background:none;padding:14px 14px 12px;min-height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tab em{font-style:normal;font-weight:400;font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.move{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:72px}
+.move h2{font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.move .kind{color:var(--blue);font-weight:700;margin:0 0 12px;font-size:15px}
+.move p{margin:0 0 12px}
+.move .trap{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;margin:0}
+.timer{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.clock.done{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.passage{font:19px/1.7 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.passage h4{font:700 18px/1.3 Figtree,sans-serif;margin:0 0 10px}
+.passage p{margin:0 0 12px}
+.passage p:last-child{margin:0}
+.ul u{text-decoration-thickness:2px;text-underline-offset:4px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:22px;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1 Figtree,sans-serif;margin-left:4px;vertical-align:2px;padding:0 3px}
+.ul{opacity:.55}
+.ul.on{opacity:1}
+.ul.on u{background:var(--hi);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sn{font:700 14px Figtree,sans-serif;color:var(--blue)}
+.pt{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px Figtree,sans-serif;vertical-align:2px}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;color:var(--mut);font-size:15px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px;text-wrap:pretty}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px 10px 10px;min-height:58px;font-size:17px}
+.ch:hover{border-color:var(--blue)}
+.ch .l{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ch.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.ch.ok .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.ch.no .l{background:var(--red);border-color:var(--red);color:#fff}
+.ch.dim{opacity:.55}
+.fb{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:18px}
+.fb.bad{border-left-color:var(--red)}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.navq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.note{color:var(--mut);font-size:14px;margin:26px 0 0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.mfig{display:block;width:min(100%,320px);height:auto;margin:0 auto 12px;font:600 16px Figtree,sans-serif}
+.mfig text{fill:currentColor}
+.passage p{font-variant-numeric:lining-nums}
+.big .passage{font-size:24px}
+.big .stem{font-size:25px}
+.big .ch{font-size:21px}
+.big .fb p{font-size:19px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.move{position:static}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.passage{font-size:17px;padding:18px}.stem{font-size:18px}.cell{width:26px;height:34px}.strip{gap:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script src="/act-nav.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>ACT Math Drills</h1>
+    <p class="sub">Algebra, functions, geometry, and stats at the 20–28 level, plus a timed set at real ACT pace. 22 original questions with worked solutions.</p>
+    <div class="tools"><button id="bigBtn" type="button">Larger text</button><button id="resetAll" type="button">Reset all answers</button></div>
+  </div>
+  <div>
+    <div class="score"><b id="score">0/22</b><span id="scoreLbl">correct so far</span></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main class="band"><div class="wrap">
+  <aside class="move" id="move"></aside>
+  <section id="work"></section>
+</div>
+<p class="note wrap">Original practice questions written in the style of the ACT math test (four answer choices, calculator allowed). They are not official ACT items. Keys: A–D or F–J to answer, ← → to move.</p>
+</main>
+<script>
+{
+const U=(n,t)=>`<span class="ul" data-n="${n}"><u>${t}</u><b class="num">${n}</b></span>`;
+const S=n=>`<b class="sn">[${n}]</b>`;
+const PT=l=>`<b class="pt">${l}</b>`;
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const TRI=`<svg class="mfig" viewBox="0 0 260 150" role="img" aria-label="Right triangle with legs 5 and 12"><path d="M30 125 L230 125 L30 25 Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 111 h14 v14" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="130" y="145" text-anchor="middle">12</text><text x="16" y="80" text-anchor="middle">5</text><text x="142" y="66" text-anchor="middle">?</text></svg>`;
+const TRIG=`<svg class="mfig" viewBox="0 0 260 150" role="img" aria-label="Right triangle with angle theta, opposite side 8, hypotenuse 17"><path d="M30 125 L230 125 L230 30 Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M216 125 v-14 h14" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M66 125 A36 36 0 0 0 63 110" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="118">θ</text><text x="246" y="82" text-anchor="middle">8</text><text x="118" y="66" text-anchor="middle">17</text></svg>`;
+const SECS=[
+{id:'alg',tab:'Algebra',kind:'Preparing for Higher Math',title:'Solve, then check',rule:'Write one step per line. When you\'re stuck, backsolve: plug the answer choices into the equation, starting with a middle one, and see which makes it true.',trap:'Distributing to only the first term. 3(x − 4) is 3x − 12, not 3x − 4.',qs:[
+{n:1,ctx:'<p>3(x − 4) + 5 = 2x + 7</p>',stem:'What is the value of x?',ch:['2','6','14','18'],a:2,why:'3x − 12 + 5 = 2x + 7, so 3x − 7 = 2x + 7, and x = 14. Choice B (6) comes from forgetting to distribute the 3 to the −4.'},
+{n:2,ctx:'<p>A phone plan charges $25 per month plus $0.10 per text message. Kai\'s bill for one month was $41.30.</p>',stem:'How many text messages did Kai send that month?',ch:['143','163','413','1,630'],a:1,why:'Subtract the fixed charge first: 41.30 − 25 = 16.30. Then 16.30 ÷ 0.10 = 163. Choice H (413) divides the whole bill by 0.10 without subtracting the $25.'},
+{n:3,ctx:`<p>(2x<sup>3</sup>y)(3xy<sup>4</sup>)</p>`,stem:'Which of the following is equivalent to the expression above?',ch:['6x<sup>4</sup>y<sup>5</sup>','5x<sup>4</sup>y<sup>5</sup>','6x<sup>3</sup>y<sup>4</sup>','6x<sup>4</sup>y<sup>4</sup>'],a:0,why:'Multiply the coefficients (2 × 3 = 6) and add the exponents of matching bases: x<sup>3+1</sup> = x<sup>4</sup> and y<sup>1+4</sup> = y<sup>5</sup>. Choice B adds the coefficients instead of multiplying them.'},
+{n:4,ctx:'<p>x + y = 10<br>x − y = 4</p>',stem:'What is the value of xy?',ch:['21','24','28','40'],a:0,why:'Add the two equations: 2x = 14, so x = 7, which makes y = 3. Then xy = 21. The question asks for the product, not x, so read the stem twice.'}]},
+{id:'func',tab:'Functions',kind:'Preparing for Higher Math',title:'Replace every x',rule:'f(−2) means put (−2), in parentheses, everywhere you see x. Slope = rise ÷ run. Perpendicular slopes are negative reciprocals.',trap:'−2<sup>2</sup> is −4, but (−2)<sup>2</sup> is 4. The parentheses decide.',qs:[
+{n:5,ctx:'<p>f(x) = 2x<sup>2</sup> − 3x + 1</p>',stem:'What is the value of f(−2)?',ch:['−1','3','9','15'],a:3,why:'2(−2)<sup>2</sup> − 3(−2) + 1 = 2(4) + 6 + 1 = 15. Choice A comes from squaring without parentheses, and B from mishandling −3(−2).'},
+{n:6,ctx:'<p>A line passes through the points (1, 3) and (4, 12) in the standard (x, y) coordinate plane.</p>',stem:'What is the y-intercept of the line?',ch:['−3','0','3','9'],a:1,why:`Slope = ${F('12 − 3','4 − 1')} = 3. Then 3 = 3(1) + b, so b = 0. The line is y = 3x and passes through the origin. Choice H confuses the slope with the intercept.`},
+{n:7,ctx:`<p>y = −${F(2,3)}x + 5</p>`,stem:'Which of the following is the equation of a line perpendicular to the line above?',ch:[`y = −${F(2,3)}x + 1`,`y = ${F(2,3)}x − 4`,`y = −${F(3,2)}x`,`y = ${F(3,2)}x + 2`],a:3,why:`Perpendicular slopes are negative reciprocals: flip −${F(2,3)} to get −${F(3,2)}, then change the sign to get ${F(3,2)}. Choice A has the same slope (parallel), and C flips without changing the sign.`},
+{n:8,ctx:'<p>g(x) = |x − 3| − 2</p>',stem:'For what value of x does g(x) reach its minimum value?',ch:['−3','−2','2','3'],a:3,why:'An absolute value is smallest (0) when its inside is 0, so x − 3 = 0 and x = 3. The minimum value is −2, but the question asks where it happens. G answers the wrong question.'}]},
+{id:'geo',tab:'Geometry',kind:'Preparing for Higher Math',title:'Draw it and label it',rule:'Write every number on the figure. Look for the right triangles the ACT reuses: 3-4-5, 5-12-13, 6-8-10, 30-60-90, 45-45-90. For trig, use SOH-CAH-TOA.',trap:'Mixing up radius and diameter, or adjacent and opposite.',qs:[
+{n:9,ctx:`${TRI}<p>The legs of the right triangle above are 5 and 12 units long.</p>`,stem:'What is the length of the hypotenuse?',ch:['13','15','17','√119'],a:0,why:'5<sup>2</sup> + 12<sup>2</sup> = 25 + 144 = 169, and √169 = 13. Students who know the 5-12-13 triangle get this in two seconds. Choice D subtracts instead of adding.'},
+{n:10,ctx:'<p>A circle has an area of 49π square inches.</p>',stem:'What is the circumference of the circle, in inches?',ch:['7π','14π','49π','98π'],a:1,why:'πr<sup>2</sup> = 49π gives r = 7. Circumference = 2πr = 14π. Choice F is the radius times π, not the circumference.'},
+{n:11,ctx:'<p>A rectangle\'s length is 3 inches longer than its width. Its perimeter is 34 inches.</p>',stem:'What is the area of the rectangle, in square inches?',ch:['60','66','70','72'],a:2,why:'2(w + w + 3) = 34, so 2w + 3 = 17 and w = 7. The length is 10, so the area is 7 × 10 = 70.'},
+{n:12,ctx:`${TRIG}<p>In the right triangle above, the side opposite angle θ is 8 and the hypotenuse is 17.</p>`,stem:'What is cos θ?',ch:[F(8,17),F(8,15),F(15,17),F(17,15)],a:2,why:`The adjacent side is √(17<sup>2</sup> − 8<sup>2</sup>) = √225 = 15, so cos = ${F('adjacent','hypotenuse')} = ${F(15,17)}. Choice F is sin θ (8-15-17 is another common triple).`}]},
+{id:'stat',tab:'Stats & numbers',kind:'Integrating Essential Skills',title:'Work with totals',rule:'Mean × count = total. When a score is added or removed, change the total and then divide again. Probability = what you want ÷ everything possible.',trap:'Percent changes don\'t cancel. Up 25% then down 20% happens to return to the start, but up 20% then down 20% doesn\'t.',qs:[
+{n:13,ctx:'<p>The mean of Dana\'s first 5 test scores is 82. After her 6th test, the mean of all 6 scores is 84.</p>',stem:'What did Dana score on her 6th test?',ch:['84','86','92','94'],a:3,why:'The total for 5 tests is 5 × 82 = 410, and for 6 tests it\'s 6 × 84 = 504. The 6th score is 504 − 410 = 94. Choice A assumes the new score equals the new mean.'},
+{n:14,ctx:'<p>A bag holds 4 red, 6 blue, and 5 green marbles. One marble is drawn at random.</p>',stem:'What is the probability that it is NOT blue?',ch:[F(3,5),F(2,5),F(1,3),F(2,3)],a:0,why:`There are 15 marbles, and 9 of them are not blue, so the probability is ${F(9,15)} = ${F(3,5)}. Choice G is the probability that it IS blue.`},
+{n:15,ctx:'<p>7, 3, 9, 3, 12, 5</p>',stem:'What is the median of the data set above?',ch:['3','5','6','6.5'],a:2,why:'Sort the list first: 3, 3, 5, 7, 9, 12. With an even count, the median is the average of the middle two: (5 + 7) ÷ 2 = 6. Choice D is the mean.'},
+{n:16,ctx:'<p>A store marks up a $40 shirt by 25%. Later, the shirt goes on sale for 20% off the marked-up price.</p>',stem:'What is the sale price?',ch:['$38','$40','$42','$45'],a:1,why:'40 × 1.25 = 50, then 50 × 0.80 = 40. It happens to land back at $40, but only because 1.25 × 0.8 = 1. Don\'t assume percents cancel; multiply them out.'}]},
+{id:'timed',tab:'Timed set',kind:'Mixed review',title:'Real ACT pace',rule:'Six mixed questions in 6 minutes 40 seconds, which is about 67 seconds each, the real ACT math pace. Skip anything that stalls you and come back to it.',trap:'Start the timer and work straight through. Review the explanations only after time is up.',timed:true,qs:[
+{n:17,ctx:`<p>${F('2x',3)} = 18</p>`,stem:'What is the value of x?',ch:['6','12','24','27'],a:3,why:'Multiply both sides by 3 to get 2x = 54, so x = 27. Choice B is 18 × ⅔, which applies the fraction to the wrong side.'},
+{n:18,ctx:'<p>Points A(−2, 1) and B(4, 9) lie in the standard (x, y) coordinate plane.</p>',stem:'What is the distance between A and B?',ch:['8','10','14','√28'],a:1,why:'The run is 6 and the rise is 8, so the distance is √(36 + 64) = √100 = 10. It\'s a 6-8-10 triangle. Choice H adds the legs instead of using the Pythagorean theorem.'},
+{n:19,ctx:'<p>√50 + √18</p>',stem:'Which of the following is equivalent to the expression above?',ch:['8√2','√68','15√2','34'],a:0,why:'√50 = 5√2 and √18 = 3√2, so the sum is 8√2. Choice B adds under the radical, which isn\'t allowed.'},
+{n:20,ctx:'<p>15% of n is 27.</p>',stem:'What is the value of n?',ch:['4.05','40.5','180','405'],a:2,why:'0.15n = 27, so n = 27 ÷ 0.15 = 180. Choice F multiplies instead (15% of 27).'},
+{n:21,ctx:'<p>2x + 5y = 20</p>',stem:'What is the slope of the line above in the standard (x, y) coordinate plane?',ch:[`−${F(5,2)}`,`−${F(2,5)}`,F(2,5),'4'],a:1,why:`Solve for y: 5y = −2x + 20, so y = −${F(2,5)}x + 4. The slope is −${F(2,5)}. D is the y-intercept.`},
+{n:22,ctx:'<p>A 10-foot ladder leans against a vertical wall. The base of the ladder is 6 feet from the wall.</p>',stem:'How high up the wall does the ladder reach, in feet?',ch:['4','11.7','16','8'],a:3,why:'The ladder is the hypotenuse: √(10<sup>2</sup> − 6<sup>2</sup>) = √64 = 8, another 6-8-10 triangle. Choice G adds the squares, treating the ladder as a leg.'}]}
+];
+const ALL=SECS.flatMap(s=>s.qs);
+const LET=n=>n%2?['A','B','C','D']:['F','G','H','J'];
+let st={sec:0,idx:0,ans:{},big:false};
+const saved=window.claude?.hot?.data;
+if(saved&&saved.ans)st={...st,...saved};
+window.claude?.hot?.snapshot?.(()=>st);
+const TOTAL=400;let tLeft=TOTAL,tRun=null;
+const $=id=>document.getElementById(id);
+const right=q=>st.ans[q.n]===q.a;
+function renderHead(){
+  const done=ALL.filter(q=>q.n in st.ans).length,ok=ALL.filter(right).length;
+  $('score').textContent=`${ok}/${ALL.length}`;
+  $('scoreLbl').textContent=done?`correct · ${done} answered`:'correct so far';
+  const cur=SECS[st.sec].qs[st.idx].n;
+  $('strip').innerHTML=SECS.map((s,si)=>`<div class="grp"><small>${s.tab}</small><div class="cells">${s.qs.map((q,qi)=>`<button type="button" class="cell ${q.n in st.ans?(right(q)?'ok':'no'):''} ${q.n===cur?'cur':''}" data-s="${si}" data-i="${qi}" aria-label="Question ${q.n}">${q.n}</button>`).join('')}</div></div>`).join('');
+  $('tabs').innerHTML=SECS.map((s,si)=>{const a=s.qs.filter(q=>q.n in st.ans).length,k=s.qs.filter(right).length;return `<button type="button" class="tab" role="tab" aria-selected="${si===st.sec}" data-s="${si}">${s.tab}<em>${a?k+'/'+s.qs.length:s.qs.length+' Qs'}</em></button>`}).join('');
+  document.documentElement.classList.toggle('big',st.big);
+  $('bigBtn').textContent=st.big?'Normal text':'Larger text';
+}
+function fmt(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function renderMove(){
+  const s=SECS[st.sec];
+  let h=`<p class="kind">${s.kind}</p><h2>${s.title}</h2><p>${s.rule}</p><p class="trap">${s.trap}</p>`;
+  if(s.timed)h+=`<div class="timer"><div class="clock ${tLeft===0?'done':''}" id="clock">${tLeft===0?'Time':fmt(tLeft)}</div><div class="bar"><i id="barI" style="width:${tLeft/TOTAL*100}%"></i></div><div class="btns"><button type="button" class="btn pri" id="tGo">${tRun?'Pause':(tLeft<TOTAL&&tLeft>0?'Resume':'Start '+fmt(TOTAL))}</button><button type="button" class="btn" id="tReset">Reset timer</button></div></div>`;
+  $('move').innerHTML=h;
+}
+function renderWork(){
+  const s=SECS[st.sec],q=s.qs[st.idx],L=LET(q.n),got=st.ans[q.n],done=got!==undefined;
+  const ch=q.ch.map((c,i)=>{let cls='ch';if(done){if(i===q.a)cls+=' ok';else if(i===got)cls+=' no';else cls+=' dim'}return `<button type="button" class="${cls}" data-c="${i}" ${done?'aria-disabled="true"':''}><span class="l">${L[i]}</span><span>${c}</span></button>`}).join('');
+  const fb=done?`<div class="fb ${got===q.a?'':'bad'}"><strong>${got===q.a?'Correct.':`Not quite. The answer is ${L[q.a]}.`}</strong><p>${q.why}</p></div>`:'';
+  const last=st.sec===SECS.length-1&&st.idx===s.qs.length-1,first=st.sec===0&&st.idx===0;
+  $('work').innerHTML=`<div class="passage" id="pass">${q.ctx}</div><div class="qhead"><span>Question ${q.n} · ${st.idx+1} of ${s.qs.length} in ${s.tab}</span>${done?'<button type="button" class="btn" id="redo">Try again</button>':''}</div><p class="stem">${q.stem}</p><div class="choices">${ch}</div>${fb}<div class="navq"><button type="button" class="btn" id="prev" ${first?'disabled':''}>← Previous</button><button type="button" class="btn pri" id="next" ${last?'disabled':''}>${st.idx===s.qs.length-1?'Next drill →':'Next →'}</button></div>`;
+  for(const u of $('pass').querySelectorAll('.ul'))u.classList.toggle('on',+u.dataset.n===q.n);
+  if(!$('pass').querySelector('.ul.on'))for(const u of $('pass').querySelectorAll('.ul'))u.style.opacity='.55';
+}
+function render(){renderHead();renderMove();renderWork()}
+function go(si,qi){if(si!==st.sec&&tRun){clearInterval(tRun);tRun=null}st.sec=si;st.idx=qi;render()}
+function step(d){const s=SECS[st.sec];let si=st.sec,qi=st.idx+d;if(qi>=s.qs.length){si++;qi=0}if(qi<0){si--;qi=si>=0?SECS[si].qs.length-1:0}if(si<0||si>=SECS.length)return;go(si,qi)}
+function answer(i){const q=SECS[st.sec].qs[st.idx];if(q.n in st.ans)return;st.ans[q.n]=i;render()}
+function tick(){tLeft=Math.max(0,tLeft-1);const c=$('clock'),b=$('barI');if(c){c.textContent=tLeft?fmt(tLeft):'Time';c.classList.toggle('done',!tLeft)}if(b)b.style.width=tLeft/TOTAL*100+'%';if(!tLeft){clearInterval(tRun);tRun=null;renderMove()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c!==undefined&&t.classList.contains('ch'))answer(+t.dataset.c);
+  else if(t.classList.contains('cell'))go(+t.dataset.s,+t.dataset.i);
+  else if(t.classList.contains('tab'))go(+t.dataset.s,0);
+  else if(t.id==='prev')step(-1);
+  else if(t.id==='next')step(1);
+  else if(t.id==='redo'){delete st.ans[SECS[st.sec].qs[st.idx].n];render()}
+  else if(t.id==='bigBtn'){st.big=!st.big;renderHead()}
+  else if(t.id==='resetAll'){st.ans={};tLeft=TOTAL;if(tRun){clearInterval(tRun);tRun=null}render()}
+  else if(t.id==='tGo'){if(tRun){clearInterval(tRun);tRun=null}else if(tLeft>0){tRun=setInterval(tick,1000)}renderMove()}
+  else if(t.id==='tReset'){if(tRun){clearInterval(tRun);tRun=null}tLeft=TOTAL;renderMove()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){step(1);return}
+  if(e.key==='ArrowLeft'){step(-1);return}
+  const q=SECS[st.sec].qs[st.idx],k=e.key.toUpperCase(),i=LET(q.n).indexOf(k);
+  if(i>=0)answer(i);
+});
+render();
+}
+</script>
+</body>
+</html>

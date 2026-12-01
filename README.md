@@ -10,6 +10,8 @@ Everything that gets published lives in `public/`:
 - `public/racetrac.html`: RaceTrac summer 2026 case studies
 - `public/TormachQuest/`: Crib Quest, a pixel-art Tormach 1100M training game (source: github.com/lucasdemacedo1/tormach-quest)
 - `public/ACT_ENG/`: ACT English drills for tutoring (21 original practice questions, timed passage); `advanced/` is a harder 24-question set
+- `public/ACT_MATH/`: ACT math drills, same format (`advanced/` is the harder set)
+- `public/act-nav.js`: shared bar on every ACT page for switching section (English, Math, Reading) and level; add a section's path there
 - `public/apps/`: offline demos of JARVIS and the Remaining Spend dashboard (sample data, no API calls)
 - `public/img/`: screenshots and kitchen photos (location data stripped)
 - `public/404.html`: shown for any missing page
