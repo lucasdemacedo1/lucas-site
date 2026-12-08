@@ -13,7 +13,8 @@ Everything that gets published lives in `public/`:
 - `public/ACT_ENG/`: ACT English drills for tutoring (21 original practice questions, timed passage); `advanced/` is a harder 24-question set
 - `public/ACT_MATH/`: ACT math drills, same format (`advanced/` is the harder set)
 - `public/ACT_READ/`: ACT reading drills, same format with the passage beside the questions (`advanced/` is the harder set)
-- `public/act-nav.js`: shared bar on every ACT page for switching section (English, Math, Reading) and level; add a section's path there
+- `public/ACT_SPEED/`: speed reading trainer: text flashes at a chosen words-per-minute and words-per-flash, then ACT-style questions; passages and questions live in `passages.js`
+- `public/act-nav.js`: shared bar on every ACT page for switching section (English, Math, Reading, Speed reading) and level; add a section's path there
 - `public/apps/`: offline demos of JARVIS and the Remaining Spend dashboard (sample data, no API calls)
 - `public/img/`: screenshots and kitchen photos (location data stripped)
 - `public/404.html`: shown for any missing page

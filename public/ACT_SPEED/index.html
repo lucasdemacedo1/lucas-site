@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACT Speed Reading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, used live in a tutoring session
+   IDEA a speed-reading trainer in the drills' editor's-proof style: one chunk of type at a time, then ACT questions
+   PICTURE a wide reading stage with fixation ticks, the chunk set in big serif type
+   COLOUR white paper, editor's blue band, correction red for misses
+   TYPE Figtree for the interface, Source Serif 4 for the flashed text and passages
+   LAYOUT laptop: passage list left, settings panel right; reading = full-width stage; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);--band:light-dark(#2340ff,#1c2a92);--blue:light-dark(#2340ff,#8196ff);--red:light-dark(#d4261f,#ff7a70);--paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.pc:focus-within,.seg label:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.focus header{display:none}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+.sub{margin:0;opacity:.92;max-width:58ch}
+.runs h2{font-size:14px;margin:0 0 8px;font-weight:600;opacity:.85}
+.runs ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.runs li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;background:rgba(255,255,255,.12);border-radius:8px;padding:7px 12px;font-size:14px;font-variant-numeric:tabular-nums}
+.runs li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.runs .empty{font-size:14px;opacity:.85;margin:0}
+h2.sec{font-size:22px;margin:0 0 12px;letter-spacing:-.01em}
+
+/* setup */
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(20px,3vw,40px);align-items:start}
+.plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pc{position:relative;display:flex;flex-direction:column;gap:4px;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;min-height:112px}
+.pc:hover{border-color:var(--blue)}
+.pc input{position:absolute;opacity:0;pointer-events:none}
+.pc:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--bg));box-shadow:inset 0 0 0 1px var(--blue)}
+.pc .g{color:var(--blue);font-weight:700;font-size:14px}
+.pc b{font-size:20px;line-height:1.2}
+.pc .m{color:var(--mut);font-size:14px}
+.pc .last{color:var(--mut);font-size:13px;margin-top:auto;font-variant-numeric:tabular-nums}
+.pc.own{grid-column:1/-1;min-height:0}
+.own textarea{width:100%;min-height:150px;margin-top:10px;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);font:17px/1.6 "Source Serif 4",Georgia,serif;resize:vertical}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;position:sticky;top:72px;display:grid;gap:18px}
+.fld>span,.fld legend{display:block;font-weight:700;margin-bottom:8px;padding:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.wpm{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.wpm b{font-size:44px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.wpm span{color:var(--mut)}
+.wrow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.sq{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;font-size:20px}
+.sq:hover{border-color:var(--blue)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.presets button:hover{border-color:var(--blue)}
+.presets button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.seg label{flex:1;position:relative;text-align:center;cursor:pointer}
+.seg label+label{border-left:1.5px solid var(--line)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:grid;place-items:center;min-height:44px;font-weight:700;font-variant-numeric:tabular-nums}
+.seg input:checked+span{background:var(--blue);color:#fff}
+.chk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue)}
+.chk small{display:block;color:var(--mut);font-size:14px}
+.est{border-top:1px solid var(--line);padding-top:14px;color:var(--mut);margin:0;font-variant-numeric:tabular-nums}
+.est b{color:var(--ink)}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.big{min-height:54px;font-size:18px;width:100%}
+.tip{color:var(--mut);font-size:14px;margin:0}
+
+/* reading */
+.rtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rtop .t{font-weight:800;font-size:20px}
+.rtop .t small{color:var(--blue);font-weight:700;font-size:14px;margin-right:8px}
+.rtop .stat{color:var(--mut);font-variant-numeric:tabular-nums}
+.rtop .stat b{color:var(--ink)}
+.stage{position:relative;border:1.5px solid var(--line);border-radius:18px;min-height:clamp(240px,42vh,420px);display:grid;place-items:center;padding:40px 24px;background:var(--bg);user-select:none;-webkit-user-select:none}
+.stage::before,.stage::after{content:"";position:absolute;left:50%;width:2px;height:22px;background:var(--line);transform:translateX(-50%)}
+.stage::before{top:calc(50% - 74px)}
+.stage::after{bottom:calc(50% - 74px)}
+.chunk{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.2;text-align:center;font-size:var(--fs);max-width:100%;overflow-wrap:anywhere}
+.chunk.cd{color:var(--blue);font-family:Figtree,sans-serif;font-weight:800}
+.chunk.msg{font-family:Figtree,sans-serif;font-size:clamp(24px,3vw,32px);font-weight:700;color:var(--mut)}
+.paused{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;color:var(--mut)}
+.prog{height:8px;border-radius:4px;background:var(--line);margin:14px 0;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blue)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrl .sp{margin-left:auto;display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.keys{color:var(--mut);font-size:14px;margin:12px 0 0}
+kbd{font:600 12px Figtree,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--paper)}
+
+/* quiz */
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start}
+.qwrap.look{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.passage{font:17px/1.7 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:14px;padding:22px 24px;position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto}
+.passage h4{font:700 18px/1.3 Figtree,sans-serif;margin:0 0 10px}
+.passage p{margin:0 0 12px}
+.pn{display:inline-grid;place-items:center;min-width:24px;height:22px;margin-right:8px;border-radius:4px;background:var(--paper);border:1px solid var(--line);color:var(--blue);font:700 13px/1 Figtree,sans-serif;vertical-align:2px}
+.qcol{max-width:760px}
+.cells{display:flex;gap:4px;margin-bottom:16px}
+.cell{width:30px;height:38px;border-radius:5px;border:1.5px solid var(--line);font-size:13px;font-weight:700;display:grid;place-items:center;color:var(--mut)}
+.cell.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+.cell.no{background:var(--red);border-color:var(--red);color:#fff}
+.cell.cur{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
+.qhead{color:var(--mut);font-size:15px;margin-bottom:6px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px 10px 10px;min-height:58px;font-size:17px}
+.ch:hover:not(:disabled){border-color:var(--blue)}
+.ch:disabled{cursor:default}
+.ch .l{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ch.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.ch.ok .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.ch.no .l{background:var(--red);border-color:var(--red);color:#fff}
+.ch.dim{opacity:.55}
+.fb{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:18px}
+.fb.bad{border-left-color:var(--red)}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.navq{display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding-top:16px}
+
+/* results */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,3vw,40px);align-items:start}
+.big-score{font-size:clamp(64px,9vw,104px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.big-score small{font-size:.4em;color:var(--mut);font-weight:600;letter-spacing:0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.stats div{background:var(--paper);border-radius:12px;padding:12px 14px}
+.stats span{display:block;color:var(--mut);font-size:14px}
+.stats b{font-size:24px;font-variant-numeric:tabular-nums}
+.rec{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin:0 0 18px}
+.rec strong{display:block;font-size:18px;margin-bottom:4px}
+.rbtns{display:flex;flex-wrap:wrap;gap:8px}
+.review{display:grid;gap:10px}
+.review details{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.review summary{cursor:pointer;font-weight:600;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.review summary i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;margin-top:1px}
+.review .y i{background:var(--blue)}
+.review .n i{background:var(--red)}
+.review details p{margin:10px 0 0 38px}
+.review .ans{color:var(--mut);font-size:15px}
+.note{color:var(--mut);font-size:14px;margin:26px 0 0}
+@media(max-width:900px){.head,.setup,.res,.qwrap.look{grid-template-columns:minmax(0,1fr)}.panel,.passage{position:static;max-height:none}}
+@media(max-width:560px){.plist{grid-template-columns:minmax(0,1fr)}.ctrl .sp{margin-left:0}}
+</style>
+<script src="/act-nav.js" defer></script>
+<script src="passages.js"></script>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>ACT Speed Reading</h1>
+    <p class="sub">The passage flashes one chunk at a time at the speed you set. When it ends, answer ACT-style questions from what you remember. Push the speed up only as long as the score holds.</p>
+  </div>
+  <div class="runs" aria-live="polite"><h2>Recent runs</h2><div id="runs"></div></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section id="vSetup">
+  <div class="setup">
+    <div>
+      <h2 class="sec">Pick a passage</h2>
+      <div class="plist" id="plist" role="radiogroup" aria-label="Passage"></div>
+      <p class="note">All passages and questions are original, written in ACT style. They are not official ACT items. ACT's own free practice tests are at act.org.</p>
+    </div>
+    <div class="panel">
+      <div class="fld">
+        <span id="wLbl">Speed</span>
+        <div class="wpm"><b id="wpmOut">300</b><span>words per minute</span></div>
+        <div class="wrow">
+          <button type="button" class="sq" id="wDown" aria-label="Slower by 25">−</button>
+          <input type="range" id="wpm" min="100" max="1000" step="25" value="300" aria-labelledby="wLbl">
+          <button type="button" class="sq" id="wUp" aria-label="Faster by 25">+</button>
+        </div>
+        <div class="presets" id="presets"></div>
+      </div>
+      <fieldset class="fld"><legend>Words per flash</legend>
+        <div class="seg" id="segN"></div>
+      </fieldset>
+      <fieldset class="fld"><legend>Text size</legend>
+        <div class="seg" id="segS"></div>
+      </fieldset>
+      <label class="chk"><input type="checkbox" id="optPause" checked><span>Pause briefly at sentence ends<small>Adds one word's time after each sentence and two after each paragraph.</small></span></label>
+      <label class="chk"><input type="checkbox" id="optLook"><span>Show the passage while answering<small>Off tests what he took in. On is closer to the real test, where he can look back.</small></span></label>
+      <p class="est" id="est"></p>
+      <button type="button" class="btn pri big" id="start">Start reading</button>
+      <p class="tip">While reading: <kbd>Space</kbd> pause, <kbd>←</kbd> <kbd>→</kbd> step back or ahead, <kbd>↑</kbd> <kbd>↓</kbd> change speed.</p>
+    </div>
+  </div>
+</section>
+
+<section id="vRead" hidden>
+  <div class="rtop">
+    <div class="t" id="rTitle"></div>
+    <div class="stat"><b id="rWpm">300</b> wpm · <b id="rPos">0</b> of <b id="rTot">0</b> words · <b id="rLeft">0:00</b> left</div>
+  </div>
+  <div class="stage" id="stage"><span class="paused" id="pausedTag" hidden>Paused</span><div class="chunk" id="chunk"></div></div>
+  <div class="prog"><i id="prog"></i></div>
+  <div class="ctrl">
+    <button type="button" class="btn pri" id="play">Pause</button>
+    <button type="button" class="btn" id="back" aria-label="Back one flash">←</button>
+    <button type="button" class="btn" id="fwd" aria-label="Ahead one flash">→</button>
+    <button type="button" class="btn" id="restart">Restart</button>
+    <div class="sp"><button type="button" class="sq" id="rDown" aria-label="Slower by 25">−</button><button type="button" class="sq" id="rUp" aria-label="Faster by 25">+</button></div>
+    <button type="button" class="btn" id="quit">Back to setup</button>
+    <button type="button" class="btn pri" id="toQ" hidden>Answer the questions →</button>
+  </div>
+  <p class="keys"><kbd>Space</kbd> pause · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>↑</kbd> <kbd>↓</kbd> speed · <kbd>Esc</kbd> pause</p>
+</section>
+
+<section id="vQuiz" hidden>
+  <div class="qwrap" id="qwrap"></div>
+</section>
+
+<section id="vDone" hidden>
+  <div class="res" id="res"></div>
+</section>
+
+</div></main>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const PAS = window.SPEED_PASSAGES || [];
+const LET = [['A','B','C','D'],['F','G','H','J']];
+const SIZES = [['S',.8],['M',1],['L',1.25]];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const words = t => t.split(/\s+/).filter(Boolean);
+
+// ---------- saved settings and history (per browser; storage can be unavailable) ----------
+const KEY = 'actSpeed.v1';
+let store = { set: {}, runs: [] };
+try { const raw = localStorage.getItem(KEY); if (raw) store = Object.assign(store, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+const S = Object.assign({ pas: PAS[0] ? PAS[0].id : 'own', wpm: 300, n: 1, size: 'M', pause: true, look: false, own: '' }, store.set);
+const keep = () => { store.set = S; save(); };
+
+// ---------- setup view ----------
+function runsFor(id) { return store.runs.filter(r => r.id === id); }
+function renderPassages() {
+  const cards = PAS.map(p => {
+    const n = p.paras.reduce((a, t) => a + words(t).length, 0);
+    const last = runsFor(p.id)[0];
+    return `<label class="pc"><input type="radio" name="pas" value="${p.id}"${S.pas === p.id ? ' checked' : ''}><span class="g">${esc(p.genre)}</span><b>${esc(p.title)}</b><span class="m">${n} words · ${p.qs.length} questions</span>${last ? `<span class="last">Last: ${last.wpm} wpm · ${last.score}/${last.total}</span>` : ''}</label>`;
+  }).join('');
+  $('plist').innerHTML = cards + `<label class="pc own"><input type="radio" name="pas" value="own"${S.pas === 'own' ? ' checked' : ''}><span class="g">Your own text</span><b>Paste anything</b><span class="m">Flashes at your settings. No questions, just speed.</span><textarea id="ownText" placeholder="Paste a passage here" ${S.pas === 'own' ? '' : 'hidden'}>${esc(S.own)}</textarea></label>`;
+  for (const r of $('plist').querySelectorAll('input[name=pas]')) r.addEventListener('change', () => { S.pas = r.value; keep(); $('ownText').hidden = S.pas !== 'own'; if (S.pas === 'own') $('ownText').focus(); renderEst(); });
+  $('ownText').addEventListener('input', e => { S.own = e.target.value; keep(); renderEst(); });
+}
+function renderSegs() {
+  $('segN').innerHTML = [1,2,3,4,5].map(n => `<label><input type="radio" name="n" value="${n}"${S.n === n ? ' checked' : ''}><span>${n}</span></label>`).join('');
+  $('segS').innerHTML = SIZES.map(([k]) => `<label><input type="radio" name="sz" value="${k}"${S.size === k ? ' checked' : ''}><span>${k}</span></label>`).join('');
+  for (const r of $('segN').querySelectorAll('input')) r.addEventListener('change', () => { S.n = +r.value; keep(); renderEst(); });
+  for (const r of $('segS').querySelectorAll('input')) r.addEventListener('change', () => { S.size = r.value; keep(); });
+}
+const PRESETS = [200, 250, 300, 400, 500, 700];
+function setWpm(v) {
+  S.wpm = Math.min(1000, Math.max(100, Math.round(v / 25) * 25)); keep();
+  $('wpm').value = S.wpm; $('wpmOut').textContent = S.wpm; $('rWpm').textContent = S.wpm;
+  $('presets').innerHTML = PRESETS.map(p => `<button type="button" data-w="${p}" aria-pressed="${p === S.wpm}">${p}</button>`).join('');
+  renderEst();
+}
+function currentText() {
+  if (S.pas === 'own') { const t = S.own.trim(); return t ? { id: 'own', title: 'Your text', genre: 'Own text', paras: t.split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean), qs: [] } : null; }
+  return PAS.find(p => p.id === S.pas) || PAS[0];
+}
+function renderEst() {
+  const p = currentText();
+  if (!p) { $('est').innerHTML = 'Paste some text to start.'; $('start').disabled = true; return; }
+  const ch = buildChunks(p.paras, S.n);
+  const ms = ch.reduce((a, c) => a + delayFor(c), 0);
+  const nw = ch.reduce((a, c) => a + c.w, 0);
+  $('est').innerHTML = `About <b>${fmt(ms)}</b> to read ${nw} words at ${S.wpm} wpm, ${S.n} word${S.n > 1 ? 's' : ''} per flash.`;
+  $('start').disabled = false;
+}
+$('wpm').addEventListener('input', e => setWpm(+e.target.value));
+$('wDown').addEventListener('click', () => setWpm(S.wpm - 25));
+$('wUp').addEventListener('click', () => setWpm(S.wpm + 25));
+$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setWpm(+b.dataset.w); });
+$('optPause').checked = S.pause; $('optLook').checked = S.look;
+$('optPause').addEventListener('change', e => { S.pause = e.target.checked; keep(); renderEst(); });
+$('optLook').addEventListener('change', e => { S.look = e.target.checked; keep(); });
+
+function renderRuns() {
+  const r = store.runs.slice(0, 5);
+  $('runs').innerHTML = r.length
+    ? '<ol>' + r.map(x => `<li><span>${esc(x.title)}</span><span>${x.wpm} wpm</span><span>${x.total ? x.score + '/' + x.total : '—'}</span></li>`).join('') + '</ol>'
+    : '<p class="empty">Finished runs show here, with speed and score.</p>';
+}
+
+// ---------- chunking and timing ----------
+const SENT = /[.!?]["'”’)\]]*$/;
+function buildChunks(paras, n) {
+  const out = [];
+  for (const para of paras) {
+    const w = words(para); let cur = [];
+    w.forEach((word, i) => {
+      cur.push(word);
+      const lastInPara = i === w.length - 1, sent = SENT.test(word);
+      if (cur.length >= n || sent || lastInPara) { out.push({ t: cur.join(' '), w: cur.length, end: lastInPara ? 'p' : sent ? 's' : '' }); cur = []; }
+    });
+  }
+  return out;
+}
+function delayFor(c) {
+  const per = 60000 / S.wpm;
+  let d = c.w * per;
+  if (S.pause) d += c.end === 'p' ? 2 * per : c.end === 's' ? per : 0;
+  return d;
+}
+
+// ---------- reading view ----------
+const R = { p: null, ch: [], i: 0, playing: false, timer: 0, next: 0, segStart: 0, active: 0, done: false, total: 0, wpmChanged: false, startWpm: 0, cd: 0 };
+function show(view) { for (const v of ['vSetup','vRead','vQuiz','vDone']) $(v).hidden = v !== view; document.body.classList.toggle('focus', view === 'vRead' || view === 'vQuiz'); window.scrollTo(0, 0); }
+function fontSize() {
+  const f = SIZES.find(s => s[0] === S.size)[1];
+  const base = S.n === 1 ? 'clamp(40px,7vw,76px)' : S.n === 2 ? 'clamp(34px,6vw,64px)' : S.n === 3 ? 'clamp(30px,5vw,56px)' : 'clamp(26px,4.3vw,48px)';
+  return `calc(${base} * ${f})`;
+}
+function paint() {
+  const c = R.ch[R.i];
+  $('chunk').className = 'chunk'; $('chunk').textContent = c ? c.t : '';
+  const done = R.ch.slice(0, R.i + 1).reduce((a, x) => a + x.w, 0);
+  $('rPos').textContent = Math.min(done, R.total);
+  $('prog').style.width = (R.ch.length ? (R.i + 1) / R.ch.length * 100 : 0) + '%';
+  $('rLeft').textContent = fmt(R.ch.slice(R.i + 1).reduce((a, x) => a + delayFor(x), 0));
+}
+function tick() {
+  paint();
+  R.next += delayFor(R.ch[R.i]);
+  R.timer = setTimeout(() => {
+    if (R.i >= R.ch.length - 1) return finishRead();
+    R.i++; tick();
+  }, Math.max(0, R.next - performance.now()));
+}
+function play() {
+  if (R.done || R.playing) return;
+  R.playing = true; R.segStart = R.next = performance.now();
+  $('play').textContent = 'Pause'; $('pausedTag').hidden = true;
+  tick();
+}
+function pause() {
+  if (R.cd) { clearInterval(R.cd); R.cd = 0; $('chunk').className = 'chunk msg'; $('chunk').textContent = 'Press Space to start'; $('play').textContent = 'Start'; return; }
+  if (!R.playing) return;
+  clearTimeout(R.timer); R.playing = false; R.active += performance.now() - R.segStart;
+  $('play').textContent = 'Resume'; $('pausedTag').hidden = false;
+}
+function toggle() { if (R.done) return; if (R.cd) return pause(); if (R.playing) pause(); else if (R.i === 0 && R.active === 0) countdown(); else play(); }
+function step(d) {
+  if (R.done) return;
+  const was = R.playing; if (was) pause();
+  R.i = Math.min(R.ch.length - 1, Math.max(0, R.i + d)); paint();
+  if (was) play();
+}
+function changeSpeed(d) {
+  setWpm(S.wpm + d); R.wpmChanged = R.wpmChanged || S.wpm !== R.startWpm;
+  if (R.playing) { clearTimeout(R.timer); R.next = performance.now(); tick(); } else if (!R.done) paint();
+}
+function countdown() {
+  let n = 3; const c = $('chunk');
+  c.className = 'chunk cd'; c.textContent = n; $('play').textContent = 'Pause'; $('pausedTag').hidden = true;
+  R.cd = setInterval(() => { n--; if (n > 0) { c.textContent = n; } else { clearInterval(R.cd); R.cd = 0; play(); } }, 650);
+}
+function startRead() {
+  const p = currentText(); if (!p) return;
+  clearTimeout(R.timer); if (R.cd) clearInterval(R.cd);
+  Object.assign(R, { p, ch: buildChunks(p.paras, S.n), i: 0, playing: false, active: 0, done: false, wpmChanged: false, startWpm: S.wpm, cd: 0 });
+  R.total = R.ch.reduce((a, c) => a + c.w, 0);
+  $('rTitle').innerHTML = `<small>${esc(p.genre)}</small>${esc(p.title)}`;
+  $('rTot').textContent = R.total; $('rWpm').textContent = S.wpm;
+  $('chunk').style.setProperty('--fs', fontSize());
+  $('toQ').hidden = true; $('play').hidden = false; $('play').disabled = false;
+  for (const b of ['back','fwd','restart','rDown','rUp']) $(b).disabled = false;
+  paint(); $('prog').style.width = '0%';
+  show('vRead'); $('play').focus();
+  countdown();
+}
+function finishRead() {
+  if (R.playing) { R.active += performance.now() - R.segStart; R.playing = false; }
+  R.done = true; clearTimeout(R.timer);
+  $('prog').style.width = '100%'; $('rLeft').textContent = '0:00'; $('rPos').textContent = R.total;
+  $('chunk').className = 'chunk msg'; $('chunk').textContent = R.p.qs.length ? 'Done. Now the questions.' : 'Done.';
+  $('play').hidden = true; $('pausedTag').hidden = true;
+  for (const b of ['back','fwd','rDown','rUp']) $(b).disabled = true;
+  $('toQ').textContent = R.p.qs.length ? 'Answer the questions →' : 'See your speed →';
+  $('toQ').hidden = false; $('toQ').focus();
+}
+function leaveRead() { clearTimeout(R.timer); if (R.cd) clearInterval(R.cd); R.cd = 0; R.playing = false; renderPassages(); renderEst(); show('vSetup'); }
+$('start').addEventListener('click', startRead);
+$('play').addEventListener('click', toggle);
+$('back').addEventListener('click', () => step(-1));
+$('fwd').addEventListener('click', () => step(1));
+$('rDown').addEventListener('click', () => changeSpeed(-25));
+$('rUp').addEventListener('click', () => changeSpeed(25));
+$('restart').addEventListener('click', startRead);
+$('quit').addEventListener('click', leaveRead);
+$('toQ').addEventListener('click', () => R.p.qs.length ? startQuiz() : results());
+$('stage').addEventListener('click', toggle);
+document.addEventListener('keydown', e => {
+  if ($('vRead').hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest('input,textarea')) return;
+  const k = e.key;
+  if (k === ' ' || k === 'Spacebar') { if (R.done) return; e.preventDefault(); toggle(); }
+  else if (k === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  else if (k === 'ArrowRight') { e.preventDefault(); step(1); }
+  else if (k === 'ArrowUp') { e.preventDefault(); changeSpeed(25); }
+  else if (k === 'ArrowDown') { e.preventDefault(); changeSpeed(-25); }
+  else if (k === 'Escape') pause();
+});
+
+// ---------- questions ----------
+const Q = { i: 0, got: [] };
+function passageHTML(p) { return `<h4>${esc(p.title)}</h4>` + p.paras.map((t, i) => `<p><b class="pn">${i + 1}</b>${esc(t)}</p>`).join(''); }
+function startQuiz() { Q.i = 0; Q.got = R.p.qs.map(() => null); renderQ(); show('vQuiz'); }
+function renderQ() {
+  const p = R.p, q = p.qs[Q.i], got = Q.got[Q.i], L = LET[Q.i % 2], last = Q.i === p.qs.length - 1;
+  const cells = p.qs.map((x, i) => `<span class="cell${Q.got[i] == null ? '' : Q.got[i] === x.a ? ' ok' : ' no'}${i === Q.i ? ' cur' : ''}">${i + 1}</span>`).join('');
+  const ch = q.ch.map((c, i) => {
+    let cls = '';
+    if (got != null) cls = i === q.a ? ' ok' : i === got ? ' no' : ' dim';
+    return `<button type="button" class="ch${cls}" data-i="${i}"${got != null ? ' disabled' : ''}><span class="l">${L[i]}</span><span>${esc(c)}</span></button>`;
+  }).join('');
+  const fb = got == null ? '' : `<div class="fb${got === q.a ? '' : ' bad'}"><strong>${got === q.a ? 'Correct.' : 'Not quite. The answer is ' + L[q.a] + '.'}</strong><p>${esc(q.why)}</p></div>`;
+  $('qwrap').className = 'qwrap' + (S.look ? ' look' : '');
+  $('qwrap').innerHTML = (S.look ? `<div class="passage" tabindex="0">${passageHTML(p)}</div>` : '') +
+    `<div class="qcol"><div class="cells" aria-hidden="true">${cells}</div><div class="qhead">Question ${Q.i + 1} of ${p.qs.length} · ${esc(p.title)}${S.look ? '' : ' · from memory'}</div><p class="stem">${esc(q.stem)}</p><div class="choices">${ch}</div>${fb}` +
+    `<div class="navq"><button type="button" class="btn pri" id="qNext"${got == null ? ' disabled' : ''}>${last ? 'See results →' : 'Next →'}</button></div></div>`;
+  for (const b of $('qwrap').querySelectorAll('.ch:not(:disabled)')) b.addEventListener('click', () => { Q.got[Q.i] = +b.dataset.i; renderQ(); $('qNext').focus(); });
+  $('qNext').addEventListener('click', () => { if (last) results(); else { Q.i++; renderQ(); window.scrollTo(0, 0); } });
+}
+
+// ---------- results ----------
+function results() {
+  const p = R.p, total = p.qs.length;
+  const score = total ? Q.got.filter((g, i) => g === p.qs[i].a).length : 0;
+  const actual = R.active > 0 ? Math.round(R.total / (R.active / 60000)) : 0;
+  const pct = total ? score / total : 0;
+  const eff = Math.round(actual * pct);
+  let rec;
+  if (!total) rec = { h: 'Speed only', t: 'Your own text has no questions. Try one of the passages above to check comprehension at this speed.', w: S.wpm };
+  else if (pct >= 5 / 6 && S.wpm >= 1000) rec = { h: 'Top speed', t: 'Comprehension held at the fastest setting. Try more words per flash, or turn off the sentence pauses.', w: S.wpm };
+  else if (pct >= 5 / 6) rec = { h: 'Speed up', t: `Comprehension held at ${S.wpm} wpm. Try ${Math.min(1000, S.wpm + 50)} wpm on a passage you haven't read yet.`, w: Math.min(1000, S.wpm + 50) };
+  else if (pct >= 4 / 6) rec = { h: 'Hold this speed', t: `${S.wpm} wpm is close. Do another passage here before pushing faster.`, w: S.wpm };
+  else rec = { h: 'Slow down', t: `Too much got lost at ${S.wpm} wpm. Drop to ${Math.max(100, S.wpm - 50)} wpm, or flash more words at a time so each phrase reads as a unit.`, w: Math.max(100, S.wpm - 50) };
+  store.runs.unshift({ id: p.id, title: p.title, wpm: S.wpm, actual, score, total, at: Date.now() });
+  store.runs = store.runs.slice(0, 40); save(); renderRuns();
+
+  const review = total ? `<h2 class="sec">Review</h2><div class="review">` + p.qs.map((q, i) => {
+    const L = LET[i % 2], ok = Q.got[i] === q.a;
+    return `<details class="${ok ? 'y' : 'n'}"><summary><i>${ok ? '✓' : '✗'}</i><span>${i + 1}. ${esc(q.stem)}</span></summary><p class="ans">You chose ${Q.got[i] == null ? '—' : L[Q.got[i]]}. Answer: ${L[q.a]}. ${esc(q.ch[q.a])}</p><p>${esc(q.why)}</p></details>`;
+  }).join('') + `<details><summary><i style="background:var(--mut)">¶</i><span>Read the full passage</span></summary><div class="passage" style="position:static;max-height:none;margin-top:12px">${passageHTML(p)}</div></details></div>` : '';
+
+  $('res').innerHTML = `<div>
+      <div class="big-score">${total ? score + '<small>/' + total + '</small>' : actual + '<small> wpm</small>'}</div>
+      <div class="stats">
+        <div><span>Speed set</span><b>${S.wpm}</b> wpm${R.wpmChanged ? '<span>changed while reading</span>' : ''}</div>
+        <div><span>Actual pace</span><b>${actual}</b> wpm</div>
+        ${total ? `<div><span>Comprehension</span><b>${Math.round(pct * 100)}%</b></div><div><span>Effective rate</span><b>${eff}</b> wpm</div>` : ''}
+      </div>
+      <div class="rec"><strong>${rec.h}</strong><p style="margin:0">${rec.t}</p></div>
+      <div class="rbtns"><button type="button" class="btn pri" id="again">${rec.w !== S.wpm ? 'Set ' + rec.w + ' wpm and pick a passage' : 'Pick another passage'}</button><button type="button" class="btn" id="reread">Re-read this one</button></div>
+      ${total ? '<p class="note">Effective rate is your pace times the share you got right. It is the number to grow: going faster only counts if it stays up.</p>' : ''}
+    </div><div>${review}</div>`;
+  $('again').addEventListener('click', () => { setWpm(rec.w); const i = PAS.findIndex(x => x.id === p.id); if (p.id !== 'own' && PAS.length > 1) { S.pas = PAS[(i + 1) % PAS.length].id; keep(); } leaveRead(); });
+  $('reread').addEventListener('click', startRead);
+  show('vDone');
+}
+
+renderPassages(); renderSegs(); setWpm(S.wpm); renderRuns();
+})();
+</script>
+</body>
+</html>

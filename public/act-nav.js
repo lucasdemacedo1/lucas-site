@@ -1,10 +1,11 @@
-// Shared bar across the ACT prep pages: ACT home (/ACT/), switch section (English, Math, Reading) and level.
-// To add a section, give it a path here; a section with path null shows as "soon".
+// Shared bar across the ACT prep pages: ACT home (/ACT/), switch section (English, Math, Reading, Speed reading) and level.
+// To add a section, give it a path here; a section with path null shows as "soon". levels: false hides the Level 1 / Advanced switch.
 (() => {
   const SECTIONS = [
     { name: 'English', path: '/ACT_ENG/' },
     { name: 'Math', path: '/ACT_MATH/' },
-    { name: 'Reading', path: '/ACT_READ/' }
+    { name: 'Reading', path: '/ACT_READ/' },
+    { name: 'Speed reading', path: '/ACT_SPEED/', levels: false }
   ];
   const here = location.pathname.toLowerCase();
   const cur = SECTIONS.find(s => s.path && here.startsWith(s.path.toLowerCase()));
@@ -31,7 +32,7 @@
   const sec = SECTIONS.map(s => s.path
     ? `<a href="${s.path}"${s === cur ? ' aria-current="page"' : ''}>${s.name}</a>`
     : `<span class="soon">${s.name} <small>soon</small></span>`).join('');
-  const lvl = cur
+  const lvl = cur && cur.levels !== false
     ? `<nav class="actbar-l" aria-label="Level"><a href="${cur.path}"${adv ? '' : ' aria-current="page"'}>Level 1</a><a href="${cur.path}advanced/"${adv ? ' aria-current="page"' : ''}>Advanced</a></nav>`
     : '';
   const mount = () => {
