@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSAT Writing Sample Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/prep/prep.css">
+<style>
+/* VOICE a writing coach with a stopwatch
+   IDEA the two-prompt card from the real Upper Level test, then a quiet page to write on
+   PICTURE two prompt cards side by side, a 25-minute clock, a lined writing area, past samples with the tutor's notes
+   COLOUR the drills' white paper + editor's blue
+   TYPE Figtree for the interface, Source Serif 4 for the writing
+   LAYOUT laptop: writing area with a tips column; phone: stacked */
+.prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pc{display:grid;gap:8px;text-align:left;padding:20px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg)}
+.pc:hover{border-color:var(--blue)}
+.pc[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue);background:var(--paper)}
+.pc .k{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)}
+.pc b{font:600 19px/1.45 "Source Serif 4",Georgia,serif}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.paperw{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.paperw .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--paper)}
+.clock{font:800 30px/1 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.clock.low{color:#b26b00}.clock.done{color:var(--red)}
+textarea.essay{display:block;width:100%;min-height:440px;border:0;padding:18px 22px;font:18px/32px "Source Serif 4",Georgia,serif;background:repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px);background-attachment:local;resize:vertical;color:var(--ink)}
+textarea.essay:focus{outline:none}
+.tips ol{margin:0;padding-left:20px;display:grid;gap:8px}
+@media(max-width:900px){.prompts,.desk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script src="/act-nav.js" defer></script>
+<script src="/study.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap"><h1>SSAT Writing Sample</h1><p class="sub">The Upper Level test opens with a 25-minute writing sample. It isn't scored, but every school you send scores to gets a copy. You choose one of two prompts: a personal question or a general one. Practice it here, save it, and your tutor can leave feedback.</p></div></header>
+<main class="band"><div class="wrap stack">
+  <section><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:baseline"><h2 style="margin:0">1. Choose a prompt</h2><button class="btn" type="button" id="newSet">Show two different prompts</button></div>
+    <p class="mut" style="margin:6px 0 14px">On test day you get one minute or so to choose. Pick the one you have a specific story or example for.</p>
+    <div class="prompts" id="prompts"></div></section>
+  <section><h2>2. Write</h2>
+    <div class="desk">
+      <div class="paperw">
+        <div class="bar"><div class="clock" id="clock">25:00</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" id="go">Start 25:00</button><button class="btn" type="button" id="reset">Reset</button></div><span class="mut small" id="wc">0 words</span></div>
+        <textarea class="essay" id="essay" placeholder="Choose a prompt above, start the clock, and write here." aria-label="Your writing sample"></textarea>
+        <div class="bar"><span class="small mut" id="draftMsg">Your draft saves on this device as you type.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger" type="button" id="clear">Clear</button><button class="btn pri" type="button" id="save">Save to my account</button></div></div>
+      </div>
+      <aside class="panel tips"><h3>25 minutes, three stages</h3><ol>
+        <li><b>Plan (3–4 min).</b> Pick the prompt, then jot your answer in one sentence and two specific examples or story beats.</li>
+        <li><b>Write (18–19 min).</b> One clear opening that answers the prompt, a paragraph per example, and a short ending that says what it shows about you or your view.</li>
+        <li><b>Proofread (2–3 min).</b> Fix spelling, missing words and run-on sentences. Schools read this as a sample of careful work.</li>
+        <li><b>Length.</b> On paper the test gives you two pages; aim for most of that, roughly 300 to 450 words.</li>
+        <li><b>Be specific.</b> "I practiced the cello every morning at 6 before school" beats "I worked hard."</li></ol></aside>
+    </div></section>
+  <section class="card"><h2>Saved samples</h2><div id="saved"><p class="mut">Sign in to see saved samples and feedback.</p></div></section>
+</div></main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SETS = [
+  ['Describe a time you changed your mind about something important. What made you change it?', 'Should students be required to do community service in order to graduate? Explain your position.'],
+  ['Write about a person outside your family who has taught you something a classroom could not.', 'Is it better to be excellent at one thing or good at many things? Explain your view.'],
+  ['What is something you have worked hard to get better at, and what did the work teach you?', 'Some schools ban phones for the whole school day. Is that a good idea? Explain your position.'],
+  ['Describe a place where you feel most like yourself. Why does it matter to you?', 'Should students be allowed to choose all of their own classes? Explain your view.'],
+  ['Tell about a time you were part of a group that struggled. What did you learn from it?', 'Is failure a better teacher than success? Support your answer with examples.'],
+  ['What is a tradition in your family or community that you would want to keep alive? Why?', 'Should zoos exist? Explain your position with specific reasons.'],
+  ['Describe a mistake you made and what you did afterward.', 'When honesty and kindness conflict, which matters more? Explain your view.'],
+  ['If a new student joined your class, what would you most want them to know about you, and why?', 'Should teachers assign homework over weekends and holidays? Explain your position.']
+];
+const DK = 'ssat.writing.draft';
+let d = {}; try { d = JSON.parse(localStorage.getItem(DK) || '{}'); } catch {}
+d = Object.assign({ set: Math.floor(Math.random() * SETS.length), pick: null, text: '', left: 1500, started: 0 }, d);
+let timer = null;
+const save = () => { try { localStorage.setItem(DK, JSON.stringify(d)); } catch {} };
+const fmt = t => `${Math.floor(Math.abs(t) / 60)}:${String(Math.abs(t) % 60).padStart(2, '0')}`;
+function prompts() {
+  const [p, g] = SETS[d.set];
+  $('prompts').innerHTML = [['Personal', p, 0], ['General', g, 1]].map(([k, t, i]) => `<button type="button" class="pc" data-pick="${i}" aria-pressed="${d.pick === i}"><span class="k">${k} prompt</span><b>${esc(t)}</b>${d.pick === i ? '<span class="small ok">Chosen</span>' : ''}</button>`).join('');
+}
+function paint() {
+  const c = $('clock');
+  c.textContent = d.left > 0 ? fmt(d.left) : 'Time';
+  c.className = 'clock' + (d.left <= 0 ? ' done' : d.left < 180 ? ' low' : '');
+  $('go').textContent = timer ? 'Pause' : d.left === 1500 ? 'Start 25:00' : d.left > 0 ? 'Resume' : 'Time is up';
+  $('go').disabled = d.left <= 0 && !timer;
+  const n = d.text.trim() ? d.text.trim().split(/\s+/).length : 0;
+  $('wc').textContent = `${n} word${n === 1 ? '' : 's'}`;
+}
+$('essay').value = d.text;
+$('essay').addEventListener('input', e => { d.text = e.target.value; save(); paint(); });
+$('newSet').onclick = () => { if (d.text.trim() && !confirm('Show new prompts? Your draft stays.')) return; d.set = (d.set + 1 + Math.floor(Math.random() * (SETS.length - 1))) % SETS.length; d.pick = null; save(); prompts(); };
+$('prompts').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; d.pick = +b.dataset.pick; save(); prompts(); $('essay').focus(); });
+$('go').onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; }
+  else { if (!d.started) d.started = Date.now(); timer = setInterval(() => { d.left--; save(); if (d.left <= 0) { clearInterval(timer); timer = null; } paint(); }, 1000); }
+  paint();
+};
+$('reset').onclick = () => { if (timer) { clearInterval(timer); timer = null; } d.left = 1500; d.started = 0; save(); paint(); };
+$('clear').onclick = () => { if (!confirm('Erase your draft?')) return; d.text = ''; $('essay').value = ''; save(); paint(); };
+$('save').onclick = async () => {
+  const msg = $('draftMsg');
+  if (d.pick == null) { msg.className = 'small err'; msg.textContent = 'Choose one of the two prompts first.'; return; }
+  await Study.ready;
+  if (!Study.user) { Study.openLogin({ then: () => $('save').click() }); return; }
+  try {
+    await Study.api('/writing', { method: 'POST', body: { exam: 'SSAT', prompt: SETS[d.set][d.pick], body: d.text, ms: (1500 - Math.max(0, d.left)) * 1000 } });
+    msg.className = 'small ok'; msg.textContent = 'Saved to your account. Your tutor can read it and add feedback.';
+    loadSaved();
+  } catch (x) { msg.className = 'small err'; msg.textContent = x.message; }
+};
+async function loadSaved() {
+  if (!window.Study) return;
+  await Study.ready;
+  if (!Study.user || Study.user.role !== 'student') { $('saved').innerHTML = `<p class="mut">${Study.user ? 'Signed in as the tutor: open a student\'s progress page to read their samples.' : 'Sign in to see saved samples and feedback.'}</p>`; return; }
+  try {
+    const w = (await Study.api('/writing')).writing.filter(x => x.exam === 'SSAT');
+    $('saved').innerHTML = w.length ? w.map(x => `<details class="panel" style="margin-bottom:10px"><summary style="cursor:pointer"><b>${new Date(x.ts).toLocaleDateString()}</b> · ${esc(x.prompt)} <span class="small mut">· ${x.body.trim().split(/\s+/).length} words${x.feedback ? ' · <span class="ok">feedback</span>' : ''}</span></summary>
+      <pre style="white-space:pre-wrap;font:16px/1.6 'Source Serif 4',Georgia,serif">${esc(x.body)}</pre>${x.feedback ? `<div style="border-left:4px solid var(--blue);padding:8px 12px"><b>Feedback</b><pre style="white-space:pre-wrap;font:inherit;margin:6px 0 0">${esc(x.feedback)}</pre></div>` : '<p class="small mut">No feedback yet.</p>'}</details>`).join('') : '<p class="mut">Nothing saved yet.</p>';
+  } catch (x) { $('saved').innerHTML = `<p class="err">${esc(x.message)}</p>`; }
+}
+prompts(); paint();
+addEventListener('load', () => { loadSaved(); if (window.Study) Study.onUser(loadSaved); });
+})();
+</script>
+</body>
+</html>

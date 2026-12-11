@@ -429,8 +429,9 @@ document.addEventListener('keydown', e => {
 // ---------- questions ----------
 const Q = { i: 0, got: [] };
 function passageHTML(p) { return `<h4>${esc(p.title)}</h4>` + p.paras.map((t, i) => `<p><b class="pn">${i + 1}</b>${esc(t)}</p>`).join(''); }
-function startQuiz() { Q.i = 0; Q.got = R.p.qs.map(() => null); renderQ(); show('vQuiz'); }
+function startQuiz() { Q.i = 0; Q.got = R.p.qs.map(() => null); window.Study && Study.session({ title: 'Speed reading: ' + R.p.title }); renderQ(); show('vQuiz'); }
 function renderQ() {
+  window.Study && Study.view();
   const p = R.p, q = p.qs[Q.i], got = Q.got[Q.i], L = LET[Q.i % 2], last = Q.i === p.qs.length - 1;
   const cells = p.qs.map((x, i) => `<span class="cell${Q.got[i] == null ? '' : Q.got[i] === x.a ? ' ok' : ' no'}${i === Q.i ? ' cur' : ''}">${i + 1}</span>`).join('');
   const ch = q.ch.map((c, i) => {
@@ -443,7 +444,7 @@ function renderQ() {
   $('qwrap').innerHTML = (S.look ? `<div class="passage" tabindex="0">${passageHTML(p)}</div>` : '') +
     `<div class="qcol"><div class="cells" aria-hidden="true">${cells}</div><div class="qhead">Question ${Q.i + 1} of ${p.qs.length} · ${esc(p.title)}${S.look ? '' : ' · from memory'}</div><p class="stem">${esc(q.stem)}</p><div class="choices">${ch}</div>${fb}` +
     `<div class="navq"><button type="button" class="btn pri" id="qNext"${got == null ? ' disabled' : ''}>${last ? 'See results →' : 'Next →'}</button></div></div>`;
-  for (const b of $('qwrap').querySelectorAll('.ch:not(:disabled)')) b.addEventListener('click', () => { Q.got[Q.i] = +b.dataset.i; renderQ(); $('qNext').focus(); });
+  for (const b of $('qwrap').querySelectorAll('.ch:not(:disabled)')) b.addEventListener('click', () => { Q.got[Q.i] = +b.dataset.i; window.Study && Study.answer({ category: 'Speed reading', topic: 'Recall at speed', q: R.p.id + '.' + (Q.i + 1), chosen: LET[Q.i % 2][Q.got[Q.i]], correct: Q.got[Q.i] === R.p.qs[Q.i].a }); renderQ(); $('qNext').focus(); });
   $('qNext').addEventListener('click', () => { if (last) results(); else { Q.i++; renderQ(); window.scrollTo(0, 0); } });
 }
 
@@ -462,6 +463,7 @@ function results() {
   else rec = { h: 'Slow down', t: `Too much got lost at ${S.wpm} wpm. Drop to ${Math.max(100, S.wpm - 50)} wpm, or flash more words at a time so each phrase reads as a unit.`, w: Math.max(100, S.wpm - 50) };
   store.runs.unshift({ id: p.id, title: p.title, wpm: S.wpm, actual, score, total, at: Date.now() });
   store.runs = store.runs.slice(0, 40); save(); renderRuns();
+  if (total && window.Study) Study.finish({ wpm: S.wpm, actual, score, total, passage: p.title }).catch(() => {});
 
   const review = total ? `<h2 class="sec">Review</h2><div class="review">` + p.qs.map((q, i) => {
     const L = LET[i % 2], ok = Q.got[i] === q.a;
