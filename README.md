@@ -15,7 +15,7 @@ Everything that gets published lives in `public/`:
 - `public/ACT_READ/`: ACT reading drills, same format with the passage beside the questions (`advanced/` is the harder set)
 - `public/ACT_SPEED/`: speed reading trainer: text flashes at a chosen words-per-minute and words-per-flash, then ACT-style questions; passages and questions live in `passages.js`
 - `public/ACT/diagnostic/`, `public/SSAT/diagnostic/`: timed diagnostics (62 and 48 original questions, each tagged by skill); questions live in `questions.js`, the runner is `public/prep/test.js`
-- `public/ACT/official/`, `public/SSAT/official/`: bubble sheet for official practice tests; graded on the server against keys entered on `/tutor/` (runner `public/prep/official.js`)
+- `public/ACT/official/`, `public/SSAT/official/`: bubble sheet for official practice tests; graded on the server against keys entered on `/tutor/` (runner `public/prep/official.js`). Keys can also be loaded from a test-pack JSON (Import on `/tutor/`); a pack can carry ACT scale tables, field-test flags and per-question explanations, which unlock for a student only after they submit that section. Packs are kept out of this public repo on purpose
 - `public/SSAT/`: Upper Level SSAT home; `public/SSAT_QUANT/`, `public/SSAT_VERBAL/`, `public/SSAT_READ/` drills (same format as the ACT drills, A–E choices); `public/SSAT/writing/` timed writing-sample practice
 - `public/progress/`: a student's progress report (accuracy by section, week and skill; tests; misses). The tutor opens any student's with `?student=ID`
 - `public/tutor/`: tutor dashboard: first-time setup, add students and reset passwords, enter official test answer keys
