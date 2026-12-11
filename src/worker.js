@@ -146,7 +146,7 @@ export class StudyDB extends DurableObject {
       const since = Date.now() - 15 * 60000;
       this.sql.exec(`DELETE FROM fails WHERE ts < ?`, since);
       if (this.one(`SELECT COUNT(*) n FROM fails WHERE username = ? COLLATE NOCASE`, username).n >= 8) fail(429, 'Too many tries. Wait 15 minutes.');
-      const u = this.one(`SELECT * FROM users WHERE username = ?`, username);
+      const u = this.one(`SELECT * FROM users WHERE username = ? COLLATE NOCASE`, username);
       const ok = u && same(await pbkdf2(str(body.password, 200), u.salt), u.hash);
       if (!ok) { this.sql.exec(`INSERT INTO fails VALUES(?, ?)`, username, Date.now()); fail(401, 'Wrong username or password.'); }
       return json(await this.issue(u));
@@ -223,14 +223,16 @@ export class StudyDB extends DurableObject {
       await this.auth(req, 'tutor');
       const name = str(body.name, 80).trim();
       if (!name) fail(400, 'Give the student a name.');
-      let username = str(body.username, 40).trim().toLowerCase() || name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
-      if (!/^[a-z0-9_.-]{3,40}$/.test(username)) fail(400, 'Username: 3 to 40 lowercase letters, numbers, dots, dashes or underscores.');
-      if (this.one(`SELECT id FROM users WHERE username = ?`, username)) fail(409, `The username "${username}" is taken.`);
-      const password = newPassword();
+      let username = str(body.username, 40).trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+      if (!/^[A-Za-z0-9_.-]{3,40}$/.test(username)) fail(400, 'Username: 3 to 40 letters, numbers, dots, dashes or underscores.');
+      if (this.one(`SELECT id FROM users WHERE username = ? COLLATE NOCASE`, username)) fail(409, `The username "${username}" is taken.`);
+      const chosen = str(body.password, 200);
+      if (chosen && chosen.length < 6) fail(400, 'A chosen password needs at least 6 characters (or leave it blank to generate one).');
+      const password = chosen || newPassword();
       const salt = rand(16);
       this.sql.exec(`INSERT INTO users(username, name, role, exam, salt, hash, created) VALUES(?, ?, 'student', ?, ?, ?, ?)`,
         username, name, exam(body.exam), salt, await pbkdf2(password, salt), Date.now());
-      return json({ student: this.pub(this.one(`SELECT * FROM users WHERE username = ?`, username)), password });
+      return json({ student: this.pub(this.one(`SELECT * FROM users WHERE username = ? COLLATE NOCASE`, username)), password });
     }
     if ((m = p.match(/^\/api\/students\/(\d+)(\/reset)?$/))) {
       await this.auth(req, 'tutor');

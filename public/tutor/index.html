@@ -60,7 +60,8 @@ async function boot() {
         <label class="f">Name<input class="f" name="name" required placeholder="e.g. Maya Chen"></label>
         <div class="row2"><label class="f">Preparing for<select class="f" name="exam"><option>ACT</option><option>SSAT</option></select></label>
         <label class="f">Username <span class="small mut" style="font-weight:400">optional</span><input class="f" name="username" autocapitalize="none" spellcheck="false" placeholder="made from the name"></label></div>
-        <p class="small mut" style="margin:0">A password is generated for you to pass on. You can reset it any time.</p>
+        <label class="f">Password <span class="small mut" style="font-weight:400">optional, 6+ characters</span><input class="f" name="password" autocapitalize="none" spellcheck="false" autocomplete="off" minlength="6" placeholder="leave blank to generate one"></label>
+        <p class="small mut" style="margin:0">Usernames aren't case-sensitive at sign-in. You can reset the password any time.</p>
         <div><button class="btn pri" type="submit">Add student</button> <span id="addMsg" class="err"></span></div></form></section>
       <section class="card"><h2>Your account</h2><form class="form" id="pwForm">
         <p class="mut" style="margin:0">Signed in as <b>${esc(u.username)}</b>.</p>
@@ -120,7 +121,7 @@ function wire() {
   $('addForm').onsubmit = async e => {
     e.preventDefault(); const f = e.target; $('addMsg').textContent = '';
     try {
-      const d = await Study.api('/students', { method: 'POST', body: { name: f.name.value, exam: f.exam.value, username: f.username.value } });
+      const d = await Study.api('/students', { method: 'POST', body: { name: f.name.value, exam: f.exam.value, username: f.username.value, password: f.password.value } });
       f.reset(); await loadStudents(); slip(d.student.name, d.student.username, d.password, `${d.student.name} is set up. Send them this:`);
     } catch (x) { $('addMsg').textContent = x.message; }
   };
