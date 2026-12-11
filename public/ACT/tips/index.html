@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACT Test-Day Tips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/prep/prep.css">
+<style>
+/* VOICE a calm coach the night before: short, sure, no new material
+   IDEA the index card you'd hand a student on the way out of the last class
+   PICTURE a timing strip with checkpoints, a packing checklist, four section cards of rules, a flip-card warm-up
+   COLOUR the drills' white paper + editor's blue; amber only for "watch out" notes
+   TYPE Figtree
+   LAYOUT laptop: timing + checklist side by side, section cards in a 2x2 grid; phone: everything stacks */
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.seg{border-radius:14px;padding:14px 16px;background:var(--paper);display:grid;gap:3px;align-content:start}
+.seg.brk{background:transparent;border:1.5px dashed var(--line)}
+.seg.opt{background:transparent;border:1.5px solid var(--line)}
+.seg b{font-size:19px}
+.seg .big{font:800 26px/1.1 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.seg small{color:var(--mut);font-size:13px}
+.seg .cp{margin-top:6px;font-size:14px;border-top:1px solid var(--line);padding-top:6px}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:9px 10px;border-radius:10px;cursor:pointer}
+.check label:hover{background:var(--paper)}
+.check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--blue);flex:none}
+.check input:checked + span{color:var(--mut);text-decoration:line-through}
+.check small{display:block;color:var(--mut);font-size:13px;text-decoration:none}
+.secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sec h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec h2 span{font-size:15px;font-weight:600;color:var(--mut)}
+.sec ol{margin:0;padding-left:22px;display:grid;gap:10px}
+
+.watch{margin-top:14px;padding:10px 14px;border-radius:10px;border-left:4px solid #fbb315;background:color-mix(in srgb,#fbb315 12%,transparent);font-size:15px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:720px;margin:0 auto}
+.flip{min-height:220px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);padding:26px;display:grid;align-content:center;justify-items:center;text-align:center;gap:12px;cursor:pointer;font:inherit;color:inherit;width:100%}
+.flip:hover{border-color:var(--blue)}
+.flip .tag{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)}
+.flip .q{font-size:clamp(22px,3vw,28px);font-weight:800;line-height:1.25}
+.flip .a{font-size:18px;line-height:1.55;max-width:56ch}
+.flip.on{background:var(--paper);border-color:var(--blue)}
+.cardnav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.cardnav .count{min-width:6em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.last{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:1000px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.secs,.last{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.strip{grid-template-columns:minmax(0,1fr)}}
+@media print{.actbar,#studyChip,.noprint{display:none!important}header.band{background:none;color:#000}.card,.seg{break-inside:avoid}}
+</style>
+<script src="/act-nav.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap"><h1>ACT test-day tips</h1><p class="sub">The last class before the test: no new material, just timing, the rules worth refreshing, and a plan for when a question goes sideways. Run the flip cards as a warm-up, then pack the bag tonight.</p></div></header>
+<main class="band"><div class="wrap stack" style="gap:28px">
+
+<section class="card"><h2>How the morning runs</h2>
+  <div class="strip">
+    <div class="seg"><b>1 · English</b><span class="big">35 min</span><small>50 questions · about 42 s each</small><div class="cp">Checkpoint: question 25 by the 17-minute mark</div></div>
+    <div class="seg"><b>2 · Math</b><span class="big">50 min</span><small>45 questions · about 67 s each · 4 choices</small><div class="cp">Checkpoint: question 25 with 22 minutes left</div></div>
+    <div class="seg brk"><b>Break</b><span class="big">15 min</span><small>Bathroom, water, snack (outside the room)</small><div class="cp">Don't talk about the questions. It only costs points on Reading.</div></div>
+    <div class="seg"><b>3 · Reading</b><span class="big">40 min</span><small>36 questions · 4 passages · about 10 min each</small><div class="cp">Checkpoint: 2 passages done at 20 minutes</div></div>
+    <div class="seg opt"><b>4 · Science</b><span class="big">40 min</span><small>Optional · 40 questions · about 60 s each</small><div class="cp">Only if you registered for it. It doesn't count in the composite.</div></div>
+  </div>
+  <p class="small mut" style="margin:14px 0 0">Some questions in each section are unscored field-test items (10 in English, 4 in Math, 9 in Reading), and you can't tell which. If one question feels bizarre, it might not even count. Don't let it shake you; move on.</p>
+</section>
+
+<div class="grid2">
+<section class="card"><h2>Pack it tonight</h2>
+  <ul class="check" id="pack">
+    <li><label><input type="checkbox" data-k="ticket"><span>Admission ticket, printed<small>Check the reporting time and test center address on it now.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="id"><span>Acceptable photo ID<small>Without one, you aren't admitted. The name has to match your registration.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="pencils"><span>Sharpened No. 2 pencils and an eraser<small>Not mechanical pencils, not pens.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="calc"><span>Your calculator, with fresh batteries<small>The one you practiced with. Math section only.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="watch"><span>A plain watch<small>No smartwatch and no alarm, which are not allowed.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="snack"><span>Water and a snack for the break<small>Food and drink are only allowed during breaks, outside the testing room.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="layers"><span>Layers to wear<small>Testing rooms are often cold or hot.</small></span></label></li>
+  </ul>
+  <p class="small mut noprint" style="margin:10px 0 0">Ticks are saved on this device. <button class="btn" type="button" id="unpack" style="min-height:34px;padding:4px 12px;font-size:14px">Clear</button></p>
+</section>
+<section class="card"><h2>Tonight and tomorrow morning</h2>
+  <ol style="margin:0;padding-left:22px;display:grid;gap:10px">
+    <li><b>No new material tonight.</b> A quick flip through these cards is plenty. Cramming new rules mostly adds doubt.</li>
+    <li><b>Sleep beats one more practice set.</b> Lights out at a normal time.</li>
+    <li><b>Eat a real breakfast.</b> The test runs past lunchtime with only short breaks.</li>
+    <li><b>Arrive early.</b> If you are late, you can't test. Leave room for traffic and parking.</li>
+    <li><b>Warm up your brain in the car:</b> read a page of anything, or do 3 easy math problems in your head.</li>
+    <li><b>One bad section doesn't end the test.</b> Each section is scored on its own. Reset at every new section.</li>
+  </ol>
+</section>
+</div>
+
+<section><h2>Warm-up: flip cards</h2>
+  <p class="mut" style="margin-top:-6px">Say the answer out loud before you tap. Aim to get every card in under 5 seconds.</p>
+  <div class="cards">
+    <div class="tabs noprint" id="deckTabs" role="tablist" style="justify-content:center"></div>
+    <button class="flip" type="button" id="flip" aria-live="polite"></button>
+    <div class="cardnav noprint"><button class="btn" type="button" id="prev">← Back</button><span class="count" id="count"></span><button class="btn pri" type="button" id="next">Next →</button><button class="btn" type="button" id="shuffle">Shuffle</button></div>
+  </div>
+</section>
+
+<div class="secs">
+<section class="card sec"><h2>English <span>35 min · 50 Qs</span></h2><ol>
+  <li><b>Read the question first.</b> Every question has its own prompt now. "Which choice best…" questions have a goal: match the goal, not the prettiest sentence.</li>
+  <li><b>Add / Delete: decide yes or no before the reason.</b> Does it fit the paragraph's point? If not, it's a "No," and then pick the "No" with the true reason.</li>
+  <li><b>Transitions: name the relationship before reading the choices.</b> Contrast (however), cause (therefore), example (for instance), addition (also), time (later).</li>
+  <li><b>When every choice is grammatical, the shortest one that keeps the meaning usually wins,</b> and "Delete" is often right.</li>
+  <li><b>Semicolon = period.</b> Both sides must be full sentences. A colon needs a full sentence before it.</li>
+  <li><b>Asides come in pairs:</b> two commas or two dashes, never one of each.</li>
+  <li><b>Subject–verb:</b> cross out "of the …" phrases to find the real subject.</li>
+  <li><b>Pronouns:</b> its (belongs to it) vs. it's (it is); who = he, whom = him. If a pronoun could mean two things, pick the choice that names the noun.</li>
+</ol><div class="watch"><b>Pace watch:</b> rhetoric questions take longer, so bank time on the quick grammar ones. Don't reread whole paragraphs for a comma question.</div></section>
+
+<section class="card sec"><h2>Math <span>50 min · 45 Qs</span></h2><ol>
+  <li><b>Easy points first.</b> Questions get harder as you go, but not perfectly. If one takes over 2 minutes, circle it and move on.</li>
+  <li><b>Read the last line twice.</b> Most misses come from answering a different question: x instead of 2x, the width instead of the area.</li>
+  <li><b>Backsolve:</b> when answers are numbers, plug them in. Start with a middle value.</li>
+  <li><b>Pick numbers:</b> when answers have variables, pick easy values (like x = 2), get a number, and see which choice matches.</li>
+  <li><b>No formula sheet.</b> Know: triangle ½bh, circle πr² and 2πr, Pythagorean triples 3-4-5 and 5-12-13, SOH-CAH-TOA, slope, midpoint, vertex at x = −b/2a.</li>
+  <li><b>Averages are totals in disguise:</b> mean × count = sum.</li>
+  <li><b>Percent change = change ÷ original</b>, never ÷ new.</li>
+  <li><b>Draw a picture</b> whenever a figure isn't given, and label everything you know.</li>
+</ol><div class="watch"><b>Calculator trap:</b> put negatives in parentheses: (−2)² = 4, but −2² = −4 on most calculators.</div></section>
+
+<section class="card sec"><h2>Reading <span>40 min · 36 Qs</span></h2><ol>
+  <li><b>About 10 minutes per passage:</b> roughly 3 minutes to read, 7 to answer.</li>
+  <li><b>Read for the point of each paragraph,</b> not every detail. You can always go back.</li>
+  <li><b>Every right answer can be proven with a line in the passage.</b> If you can't point to it, it's wrong.</li>
+  <li><b>Watch for traps:</b> true but not what was asked, too extreme ("always," "never," "only"), or the right words from the wrong paragraph.</li>
+  <li><b>Paired passages:</b> do Passage A's questions, then B's, then the "both" questions last.</li>
+  <li><b>Word-in-context:</b> cover the word, put in your own, then match it. The common meaning is usually a trap.</li>
+</ol><div class="watch"><b>Stuck at the 10-minute mark on a passage?</b> Guess on the rest and start the next one. Fresh passages have easy points.</div></section>
+
+<section class="card sec"><h2>Science <span>optional · 40 min · 40 Qs</span></h2><ol>
+  <li><b>It's a data test, not a science test.</b> Most answers are in the graphs and tables.</li>
+  <li><b>Skim the intro, go straight to the figures:</b> check axis labels, units, and what changes.</li>
+  <li><b>Trend questions:</b> point to the exact rows or curve, and look for "increases," "decreases," or "no change."</li>
+  <li><b>Save the conflicting-viewpoints passage</b> (the one with scientists or students who disagree) for last. It's mostly reading.</li>
+</ol><div class="watch">Only matters if you registered for it. It doesn't affect the composite score.</div></section>
+</div>
+
+<section><h2>When things go sideways</h2><div class="last">
+  <div class="panel"><h3>Last 5 minutes of any section</h3><p style="margin:0">Stop working new problems and fill in every blank bubble. There's no penalty for guessing, so a blank is a guaranteed zero. Use one "letter of the day" for all guesses.</p></div>
+  <div class="panel"><h3>Blanked on a question?</h3><p style="margin:0">Cross out the two choices you know are wrong, pick between the last two, circle the number, and move on. A hard question is worth the same as an easy one.</p></div>
+  <div class="panel"><h3>Nerves kick in?</h3><p style="margin:0">Pencil down, three slow breaths, and reread just the question line. Ten seconds to reset costs less than five rushed answers.</p></div>
+</div></section>
+
+<p class="small mut">Want one more round before tomorrow? The <a href="/ACT_ENG/">English</a>, <a href="/ACT_MATH/">Math</a> and <a href="/ACT_READ/">Reading</a> drills each end with a short timed set at real pace.</p>
+</div></main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+// packing checklist, remembered on this device
+const PK = 'act.tips.pack';
+let packed = {}; try { packed = JSON.parse(localStorage.getItem(PK) || '{}'); } catch {}
+const boxes = [...document.querySelectorAll('#pack input')];
+for (const b of boxes) { b.checked = !!packed[b.dataset.k]; b.onchange = () => { packed[b.dataset.k] = b.checked; try { localStorage.setItem(PK, JSON.stringify(packed)); } catch {} }; }
+$('unpack').onclick = () => { packed = {}; boxes.forEach(b => (b.checked = false)); try { localStorage.removeItem(PK); } catch {} };
+
+// flip cards
+const DECKS = {
+  English: [
+    ['Comma splice', 'Two complete sentences joined by just a comma. Fix it with a period, a semicolon, or a comma + and/but/so.'],
+    ['When can you use a semicolon?', 'Only when both sides are complete sentences, the same test as a period.'],
+    ['What goes before a colon?', 'A complete sentence. After it: a list, an explanation, or an example.'],
+    ['its vs. it\'s', 'its = belonging to it. it\'s = it is. "Its\'" is never right.'],
+    ['who vs. whom', 'Swap in he/him: he = who, him = whom.'],
+    ['Find the real subject', 'Cross out "of the…" phrases and anything between commas. "The handwriting in the ledgers has faded."'],
+    ['An aside starts with a dash. How does it end?', 'With a dash. Commas and dashes come in matching pairs.'],
+    ['Add / Delete, step one', 'Decide yes or no: does it support this paragraph\'s point? Then find the choice with the true reason.'],
+    ['Transitions, step one', 'Name the relationship between the two sentences first: contrast, cause, example, addition, or time.'],
+    ['Every choice is grammatical. Now what?', 'Pick the shortest one that keeps the meaning. "Delete" is often right.'],
+    ['"Being"', 'Almost always wrong on the ACT. Look for a tighter choice.'],
+    ['Comma between subject and verb?', 'Never. "Students who join as freshmen, often stay" is wrong.'],
+    ['Plural possessive of "keeper"', 'keepers\' (many keepers). One keeper: keeper\'s.'],
+    ['Which choice is most formal?', 'Match the passage\'s tone. Cut slang like "super," "totally," "a ton."']
+  ],
+  Math: [
+    ['Area of a triangle', '½ × base × height'],
+    ['Circle: area and circumference', 'Area πr², circumference 2πr. Watch radius vs. diameter.'],
+    ['30-60-90 triangle sides', 'x, x√3, 2x (short leg, long leg, hypotenuse)'],
+    ['45-45-90 triangle sides', 'x, x, x√2'],
+    ['SOH-CAH-TOA', 'sin = opp/hyp, cos = adj/hyp, tan = opp/adj'],
+    ['Slope from two points', '(y₂ − y₁) ÷ (x₂ − x₁)'],
+    ['Parallel and perpendicular slopes', 'Parallel: equal slopes. Perpendicular: negative reciprocals (2 and −½).'],
+    ['Vertex of y = ax² + bx + c', 'x = −b / (2a), then plug in for y.'],
+    ['Percent change', '(new − old) ÷ old'],
+    ['Average with a missing number', 'mean × count = total. Subtract what you know.'],
+    ['i²', '−1, so (3 + 2i)(3 − 2i) = 9 + 4 = 13'],
+    ['y = log(x) means…', '10ʸ = x'],
+    ['f(x + 3) moves the graph…', '3 units left. Inside changes go the opposite way; f(x) + 3 moves it up.'],
+    ['Probability "given" a group', 'Divide by the size of that group, not the grand total.']
+  ],
+  Reading: [
+    ['Time per passage', 'About 10 minutes: 3 to read, 7 to answer.'],
+    ['How do you know an answer is right?', 'You can point to the line that proves it.'],
+    ['Three classic wrong answers', 'True but not asked, too extreme, or from the wrong paragraph.'],
+    ['Paired passages order', 'A questions, then B questions, then "both passages" questions last.'],
+    ['Word in context', 'Cover the word, say your own, match it. The usual meaning is often the trap.'],
+    ['"The main purpose of the passage is…"', 'The answer has to cover the whole passage, not just one paragraph.']
+  ]
+};
+let deck = 'English', i = 0, order = DECKS[deck].map((_, k) => k), shown = false;
+function tabs() { $('deckTabs').innerHTML = Object.keys(DECKS).map(d => `<button type="button" role="tab" aria-selected="${d === deck}" data-d="${d}">${d}</button>`).join(''); }
+function draw() {
+  const [q, a] = DECKS[deck][order[i]];
+  $('flip').className = 'flip' + (shown ? ' on' : '');
+  $('flip').innerHTML = `<span class="tag">${deck}${shown ? ' · answer' : ' · tap to flip'}</span><span class="q">${q}</span>${shown ? `<span class="a">${a}</span>` : ''}`;
+  $('count').textContent = `${i + 1} / ${order.length}`;
+}
+$('deckTabs').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; deck = b.dataset.d; order = DECKS[deck].map((_, k) => k); i = 0; shown = false; tabs(); draw(); };
+$('flip').onclick = () => { shown = !shown; draw(); };
+$('next').onclick = () => { i = (i + 1) % order.length; shown = false; draw(); };
+$('prev').onclick = () => { i = (i - 1 + order.length) % order.length; shown = false; draw(); };
+$('shuffle').onclick = () => { for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; } i = 0; shown = false; draw(); };
+document.addEventListener('keydown', e => {
+  if (/input|textarea/i.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') $('next').click(); else if (e.key === 'ArrowLeft') $('prev').click(); else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('flip').click(); }
+});
+tabs(); draw();
+})();
+</script>
+</body>
+</html>
