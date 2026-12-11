@@ -325,7 +325,8 @@ function testHistory(tests) {
       const secs = (m.sections || []).map(x => `<span class="pill">${esc(x.name)} ${x.right}/${x.total}${x.est ? ` · ~${x.est}` : ''}</span>`).join(' ');
       return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)}</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${secs}</div></div><div class="n">${m.composite ? `~${m.composite}<div class="small mut">est. composite</div>` : (m.right != null ? `${m.right}/${m.total}` : '')}</div></div>`;
     }
-    return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)} · official test, ${m.omitted || 0} left blank</small>${m.missed && m.missed.length ? `<div class="small mut">Missed: ${m.missed.slice(0, 40).join(', ')}${m.missed.length > 40 ? '…' : ''}</div>` : ''}</div><div class="n">${m.right}/${m.total}${exam === 'SSAT' ? `<div class="small mut">raw ${m.raw}</div>` : ''}</div></div>`;
+    const rv = m.testId != null ? `/${exam}/official/?review=${m.testId}&section=${m.sectionIndex ?? 0}${studentId ? '&student=' + encodeURIComponent(studentId) : ''}` : '';
+    return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)} · official test, ${m.omitted || 0} left blank</small>${m.missed && m.missed.length ? `<div class="small mut">Missed: ${m.missed.slice(0, 40).join(', ')}${m.missed.length > 40 ? '…' : ''}</div>` : ''}${rv && m.sectionIndex != null ? `<div class="small"><a href="${rv}">Review with explanations →</a></div>` : ''}</div><div class="n">${m.right}/${m.total}${m.scale ? `<div class="small mut">scale ${m.scale}</div>` : ''}${exam === 'SSAT' ? `<div class="small mut">raw ${m.raw}</div>` : ''}</div></div>`;
   }).join('');
   return `<section class="card"><h2>Tests</h2><p class="small mut" style="margin-top:-6px">Diagnostic scores marked ~ are rough estimates from percent correct, not official scale scores.</p><div class="list">${rows}</div></section>`;
 }

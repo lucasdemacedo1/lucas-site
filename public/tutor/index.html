@@ -70,7 +70,7 @@ async function boot() {
     </div>
     <section class="card"><h2>Official practice tests</h2>
       <p class="mut" style="margin-top:-6px">Students take a real practice test on paper or from the PDF, then bubble their answers on the site. Enter each test's answer key once here; students never see it. Add each question's reporting category (it's printed next to the key in ACT's scoring tables) and the results break down by skill.</p>
-      <div id="tests"></div><p><button class="btn pri" type="button" id="newTest">Add a test</button></p><div id="editor"></div></section>`;
+      <div id="tests"></div><p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="btn pri" type="button" id="newTest">Add a test</button><label class="btn" style="cursor:pointer">Import a test pack (.json)<input type="file" id="packFile" accept=".json,application/json" hidden></label><span id="packMsg" class="small"></span></p><div id="editor"></div></section>`;
   await Promise.all([loadStudents(), loadTests()]);
   wire();
 }
@@ -130,6 +130,17 @@ function wire() {
     catch (x) { $('pwMsg').className = 'err'; $('pwMsg').textContent = x.message; }
   };
   $('newTest').onclick = () => editor(null);
+  $('packFile').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const msg = $('packMsg'); msg.className = 'small mut'; msg.textContent = 'Importing…';
+    try {
+      const pack = JSON.parse(await file.text());
+      const d = await Study.api('/tests/import', { method: 'POST', body: { tests: pack.tests || [] } });
+      msg.className = 'small ok'; msg.textContent = `Loaded ${d.imported.length} test${d.imported.length === 1 ? '' : 's'}: ${d.imported.map(x => x.name + (x.updated ? ' (updated)' : '')).join('; ')}`;
+      loadTests();
+    } catch (x) { msg.className = 'small err'; msg.textContent = x instanceof SyntaxError ? 'That file isn\'t a test pack.' : x.message; }
+    e.target.value = '';
+  };
   document.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
     const s = students.find(x => x.id === +(b.dataset.reset || b.dataset.del || b.dataset.edit));

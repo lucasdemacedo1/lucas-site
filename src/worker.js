@@ -260,25 +260,72 @@ export class StudyDB extends DurableObject {
     }
 
     // ---------- official practice tests (keys stay on the server; students only submit) ----------
+    // A section: { name, minutes, choices, scale?: [scale score for raw 0..n], items: [{ key, cat, topic?, ns?, x? }] }
+    // ns = not scored (ACT field-test item); x = explanation, shown only after the student has submitted that section.
     if (p === '/api/tests' && M === 'GET') {
-      await this.auth(req);
+      const me = await this.auth(req);
       const rows = this.q(`SELECT id, exam, name, url, sections FROM tests ORDER BY created DESC`);
+      const done = {};
+      for (const r of this.q(`SELECT source, meta, finished FROM sessions WHERE user_id = ? AND kind = 'official' ORDER BY finished`, me.id)) {
+        const mt = JSON.parse(r.meta || '{}');
+        done[`${mt.testId}|${mt.sectionIndex ?? mt.section}`] = { right: mt.right, total: mt.total, raw: mt.raw, scored: mt.scored, scale: mt.scale, ts: r.finished };
+      }
       return json({ tests: rows.filter(r => !url.searchParams.get('exam') || r.exam === exam(url.searchParams.get('exam'))).map(r => ({
         id: r.id, exam: r.exam, name: r.name, url: r.url,
-        sections: JSON.parse(r.sections).map(s => ({ name: s.name, minutes: s.minutes, count: s.items.length, choices: s.choices }))
+        sections: JSON.parse(r.sections).map((s, i) => ({
+          name: s.name, minutes: s.minutes, count: s.items.length, choices: s.choices,
+          scored: s.items.filter(it => !it.ns).length, explained: s.items.some(it => it.x),
+          done: done[`${r.id}|${i}`] || done[`${r.id}|${s.name}`] || null
+        }))
       })) });
     }
+    const cleanSections = list => (Array.isArray(list) ? list : []).slice(0, 12).map(s => {
+      const items = (Array.isArray(s.items) ? s.items : []).slice(0, 200).map(it => ({
+        key: str(it.key, 1).toUpperCase(), cat: str(it.cat, 80), topic: str(it.topic, 80), ns: it.ns ? 1 : 0, x: str(it.x, 4000)
+      }));
+      const scale = Array.isArray(s.scale) ? s.scale.slice(0, 201).map(v => int(v, 0, 100)) : null;
+      return { name: str(s.name, 40), minutes: int(s.minutes, 0, 300), choices: int(s.choices || 4, 4, 5), scale, items };
+    }).filter(s => s.name && s.items.length);
+    const checkSections = secs => {
+      for (const s of secs) for (const it of s.items) if (!/^[A-K]$/.test(it.key)) fail(400, `${s.name}: every answer must be a letter A to K.`);
+    };
     if (p === '/api/tests' && M === 'POST') {
       await this.auth(req, 'tutor');
-      const secs = (Array.isArray(body.sections) ? body.sections : []).slice(0, 12).map(s => {
-        const items = (Array.isArray(s.items) ? s.items : []).slice(0, 200).map(it => ({ key: str(it.key, 1).toUpperCase(), cat: str(it.cat, 80) }));
-        return { name: str(s.name, 40), minutes: int(s.minutes, 0, 300), choices: int(s.choices || 4, 4, 5), items };
-      }).filter(s => s.name && s.items.length);
+      const secs = cleanSections(body.sections);
       if (!str(body.name).trim() || !secs.length) fail(400, 'A test needs a name and at least one section with an answer key.');
-      for (const s of secs) for (const it of s.items) if (!/^[A-K]$/.test(it.key)) fail(400, `${s.name}: every answer must be a letter A to K.`);
-      if (body.id) this.sql.exec(`UPDATE tests SET exam = ?, name = ?, url = ?, sections = ? WHERE id = ?`, exam(body.exam), str(body.name).trim(), str(body.url, 500), JSON.stringify(secs), int(body.id, 0, 1e12));
-      else this.sql.exec(`INSERT INTO tests(exam, name, url, sections, created) VALUES(?, ?, ?, ?, ?)`, exam(body.exam), str(body.name).trim(), str(body.url, 500), JSON.stringify(secs), Date.now());
+      checkSections(secs);
+      // keep explanations / scale tables from an imported pack when the tutor edits a key by hand
+      if (body.id) {
+        const old = this.one(`SELECT sections FROM tests WHERE id = ?`, int(body.id, 0, 1e12));
+        if (old) {
+          const prev = JSON.parse(old.sections);
+          secs.forEach((s, i) => {
+            const o = prev.find(x => x.name === s.name) || prev[i];
+            if (!o) return;
+            if (!s.scale && o.scale) s.scale = o.scale;
+            s.items.forEach((it, j) => { const oi = o.items[j]; if (oi) { if (!it.x) it.x = oi.x || ''; if (!it.topic) it.topic = oi.topic || ''; if (!it.ns && oi.ns && it.key === oi.key) it.ns = 1; } });
+          });
+        }
+        this.sql.exec(`UPDATE tests SET exam = ?, name = ?, url = ?, sections = ? WHERE id = ?`, exam(body.exam), str(body.name).trim(), str(body.url, 500), JSON.stringify(secs), int(body.id, 0, 1e12));
+      } else this.sql.exec(`INSERT INTO tests(exam, name, url, sections, created) VALUES(?, ?, ?, ?, ?)`, exam(body.exam), str(body.name).trim(), str(body.url, 500), JSON.stringify(secs), Date.now());
       return json({ ok: true });
+    }
+    if (p === '/api/tests/import' && M === 'POST') {
+      await this.auth(req, 'tutor');
+      const list = Array.isArray(body.tests) ? body.tests.slice(0, 20) : [];
+      if (!list.length) fail(400, 'That file has no tests in it.');
+      const out = [];
+      for (const t of list) {
+        const secs = cleanSections(t.sections);
+        const name = str(t.name).trim();
+        if (!name || !secs.length) continue;
+        checkSections(secs);
+        const ex = this.one(`SELECT id FROM tests WHERE name = ? AND exam = ?`, name, exam(t.exam));
+        if (ex) this.sql.exec(`UPDATE tests SET url = ?, sections = ? WHERE id = ?`, str(t.url, 500), JSON.stringify(secs), ex.id);
+        else this.sql.exec(`INSERT INTO tests(exam, name, url, sections, created) VALUES(?, ?, ?, ?, ?)`, exam(t.exam), name, str(t.url, 500), JSON.stringify(secs), Date.now() + out.length);
+        out.push({ name, updated: !!ex });
+      }
+      return json({ imported: out });
     }
     if ((m = p.match(/^\/api\/tests\/(\d+)$/))) {
       await this.auth(req, 'tutor');
@@ -286,6 +333,22 @@ export class StudyDB extends DurableObject {
       const t = this.one(`SELECT * FROM tests WHERE id = ?`, +m[1]);
       if (!t) fail(404, 'No such test');
       return json({ test: { ...t, sections: JSON.parse(t.sections) } });
+    }
+    if ((m = p.match(/^\/api\/tests\/(\d+)\/review$/)) && M === 'GET') {
+      // Explanations unlock per section once the student has submitted it (the tutor can always see them).
+      const { me, who } = await this.subject(req, url);
+      const t = this.one(`SELECT * FROM tests WHERE id = ?`, +m[1]);
+      if (!t) fail(404, 'No such test');
+      const secs = JSON.parse(t.sections);
+      const si = int(url.searchParams.get('section') || 0, 0, secs.length - 1);
+      const sec = secs[si];
+      const subs = this.q(`SELECT meta, finished FROM sessions WHERE user_id = ? AND kind = 'official' AND source = ? ORDER BY finished DESC`, who.id, `official:${t.id}`)
+        .map(r => ({ ...JSON.parse(r.meta || '{}'), ts: r.finished })).filter(x => (x.sectionIndex ?? -1) === si || x.section === sec.name);
+      if (me.role !== 'tutor' && !subs.length) fail(403, 'Bubble and submit this section first; the explanations unlock after you see your score.');
+      const last = subs[0] || null;
+      return json({ test: { id: t.id, name: t.name, exam: t.exam }, section: { index: si, name: sec.name, choices: sec.choices },
+        items: sec.items.map((it, i) => ({ n: i + 1, key: it.key, cat: it.cat, topic: it.topic || it.cat, ns: it.ns || 0, x: it.x || '' })),
+        given: last && last.given ? last.given : null, result: last });
     }
     if ((m = p.match(/^\/api\/tests\/(\d+)\/submit$/)) && M === 'POST') {
       const me = await this.auth(req);
@@ -299,22 +362,28 @@ export class StudyDB extends DurableObject {
       const now = Date.now();
       const graded = sec.items.map((it, i) => {
         const g = given[i] ? str(given[i], 1).toUpperCase() : '';
-        return { n: i + 1, key: it.key, cat: it.cat || 'Uncategorized', given: g, correct: g === it.key };
+        return { n: i + 1, key: it.key, cat: it.cat || 'Uncategorized', topic: it.topic || it.cat || 'Uncategorized', ns: it.ns || 0, x: it.x || '', given: g, correct: g === it.key };
       });
-      const right = graded.filter(g => g.correct).length;
-      const wrong = graded.filter(g => g.given && !g.correct).length;
-      const omitted = graded.filter(g => !g.given).length;
+      const scoredItems = graded.filter(g => !g.ns);
+      const right = scoredItems.filter(g => g.correct).length;
+      const wrong = scoredItems.filter(g => g.given && !g.correct).length;
+      const omitted = scoredItems.filter(g => !g.given).length;
       const raw = t.exam === 'SSAT' ? right - wrong / 4 : right;
+      const scale = Array.isArray(sec.scale) && sec.scale.length ? sec.scale[Math.max(0, Math.min(sec.scale.length - 1, Math.floor(raw)))] : null;
       const byCat = {};
-      for (const g of graded) { const c = byCat[g.cat] ||= { n: 0, c: 0 }; c.n++; if (g.correct) c.c++; }
-      const meta = { test: t.name, testId: t.id, section: sec.name, right, wrong, omitted, total: graded.length, raw, ms: int(body.ms || 0, 0, 36e5 * 4), byCat, missed: graded.filter(g => !g.correct).map(g => g.n) };
+      for (const g of scoredItems) { const c = byCat[g.cat] ||= { n: 0, c: 0 }; c.n++; if (g.correct) c.c++; }
+      const byTopic = {};
+      for (const g of graded) { const c = byTopic[g.topic] ||= { n: 0, c: 0 }; c.n++; if (g.correct) c.c++; }
+      const meta = { test: t.name, testId: t.id, section: sec.name, sectionIndex: si, right, wrong, omitted, total: scoredItems.length, scored: scoredItems.length,
+        all: graded.length, allRight: graded.filter(g => g.correct).length, raw, scale, ms: int(body.ms || 0, 0, 36e5 * 4), byCat, byTopic,
+        missed: graded.filter(g => !g.correct).map(g => g.n), given: graded.map(g => g.given) };
       this.ctx.storage.transactionSync(() => {
         this.sql.exec(`INSERT INTO sessions(id, user_id, exam, kind, source, title, started, finished, meta) VALUES(?, ?, ?, 'official', ?, ?, ?, ?, ?)`,
           sid, me.id, t.exam, `official:${t.id}`, `${t.name}: ${sec.name}`, now - meta.ms, now, JSON.stringify(meta));
         for (const g of graded) {
-          if (!g.given) continue; // an omitted bubble is not evidence about a topic
+          if (!g.given) continue; // an omitted bubble is not evidence about a skill
           this.sql.exec(`INSERT OR IGNORE INTO answers(user_id, sid, ts, exam, section, category, topic, source, qref, correct, chosen, ms)
-            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`, me.id, sid, now, t.exam, sec.name, g.cat, g.cat, `official:${t.id}`, `${si}.${g.n}`, g.correct ? 1 : 0, g.given);
+            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`, me.id, sid, now, t.exam, sec.name.replace(/\s*\(optional\)$/, ''), g.cat, g.topic, `official:${t.id}`, `${si}.${g.n}`, g.correct ? 1 : 0, g.given);
         }
       });
       return json({ result: { ...meta, items: graded } });
