@@ -13,7 +13,7 @@
         { name: 'Reading', path: '/ACT_READ/' },
         { name: 'Speed reading', path: '/ACT_SPEED/', levels: false }
       ],
-      tests: [{ name: 'Diagnostic', path: '/ACT/diagnostic/' }, { name: 'Official test', path: '/ACT/official/' }]
+      tests: [{ name: 'Diagnostic', path: '/ACT/diagnostic/' }, { name: 'Official test', path: '/ACT/official/' }, { name: 'Test-day tips', path: '/ACT/tips/' }]
     },
     SSAT: {
       home: '/SSAT/',
