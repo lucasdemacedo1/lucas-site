@@ -28,6 +28,7 @@ Study.onUser(u => { if (!u) boot(); });
 function list() {
   stop();
   const tutor = Study.user.role === 'tutor';
+  const keys = !!Study.user.showKeys;
   if (!tests.length) {
     root.innerHTML = `<div class="empty"><h2>No answer keys loaded yet</h2><p>${tutor ? 'Add an official test and its key on the <a href="/tutor/">tutor dashboard</a>.' : 'Your tutor will add an official practice test here. Until then, try the <a href="/' + EXAM + '/diagnostic/">diagnostic</a>.'}</p></div>`;
     return;
@@ -41,10 +42,10 @@ function list() {
         ${d ? `<span class="small"><b>Last score: ${d.right}/${d.total}</b>${d.scale ? ` · scale <b>${d.scale}</b>` : ''}${EXAM === 'SSAT' ? ` · raw ${d.raw}` : ''}</span>` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
           <button type="button" class="btn${d ? '' : ' pri'}" data-t="${t.id}" data-s="${i}">${n ? `Continue (${n} bubbled)` : d ? 'Bubble again' : 'Bubble answers'}</button>
-          ${d || tutor ? `<button type="button" class="btn${d ? ' pri' : ''}" data-rv="${t.id}" data-s="${i}">${s.explained ? 'Explanations' : 'Answer review'}</button>` : ''}
+          ${d || tutor || keys ? `<button type="button" class="btn${d ? ' pri' : ''}" data-rv="${t.id}" data-s="${i}">${s.explained ? 'Explanations' : 'Answer review'}</button>` : ''}
         </div></div>`;
     }).join('')}</div></section>`).join('')}
-    <p class="small mut">Explanations for each section unlock after you submit it.${tutor ? ' You are signed in as the tutor, so a sheet you submit is saved to your account, not a student\'s.' : ''}</p></div>`;
+    <p class="small mut">${keys && !tutor ? 'Your tutor has opened the full answer keys, so you can review any section before or after you submit it.' : 'Explanations for each section unlock after you submit it.'}${tutor ? ' You are signed in as the tutor, so a sheet you submit is saved to your account, not a student\'s.' : ''}</p></div>`;
 }
 
 function sheet() {

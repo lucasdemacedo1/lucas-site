@@ -69,6 +69,8 @@ export class StudyDB extends DurableObject {
       `CREATE TABLE IF NOT EXISTS writing(id INTEGER PRIMARY KEY, user_id INTEGER, ts INTEGER, exam TEXT, prompt TEXT, body TEXT, ms INTEGER, feedback TEXT DEFAULT '')`
     ];
     for (const q of ddl) this.sql.exec(q);
+    // added later: lets a student open answer keys and explanations before submitting
+    if (!this.q(`PRAGMA table_info(users)`).some(c => c.name === 'show_keys')) this.sql.exec(`ALTER TABLE users ADD COLUMN show_keys INTEGER DEFAULT 0`);
   }
 
   q(query, ...args) { return this.sql.exec(query, ...args).toArray(); }
@@ -105,7 +107,7 @@ export class StudyDB extends DurableObject {
     this.sql.exec(`INSERT INTO tokens(hash, user_id, expires) VALUES(?, ?, ?)`, await sha256(token), user.id, Date.now() + TOKEN_DAYS * 864e5);
     return { token, user: this.pub(user) };
   }
-  pub(u) { return { id: u.id, username: u.username, name: u.name, role: u.role, exam: u.exam }; }
+  pub(u) { return { id: u.id, username: u.username, name: u.name, role: u.role, exam: u.exam, showKeys: !!u.show_keys }; }
 
   // A student may only read their own data; the tutor may read anyone's with ?student=ID.
   async subject(req, url) {
@@ -210,7 +212,7 @@ export class StudyDB extends DurableObject {
     // ---------- tutor: students ----------
     if (p === '/api/students' && M === 'GET') {
       await this.auth(req, 'tutor');
-      const rows = this.q(`SELECT u.id, u.username, u.name, u.exam, u.created, u.last_seen, u.notes,
+      const rows = this.q(`SELECT u.id, u.username, u.name, u.exam, u.created, u.last_seen, u.notes, u.show_keys,
           (SELECT COUNT(*) FROM answers a WHERE a.user_id = u.id) n,
           (SELECT SUM(correct) FROM answers a WHERE a.user_id = u.id) c,
           (SELECT MAX(ts) FROM answers a WHERE a.user_id = u.id) last_answer,
@@ -230,8 +232,8 @@ export class StudyDB extends DurableObject {
       if (chosen && chosen.length < 6) fail(400, 'A chosen password needs at least 6 characters (or leave it blank to generate one).');
       const password = chosen || newPassword();
       const salt = rand(16);
-      this.sql.exec(`INSERT INTO users(username, name, role, exam, salt, hash, created) VALUES(?, ?, 'student', ?, ?, ?, ?)`,
-        username, name, exam(body.exam), salt, await pbkdf2(password, salt), Date.now());
+      this.sql.exec(`INSERT INTO users(username, name, role, exam, salt, hash, created, show_keys) VALUES(?, ?, 'student', ?, ?, ?, ?, ?)`,
+        username, name, exam(body.exam), salt, await pbkdf2(password, salt), Date.now(), body.showKeys ? 1 : 0);
       return json({ student: this.pub(this.one(`SELECT * FROM users WHERE username = ? COLLATE NOCASE`, username)), password });
     }
     if ((m = p.match(/^\/api\/students\/(\d+)(\/reset)?$/))) {
@@ -249,6 +251,7 @@ export class StudyDB extends DurableObject {
         if (body.name != null) this.sql.exec(`UPDATE users SET name = ? WHERE id = ?`, str(body.name, 80).trim() || u.name, u.id);
         if (body.exam != null) this.sql.exec(`UPDATE users SET exam = ? WHERE id = ?`, exam(body.exam), u.id);
         if (body.notes != null) this.sql.exec(`UPDATE users SET notes = ? WHERE id = ?`, str(body.notes, 4000), u.id);
+        if (body.showKeys != null) this.sql.exec(`UPDATE users SET show_keys = ? WHERE id = ?`, body.showKeys ? 1 : 0, u.id);
         return json({ ok: true });
       }
       if (!m[2] && M === 'DELETE') {
@@ -346,7 +349,7 @@ export class StudyDB extends DurableObject {
       const sec = secs[si];
       const subs = this.q(`SELECT meta, finished FROM sessions WHERE user_id = ? AND kind = 'official' AND source = ? ORDER BY finished DESC`, who.id, `official:${t.id}`)
         .map(r => ({ ...JSON.parse(r.meta || '{}'), ts: r.finished })).filter(x => (x.sectionIndex ?? -1) === si || x.section === sec.name);
-      if (me.role !== 'tutor' && !subs.length) fail(403, 'Bubble and submit this section first; the explanations unlock after you see your score.');
+      if (me.role !== 'tutor' && !me.show_keys && !subs.length) fail(403, 'Bubble and submit this section first; the explanations unlock after you see your score.');
       const last = subs[0] || null;
       return json({ test: { id: t.id, name: t.name, exam: t.exam }, section: { index: si, name: sec.name, choices: sec.choices },
         items: sec.items.map((it, i) => ({ n: i + 1, key: it.key, cat: it.cat, topic: it.topic || it.cat, ns: it.ns || 0, x: it.x || '' })),

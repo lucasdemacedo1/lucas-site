@@ -61,6 +61,7 @@ async function boot() {
         <div class="row2"><label class="f">Preparing for<select class="f" name="exam"><option>ACT</option><option>SSAT</option></select></label>
         <label class="f">Username <span class="small mut" style="font-weight:400">optional</span><input class="f" name="username" autocapitalize="none" spellcheck="false" placeholder="made from the name"></label></div>
         <label class="f">Password <span class="small mut" style="font-weight:400">optional, 6+ characters</span><input class="f" name="password" autocapitalize="none" spellcheck="false" autocomplete="off" minlength="6" placeholder="leave blank to generate one"></label>
+        <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="showKeys" style="width:20px;height:20px;accent-color:var(--blue)"> Let them see full answer keys and explanations before submitting</label>
         <p class="small mut" style="margin:0">Usernames aren't case-sensitive at sign-in. You can reset the password any time.</p>
         <div><button class="btn pri" type="submit">Add student</button> <span id="addMsg" class="err"></span></div></form></section>
       <section class="card"><h2>Your account</h2><form class="form" id="pwForm">
@@ -102,9 +103,9 @@ Study.onUser(u => { if (!u) authScreen(); });
 async function loadStudents() {
   students = (await Study.api('/students')).students;
   $('roster').innerHTML = students.length ? `<div style="overflow-x:auto"><table class="t"><thead><tr><th>Student</th><th>Test</th><th>Last practiced</th><th class="n">This week</th><th class="n">All time</th><th></th></tr></thead><tbody>${students.map(s => `
-    <tr><td><b>${esc(s.name)}</b><div class="small mut">${esc(s.username)}${s.notes ? ' · ' + esc(s.notes.slice(0, 60)) : ''}</div></td><td>${esc(s.exam)}</td><td>${ago(s.last_answer)}</td>
+    <tr><td><b>${esc(s.name)}</b><div class="small mut">${esc(s.username)}${s.notes ? ' · ' + esc(s.notes.slice(0, 60)) : ''}</div>${s.show_keys ? '<div class="small" style="color:var(--blue);font-weight:600">Answer keys open</div>' : ''}</td><td>${esc(s.exam)}</td><td>${ago(s.last_answer)}</td>
     <td class="n">${s.n7 || 0} Qs<div class="small mut">${pct(s.c7, s.n7)} right</div></td><td class="n">${s.n} Qs<div class="small mut">${pct(s.c, s.n)} right</div></td>
-    <td><div class="acts"><a class="btn pri" href="/progress/?student=${s.id}">Progress</a><button class="btn" type="button" data-edit="${s.id}">Edit</button><button class="btn" type="button" data-reset="${s.id}">New password</button><button class="btn danger" type="button" data-del="${s.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`
+    <td><div class="acts"><a class="btn pri" href="/progress/?student=${s.id}">Progress</a><button class="btn" type="button" data-edit="${s.id}">Edit</button><button class="btn" type="button" data-keys="${s.id}">${s.show_keys ? 'Hide keys' : 'Show keys'}</button><button class="btn" type="button" data-reset="${s.id}">New password</button><button class="btn danger" type="button" data-del="${s.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`
     : '<div class="empty">No students yet. Add one below and send them the sign-in slip.</div>';
 }
 function slip(name, username, password, note) {
@@ -121,7 +122,7 @@ function wire() {
   $('addForm').onsubmit = async e => {
     e.preventDefault(); const f = e.target; $('addMsg').textContent = '';
     try {
-      const d = await Study.api('/students', { method: 'POST', body: { name: f.name.value, exam: f.exam.value, username: f.username.value, password: f.password.value } });
+      const d = await Study.api('/students', { method: 'POST', body: { name: f.name.value, exam: f.exam.value, username: f.username.value, password: f.password.value, showKeys: f.showKeys.checked } });
       f.reset(); await loadStudents(); slip(d.student.name, d.student.username, d.password, `${d.student.name} is set up. Send them this:`);
     } catch (x) { $('addMsg').textContent = x.message; }
   };
@@ -144,7 +145,8 @@ function wire() {
   };
   document.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
-    const s = students.find(x => x.id === +(b.dataset.reset || b.dataset.del || b.dataset.edit));
+    const s = students.find(x => x.id === +(b.dataset.reset || b.dataset.del || b.dataset.edit || b.dataset.keys));
+    if (b.dataset.keys && s) { await Study.api(`/students/${s.id}`, { method: 'POST', body: { showKeys: !s.show_keys } }); loadStudents(); }
     if (b.dataset.reset && s) {
       if (!confirm(`Make a new password for ${s.name}? Their old one stops working and they'll be signed out.`)) return;
       const d = await Study.api(`/students/${s.id}/reset`, { method: 'POST' });
