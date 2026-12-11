@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Progress · Test Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/prep/prep.css">
+<style>
+/* VOICE a coach's report card: plain verdicts, what to do next
+   IDEA the score report a test company mails home, but live and broken down by skill
+   PICTURE headline tiles, a "work on these next" strip, a weekly accuracy line per section, a skill-by-skill mastery table
+   COLOUR the drills' white paper + editor's blue; section series blue/orange/aqua; status green/amber/red always with a word
+   TYPE Figtree
+   LAYOUT laptop: tiles in a row, chart + activity side by side, full-width mastery table; phone: everything stacks */
+.viz{--surface-1:#ffffff;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d;--q0:light-dark(#eef1fa,#1d2233);--q1:#b6d5f8;--q2:#84b9f3;--q3:#338ced;--q4:#1b64be}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz{--surface-1:#0e1017;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--q1:#0e3d7e;--q2:#1757ac;--q3:#2370cd;--q4:#519ced}}
+:root[data-theme="dark"] .viz{--surface-1:#0e1017;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--q1:#0e3d7e;--q2:#1757ac;--q3:#2370cd;--q4:#519ced}
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px max(5vw,16px);max-width:calc(1240px + 10vw)}
+.top a.h{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:inherit;font-weight:600}
+.top a.h:hover{border-color:var(--blue)}
+.top #studyChip{margin-left:auto}
+.headrow{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
+.headrow .tabs button{border-color:rgba(255,255,255,.55);color:#fff;background:rgba(255,255,255,.1)}
+.headrow .tabs button[aria-selected=true]{background:#fff;color:var(--band);border-color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tile b{display:block;font-size:clamp(28px,3vw,38px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile span{color:var(--mut);font-size:14px}
+.tile small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.focus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fcard{display:grid;gap:6px;padding:16px 18px;border-radius:14px;background:var(--paper);color:inherit;text-decoration:none;border:1.5px solid transparent}
+.fcard:hover{border-color:var(--blue)}
+.fcard .k{font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.fcard b{font-size:19px;line-height:1.2}
+.fcard i{font-style:normal;color:var(--blue);font-weight:700}
+.secs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sec{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:6px}
+.sec h3{display:flex;align-items:center;gap:8px;margin:0}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.sec .big{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.sec .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
+.sec .row b{color:var(--ink);font-variant-numeric:tabular-nums}
+.chartwrap{position:relative}
+.chartwrap svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.14);white-space:nowrap;z-index:2}
+.tip b{display:block;margin-bottom:2px}
+.tip div{display:flex;align-items:center;gap:6px}
+.cal{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(0,1fr));gap:3px;font-size:11px;color:var(--mut)}
+.cal i{display:block;aspect-ratio:1;border-radius:3px;background:var(--q0)}
+.cal i[data-l="1"]{background:var(--q1)}.cal i[data-l="2"]{background:var(--q2)}.cal i[data-l="3"]{background:var(--q3)}.cal i[data-l="4"]{background:var(--q4)}
+.cal i.fut{background:transparent}
+.calkey{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);margin-top:8px;justify-content:flex-end}
+.calkey i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--q0)}
+.mast td.topic{font-weight:600}
+.mast tr.cat td{background:var(--paper);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:700;padding:7px 10px}
+.meter{position:relative;height:10px;border-radius:999px;background:var(--q0);min-width:90px}
+.meter span{position:absolute;inset:0 auto 0 0;border-radius:999px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.st::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.st.good{--c:var(--good)}.st.warn{--c:var(--warn)}.st.crit{--c:var(--crit)}.st.none{--c:transparent;color:var(--mut);font-weight:600}
+.st.none::before{border:1.5px dashed var(--mut)}
+.chg.up{color:var(--green)}.chg.down{color:var(--red)}
+.list{display:grid;gap:0}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li small{color:var(--mut);font-size:13px}
+.li .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+details.w{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+details.w + details.w{margin-top:10px}
+details.w summary{cursor:pointer;font-weight:600}
+details.w pre{white-space:pre-wrap;font:inherit;margin:10px 0}
+.fb{border-left:4px solid var(--blue);padding:8px 12px;background:var(--paper);border-radius:0 10px 10px 0}
+.signin{max-width:460px;margin:0 auto}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.focus,.secs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hide-s{display:none}}
+</style>
+<script src="/study.js"></script>
+</head>
+<body>
+<div class="top"><div class="wrap"><a class="h" href="/ACT/">ACT home</a><a class="h" href="/SSAT/">SSAT home</a><a class="h" id="tutorLink" href="/tutor/" hidden>← All students</a><div id="studyChip"></div></div></div>
+<header class="band"><div class="wrap headrow">
+  <div><h1 id="title">My progress</h1><p class="sub" id="lede">Every question you answer on the drills, diagnostics and practice tests lands here, broken down by skill.</p></div>
+  <div class="tabs" id="examTabs" role="tablist" aria-label="Exam"></div>
+</div></header>
+<main class="band viz"><div class="wrap stack" id="main">
+  <p class="mut">Loading…</p>
+</div></main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => Study.esc(s);
+const ORDER = { ACT: ['English', 'Math', 'Reading'], SSAT: ['Quantitative', 'Verbal', 'Reading'] };
+const PACE = { ACT: { English: 42, Math: 67, Reading: 67 }, SSAT: { Quantitative: 72, Verbal: 30, Reading: 60 } };
+const DRILL = { ACT: { English: '/ACT_ENG/', Math: '/ACT_MATH/', Reading: '/ACT_READ/' }, SSAT: { Quantitative: '/SSAT_QUANT/', Verbal: '/SSAT_VERBAL/', Reading: '/SSAT_READ/' } };
+const DAY = 864e5, WK = 7 * DAY;
+const params = new URLSearchParams(location.search);
+const studentId = params.get('student');
+let data = null, exam = null, writing = [];
+
+const pct = (c, n) => (n ? Math.round(100 * c / n) : 0);
+const fmtTime = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} m`; };
+const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+const fmtSec = ms => (ms == null ? '—' : `${Math.round(ms / 1000)}s`);
+function status(t) {
+  if (t.rn < 4) return { k: 'none', w: 'Too few answers' };
+  const a = t.rc / t.rn;
+  return a >= 0.8 ? { k: 'good', w: 'Strong' } : a >= 0.6 ? { k: 'warn', w: 'Building' } : { k: 'crit', w: 'Needs work' };
+}
+const secColor = (ex, s) => { const i = sectionsOf(ex).indexOf(s); return `var(--s${Math.min(4, i + 1)})`; };
+function sectionsOf(ex) {
+  const have = [...new Set(data.sections.filter(s => s.exam === ex).map(s => s.section))];
+  return [...ORDER[ex], ...have.filter(s => !ORDER[ex].includes(s))];
+}
+
+async function load() {
+  await Study.ready;
+  if (!Study.user) return signedOut();
+  if (Study.user.role === 'tutor' && !studentId) { location.href = '/tutor/'; return; }
+  try {
+    const q = `?tz=${new Date().getTimezoneOffset()}${studentId ? '&student=' + encodeURIComponent(studentId) : ''}`;
+    [data, writing] = await Promise.all([Study.api('/stats' + q), Study.api('/writing' + (studentId ? '?student=' + encodeURIComponent(studentId) : '')).then(d => d.writing).catch(() => [])]);
+  } catch (e) { $('main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const withData = [...new Set(data.sections.map(s => s.exam))];
+  exam = params.get('exam') || (withData.includes(data.student.exam) || !withData.length ? data.student.exam : withData[0]);
+  const exams = [...new Set([data.student.exam, ...withData])];
+  $('examTabs').innerHTML = exams.length > 1 ? exams.map(x => `<button type="button" role="tab" aria-selected="${x === exam}" data-x="${x}">${x}</button>`).join('') : '';
+  $('title').textContent = studentId ? `${data.student.name}'s progress` : `${data.student.name.split(' ')[0]}'s progress`;
+  $('tutorLink').hidden = !studentId;
+  document.title = `${$('title').textContent} · Test Prep`;
+  render();
+}
+function signedOut() {
+  $('title').textContent = 'My progress';
+  $('main').innerHTML = `<div class="card signin stack"><h2>Sign in to see your progress</h2><p class="mut">Your tutor gave you a username and password. Once you sign in, every drill and test you take is saved here.</p><button class="btn pri" type="button" id="goIn">Sign in</button></div>`;
+  $('goIn').onclick = () => Study.openLogin({ then: () => load() });
+}
+Study.onUser(u => { if (!u) signedOut(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('#examTabs button');
+  if (b) { exam = b.dataset.x; for (const x of $('examTabs').children) x.setAttribute('aria-selected', x === b); render(); }
+});
+
+function render() {
+  const T = data.topics.filter(t => t.exam === exam);
+  const S = data.sections.filter(s => s.exam === exam);
+  const n = S.reduce((a, s) => a + s.n, 0), c = S.reduce((a, s) => a + s.c, 0);
+  const sess = data.sessions.filter(s => s.exam === exam);
+  const tests = sess.filter(s => (s.kind === 'diagnostic' || s.kind === 'official') && s.finished);
+  if (!n && !tests.length && !writing.some(w => w.exam === exam)) {
+    $('main').innerHTML = `<div class="empty"><h2>Nothing here yet</h2><p>Start with the ${exam} diagnostic. It takes about an hour and shows which skills to work on first.</p><p><a class="btn pri" href="/${exam}/diagnostic/">Take the ${exam} diagnostic</a> <a class="btn" href="/${exam}/">See all ${exam} drills</a></p></div>`;
+    return;
+  }
+  $('main').innerHTML = tiles() + focusNext(T) + sectionCards(S, T) +
+    `<div class="grid2"><section class="card"><h2>Accuracy by week</h2>${trend()}</section><section class="card"><h2>Practice days</h2>${calendar()}</section></div>` +
+    mastery(T) + testHistory(tests) +
+    `<div class="grid2"><section class="card"><h2>Recent sessions</h2>${sessions(sess)}</section><section class="card"><h2>Recent misses</h2>${misses()}</section></div>` +
+    writingBlock();
+  wireChart();
+}
+
+function tiles() {
+  const days = data.days;
+  const all = data.sections.reduce((a, s) => a + s.n, 0), ok = data.sections.reduce((a, s) => a + s.c, 0);
+  const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY);
+  const set = new Set(days.map(d => d.d));
+  let streak = 0, d = set.has(today) ? today : today - 1;
+  while (set.has(d)) { streak++; d--; }
+  const last30 = days.filter(x => x.d > today - 30).length;
+  const time = days.reduce((a, x) => a + (x.ms || 0), 0);
+  const ex = data.sections.filter(s => s.exam === exam), en = ex.reduce((a, s) => a + s.n, 0), ec = ex.reduce((a, s) => a + s.c, 0);
+  return `<div class="tiles">
+    <div class="tile"><b>${en.toLocaleString()}</b><span>${exam} questions answered</span>${all !== en ? `<small>${all.toLocaleString()} across all tests</small>` : ''}</div>
+    <div class="tile"><b>${pct(ec, en)}%</b><span>${exam} accuracy, all time</span><small>${ec} correct</small></div>
+    <div class="tile"><b>${fmtTime(time)}</b><span>time practiced</span><small>counting answer time</small></div>
+    <div class="tile"><b>${last30}</b><span>days practiced, last 30</span></div>
+    <div class="tile"><b>${streak}</b><span>day streak</span><small>${streak ? (set.has(today) ? 'practiced today' : 'practice today to keep it') : 'start one today'}</small></div>
+  </div>`;
+}
+function drillFor(t) {
+  if (t.src && !t.src.startsWith('official:') && !t.src.includes('/diagnostic')) return t.src;
+  return DRILL[exam][t.section] || `/${exam}/`;
+}
+function focusNext(T) {
+  const cand = T.filter(t => t.rn >= 4 && t.rc / t.rn < 0.8 && t.topic !== 'Timed practice')
+    .sort((a, b) => a.rc / a.rn - b.rc / b.rn || b.n - a.n).slice(0, 3);
+  if (!cand.length) {
+    const thin = T.filter(t => t.rn < 4).length;
+    return `<section><h2>Work on these next</h2><div class="panel">${T.length && !thin ? 'Every skill with enough answers is at 80% or better on the last 10 tries. Move up to the Advanced sets or take a timed practice test.' : 'Answer at least 4 questions in a skill to get a verdict on it. The diagnostic covers every skill at once.'}</div></section>`;
+  }
+  return `<section><h2>Work on these next</h2><div class="focus">${cand.map(t => `<a class="fcard" href="${esc(drillFor(t))}">
+    <span class="k">${esc(t.section)} · ${esc(t.category)}</span><b>${esc(t.topic)}</b>
+    <span>${t.rc} of last ${t.rn} right (${pct(t.rc, t.rn)}%)</span><i>Practice this →</i></a>`).join('')}</div></section>`;
+}
+function sectionCards(S, T) {
+  return `<section><h2>Sections</h2><div class="secs">${sectionsOf(exam).map(name => {
+    const s = S.find(x => x.section === name);
+    const tt = T.filter(t => t.section === name);
+    const rn = tt.reduce((a, t) => a + t.rn, 0), rc = tt.reduce((a, t) => a + t.rc, 0);
+    const pace = PACE[exam][name];
+    const weak = tt.filter(t => status(t).k === 'crit').length;
+    if (!s) return `<div class="sec"><h3><span class="sw" style="background:${secColor(exam, name)}"></span>${esc(name)}</h3><p class="mut">No answers yet.</p><a href="${DRILL[exam][name] || '#'}">Start a drill →</a></div>`;
+    return `<div class="sec"><h3><span class="sw" style="background:${secColor(exam, name)}"></span>${esc(name)}</h3>
+      <div class="big">${pct(s.c, s.n)}%</div>
+      <div class="row"><span>Answered</span><b>${s.n}</b></div>
+      <div class="row"><span>Recent (last 10 per skill)</span><b>${pct(rc, rn)}%</b></div>
+      <div class="row"><span>Avg time / question${pace ? ` (test pace ${pace}s)` : ''}</span><b>${fmtSec(s.ms)}${s.ms && pace ? (s.ms / 1000 > pace * 1.15 ? ' · slow' : '') : ''}</b></div>
+      <div class="row"><span>Skills needing work</span><b>${weak}</b></div></div>`;
+  }).join('')}</div></section>`;
+}
+
+// ---- weekly accuracy line chart (one line per section, hover crosshair) ----
+let CH = null;
+function trend() {
+  const W = data.weekly.filter(w => w.exam === exam);
+  if (!W.length) return '<p class="mut">No answers yet.</p>';
+  const names = sectionsOf(exam).filter(s => W.some(w => w.section === s));
+  const wk0 = Math.min(...W.map(w => w.wk)), wk1 = Math.max(Math.max(...W.map(w => w.wk)), wk0 + 1);
+  const weeks = []; for (let k = Math.max(wk0, wk1 - 15); k <= wk1; k++) weeks.push(k);
+  const w = 640, h = 260, L = 40, R = 16, Tp = 12, B = 30;
+  const x = k => L + (weeks.length === 1 ? (w - L - R) / 2 : (weeks.indexOf(k) / (weeks.length - 1)) * (w - L - R));
+  const y = v => Tp + (1 - v) * (h - Tp - B);
+  const shift = -new Date().getTimezoneOffset() * 60000;
+  const label = k => fmtDate(k * WK + 345600000 - shift + 12 * 36e5);
+  let g = '';
+  for (const v of [0, .25, .5, .75, 1]) g += `<line x1="${L}" x2="${w - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${v * 100}%</text>`;
+  const step = Math.ceil(weeks.length / 6);
+  weeks.forEach((k, i) => { if (i % step === 0 || i === weeks.length - 1) g += `<text x="${x(k)}" y="${h - 8}" text-anchor="middle" font-size="11" fill="var(--mut)">${label(k)}</text>`; });
+  const series = names.map(name => ({ name, pts: weeks.map(k => W.find(r => r.section === name && r.wk === k)).map((r, i) => r ? { k: weeks[i], v: r.c / r.n, n: r.n } : null) }));
+  for (const s of series) {
+    const col = secColor(exam, s.name);
+    let d = '', pen = false;
+    for (const p of s.pts) { if (!p) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${x(p.k).toFixed(1)},${y(p.v).toFixed(1)}`; pen = true; }
+    g += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    for (const p of s.pts) if (p) g += `<circle cx="${x(p.k)}" cy="${y(p.v)}" r="4" fill="${col}" stroke="var(--surface-1)" stroke-width="2"/>`;
+  }
+  g += `<line id="xh" x1="0" x2="0" y1="${Tp}" y2="${h - B}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
+  g += `<rect id="hit" x="${L}" y="0" width="${w - L - R}" height="${h - B}" fill="transparent"/>`;
+  CH = { weeks, series, x, label, w, h };
+  const table = `<details class="small" style="margin-top:8px"><summary>Show as table</summary><table class="t"><thead><tr><th>Week of</th>${names.map(n => `<th class="n">${esc(n)}</th>`).join('')}</tr></thead><tbody>${weeks.filter(k => series.some(s => s.pts[weeks.indexOf(k)])).map(k => `<tr><td>${label(k)}</td>${series.map(s => { const p = s.pts[weeks.indexOf(k)]; return `<td class="n">${p ? Math.round(p.v * 100) + '% (' + p.n + ')' : '—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></details>`;
+  return `<div class="legend">${names.map(n => `<span><i class="sw" style="background:${secColor(exam, n)}"></i>${esc(n)}</span>`).join('')}</div>
+    <div class="chartwrap"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Weekly accuracy by section">${g}</svg><div class="tip" id="tip" hidden></div></div>${table}`;
+}
+function wireChart() {
+  const hit = document.getElementById('hit');
+  if (!hit || !CH) return;
+  const svg = hit.ownerSVGElement, tip = $('tip'), xh = $('xh');
+  const move = e => {
+    const r = svg.getBoundingClientRect();
+    const sx = (e.clientX - r.left) * CH.w / r.width;
+    let best = CH.weeks[0];
+    for (const k of CH.weeks) if (Math.abs(CH.x(k) - sx) < Math.abs(CH.x(best) - sx)) best = k;
+    const i = CH.weeks.indexOf(best);
+    const rows = CH.series.map(s => s.pts[i] ? `<div><i class="sw" style="background:${secColor(exam, s.name)}"></i>${esc(s.name)}: <b style="display:inline;margin:0">${Math.round(s.pts[i].v * 100)}%</b>&nbsp;<span class="mut">(${s.pts[i].n} Qs)</span></div>` : '').join('');
+    xh.setAttribute('x1', CH.x(best)); xh.setAttribute('x2', CH.x(best)); xh.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<b>Week of ${CH.label(best)}</b>${rows || '<div class="mut">No practice this week</div>'}`;
+    tip.hidden = false;
+    const px = CH.x(best) * r.width / CH.w;
+    tip.style.left = Math.min(Math.max(0, px + 12), r.width - tip.offsetWidth) + 'px';
+    tip.style.top = '10px';
+  };
+  hit.addEventListener('pointermove', move);
+  hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); });
+}
+
+function calendar() {
+  const shift = -new Date().getTimezoneOffset() * 60000;
+  const today = Math.floor((Date.now() + shift) / DAY);
+  const map = new Map(data.days.map(d => [d.d, d]));
+  const cols = 12;
+  const dow = d => (new Date(d * DAY).getUTCDay() + 6) % 7; // Monday = 0
+  const start = today - dow(today) - (cols - 1) * 7;
+  const lvl = n => (!n ? 0 : n < 10 ? 1 : n < 25 ? 2 : n < 50 ? 3 : 4);
+  let h = '';
+  const names = ['Mon', '', 'Wed', '', 'Fri', '', 'Sun'];
+  for (let r = 0; r < 7; r++) {
+    h += `<span>${names[r]}</span>`;
+    for (let c = 0; c < cols; c++) {
+      const d = start + c * 7 + r, x = map.get(d);
+      if (d > today) { h += '<i class="fut"></i>'; continue; }
+      const t = `${new Date(d * DAY).toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })}: ${x ? `${x.n} questions, ${pct(x.c, x.n)}% right` : 'no practice'}`;
+      h += `<i data-l="${lvl(x && x.n)}" title="${t}" aria-label="${t}"></i>`;
+    }
+  }
+  return `<div class="cal" style="--cols:${cols}">${h}</div><div class="calkey">Fewer <i></i><i style="background:var(--q1)"></i><i style="background:var(--q2)"></i><i style="background:var(--q3)"></i><i style="background:var(--q4)"></i> More questions</div>
+    <p class="small mut" style="margin:10px 0 0">Last 12 weeks, all tests. Hover or tap a day for its count.</p>`;
+}
+
+function mastery(T) {
+  if (!T.length) return '';
+  const cats = {};
+  for (const t of T) ((cats[t.section] ||= {})[t.category || 'Other'] ||= []).push(t);
+  let rows = '';
+  for (const sec of sectionsOf(exam)) {
+    if (!cats[sec]) continue;
+    rows += `<tr class="cat"><td colspan="6"><span class="sw" style="display:inline-block;vertical-align:-1px;margin-right:6px;background:${secColor(exam, sec)}"></span>${esc(sec)}</td></tr>`;
+    for (const [cat, list] of Object.entries(cats[sec])) {
+      for (const t of list.sort((a, b) => a.rc / a.rn - b.rc / b.rn)) {
+        const s = status(t), a = t.rn ? t.rc / t.rn : 0;
+        const chg = t.n >= 12 ? Math.round(100 * (t.rc / t.rn - t.ec / t.en)) : null;
+        rows += `<tr><td class="topic">${esc(t.topic)}<div class="small mut" style="font-weight:400">${esc(cat)}</div></td>
+          <td><span class="st ${s.k}">${s.w}</span></td>
+          <td class="hide-s" style="width:28%"><div class="meter" title="${pct(t.rc, t.rn)}% on the last ${t.rn}"><span style="width:${a * 100}%;background:var(--${s.k === 'none' ? 'q2' : s.k})"></span></div></td>
+          <td class="n">${pct(t.rc, t.rn)}%<div class="small mut">last ${t.rn}</div></td>
+          <td class="n hide-s">${chg == null ? '<span class="mut">—</span>' : `<span class="chg ${chg > 0 ? 'up' : chg < 0 ? 'down' : ''}">${chg > 0 ? '▲ +' : chg < 0 ? '▼ ' : ''}${chg} pts</span>`}<div class="small mut">since first 10</div></td>
+          <td class="n hide-s">${t.n}<div class="small mut">${fmtSec(t.ms)} avg</div></td></tr>`;
+      }
+    }
+  }
+  return `<section class="card"><h2>Skill by skill</h2><p class="mut small" style="margin-top:-6px">Verdicts use each skill's last 10 answers: <span class="st good">Strong</span> 80%+, <span class="st warn">Building</span> 60–79%, <span class="st crit">Needs work</span> under 60%. A first try counts; "Try again" doesn't.</p>
+    <div style="overflow-x:auto"><table class="t mast"><thead><tr><th>Skill</th><th>Verdict</th><th class="hide-s">Recent accuracy</th><th class="n">Recent</th><th class="n hide-s">Change</th><th class="n hide-s">Answered</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+
+function testHistory(tests) {
+  if (!tests.length) return `<section class="card"><h2>Tests</h2><p class="mut">No full tests yet. <a href="/${exam}/diagnostic/">Take the diagnostic</a> or <a href="/${exam}/official/">score an official practice test</a>.</p></section>`;
+  const rows = tests.map(s => {
+    const m = s.meta || {};
+    if (s.kind === 'diagnostic') {
+      const secs = (m.sections || []).map(x => `<span class="pill">${esc(x.name)} ${x.right}/${x.total}${x.est ? ` · ~${x.est}` : ''}</span>`).join(' ');
+      return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)}</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${secs}</div></div><div class="n">${m.composite ? `~${m.composite}<div class="small mut">est. composite</div>` : (m.right != null ? `${m.right}/${m.total}` : '')}</div></div>`;
+    }
+    return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)} · official test, ${m.omitted || 0} left blank</small>${m.missed && m.missed.length ? `<div class="small mut">Missed: ${m.missed.slice(0, 40).join(', ')}${m.missed.length > 40 ? '…' : ''}</div>` : ''}</div><div class="n">${m.right}/${m.total}${exam === 'SSAT' ? `<div class="small mut">raw ${m.raw}</div>` : ''}</div></div>`;
+  }).join('');
+  return `<section class="card"><h2>Tests</h2><p class="small mut" style="margin-top:-6px">Diagnostic scores marked ~ are rough estimates from percent correct, not official scale scores.</p><div class="list">${rows}</div></section>`;
+}
+function sessions(sess) {
+  const s = sess.filter(x => x.n > 0).slice(0, 12);
+  if (!s.length) return '<p class="mut">Nothing yet.</p>';
+  return `<div class="list">${s.map(x => `<div class="li"><div><b>${esc(x.title)}</b><br><small>${fmtDate(x.a1 || x.started)}${x.a1 && x.a0 && x.a1 - x.a0 > 60000 ? ' · ' + fmtTime(x.a1 - x.a0) : ''}${x.meta && x.meta.wpm ? ` · ${x.meta.wpm} wpm` : ''}</small></div><div class="n">${x.c}/${x.n}<br><small>${pct(x.c, x.n)}%</small></div></div>`).join('')}</div>`;
+}
+function misses() {
+  const m = data.misses.filter(x => x.exam === exam).slice(0, 12);
+  if (!m.length) return '<p class="mut">No misses yet.</p>';
+  return `<div class="list">${m.map(x => `<div class="li"><div><b>${esc(x.topic || x.section)}</b><br><small>${esc(x.title || x.source)} · ${(x.source || '').includes('/diagnostic') ? esc(x.section) + ' ' : ''}question ${esc(String((x.source || '').includes('/diagnostic') ? +String(x.qref).split('.').pop() + 1 : String(x.qref).split('.').pop()))}</small></div><div class="n"><small>${fmtDate(x.ts)}</small></div></div>`).join('')}</div>`;
+}
+function writingBlock() {
+  const W = writing.filter(w => w.exam === exam);
+  if (!W.length) return '';
+  const tutor = Study.user && Study.user.role === 'tutor';
+  return `<section class="card"><h2>Writing samples</h2>${W.map(w => `<details class="w"><summary>${fmtDate(w.ts)} · ${esc(w.prompt.slice(0, 90))}${w.prompt.length > 90 ? '…' : ''} <span class="mut small">· ${w.body.trim().split(/\s+/).length} words, ${fmtTime(w.ms)}${w.feedback ? ' · has feedback' : ''}</span></summary>
+    <p class="small mut">Prompt: ${esc(w.prompt)}</p><pre>${esc(w.body)}</pre>
+    ${tutor ? `<label class="f">Feedback for the student<textarea class="f" data-fb="${w.id}">${esc(w.feedback)}</textarea></label><p><button class="btn" type="button" data-save="${w.id}">Save feedback</button> <span class="small" data-msg="${w.id}"></span></p>` : (w.feedback ? `<div class="fb"><b>Feedback</b><pre>${esc(w.feedback)}</pre></div>` : '<p class="small mut">No feedback yet.</p>')}
+  </details>`).join('')}</section>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-save]');
+  if (!b) return;
+  const id = b.dataset.save, msg = document.querySelector(`[data-msg="${id}"]`);
+  try { await Study.api('/writing', { method: 'POST', body: { id: +id, feedback: document.querySelector(`[data-fb="${id}"]`).value } }); msg.className = 'small ok'; msg.textContent = 'Saved'; const w = writing.find(x => x.id === +id); if (w) w.feedback = document.querySelector(`[data-fb="${id}"]`).value; }
+  catch (x) { msg.className = 'small err'; msg.textContent = x.message; }
+});
+load();
+})();
+</script>
+</body>
+</html>

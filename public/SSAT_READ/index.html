@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSAT Reading Drills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, used live in a tutoring session
+   IDEA an SSAT prep workbook page, same blue-pencil look as the ACT drills
+   PICTURE the drill itself, plus a score strip in the header that fills in blue/red as she answers
+   COLOUR white paper, editor's blue band, correction red for misses, pale highlighter on the active underline
+   TYPE Figtree for the interface, Source Serif 4 for passages
+   LAYOUT laptop: blue header with title left and score strip right; tabs; strategy card left, passage + question right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);--band:light-dark(#2340ff,#1c2a92);--blue:light-dark(#2340ff,#8196ff);--red:light-dark(#d4261f,#ff7a70);--paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--hi:light-dark(#fff0a0,#544a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.sub{margin:0;opacity:.9;max-width:52ch}
+.tools{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tools button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600}
+.tools a{display:inline-flex;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600;text-decoration:none}
+.tools a:hover,.tools button:hover{background:rgba(255,255,255,.26)}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.score b{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.score span{opacity:.9}
+.strip{display:flex;gap:10px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:5px}
+.grp small{font-size:13px;opacity:.85;white-space:nowrap}
+.cells{display:flex;gap:4px}
+.cell{width:30px;height:38px;border-radius:5px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13px;font-weight:600;padding:0;display:grid;place-items:center}
+.cell.ok{background:#fff;color:#2340ff;border-color:#fff}
+.cell.no{background:#ff5a4f;border-color:#ff5a4f}
+.cell.cur{box-shadow:0 0 0 3px #fff0a0}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.tab{flex:none;border:0;background:none;padding:14px 14px 12px;min-height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tab em{font-style:normal;font-weight:400;font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.move{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:72px}
+.move h2{font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.move .kind{color:var(--blue);font-weight:700;margin:0 0 12px;font-size:15px}
+.move p{margin:0 0 12px}
+.move .trap{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;margin:0}
+.timer{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.clock.done{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.passage{font:19px/1.7 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.passage h4{font:700 18px/1.3 Figtree,sans-serif;margin:0 0 10px}
+.passage p{margin:0 0 12px}
+.passage p:last-child{margin:0}
+.ul u{text-decoration-thickness:2px;text-underline-offset:4px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:22px;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1 Figtree,sans-serif;margin-left:4px;vertical-align:2px;padding:0 3px}
+.ul{opacity:.55}
+.ul.on{opacity:1}
+.ul.on u{background:var(--hi);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sn{font:700 14px Figtree,sans-serif;color:var(--blue)}
+.pt{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px Figtree,sans-serif;vertical-align:2px}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;color:var(--mut);font-size:15px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px;text-wrap:pretty}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px 10px 10px;min-height:58px;font-size:17px}
+.ch:hover{border-color:var(--blue)}
+.ch .l{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ch.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.ch.ok .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.ch.no .l{background:var(--red);border-color:var(--red);color:#fff}
+.ch.dim{opacity:.55}
+.fb{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:18px}
+.fb.bad{border-left-color:var(--red)}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.navq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.note{color:var(--mut);font-size:14px;margin:26px 0 0}
+.big .passage{font-size:24px}
+main .wrap{grid-template-columns:minmax(0,1fr)}
+.move{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:6px 28px;align-items:start}
+.move .kind,.move h2{grid-column:1}
+.move>p:not(.kind),.move .trap,.move .timer{grid-column:2}
+.move .kind+h2+p{grid-row:1/span 2}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start}
+.split .passage{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;font-size:17px;margin:0}
+.big .split .passage{font-size:21px}
+.pn{display:inline-grid;place-items:center;min-width:24px;height:22px;margin-right:8px;border-radius:4px;background:var(--paper);border:1px solid var(--line);color:var(--blue);font:700 13px/1 Figtree,sans-serif;vertical-align:2px}
+.pl{font:700 15px Figtree,sans-serif;color:var(--blue);margin:14px 0 6px!important}
+.dt{border-collapse:collapse;width:100%;margin:4px 0 14px;font:15px/1.4 Figtree,sans-serif}
+.dt th,.dt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.dt th{font-size:13px;color:var(--mut);font-weight:600}
+.dt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.move,.split{grid-template-columns:minmax(0,1fr)}.move>*{grid-column:1!important;grid-row:auto!important}.split .passage{position:static;max-height:none}}
+.big .stem{font-size:25px}
+.big .ch{font-size:21px}
+.big .fb p{font-size:19px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.move{position:static}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.passage{font-size:17px;padding:18px}.stem{font-size:18px}.cell{width:26px;height:34px}.strip{gap:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.vword{font:800 clamp(26px,3vw,34px)/1.2 Figtree,system-ui,sans-serif;letter-spacing:.06em;margin:4px 0}
+.pl{margin:0 0 2px!important}
+</style>
+<script src="/act-nav.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>SSAT Reading Drills</h1>
+    <p class="sub">Main idea, details and inference, vocabulary and tone, and poetry, across a science passage, a history passage, and a poem. 17 original questions with explanations.</p>
+    <div class="tools"><button id="bigBtn" type="button">Larger text</button><button id="resetAll" type="button">Reset all answers</button></div>
+  </div>
+  <div>
+    <div class="score"><b id="score">0/17</b><span id="scoreLbl">correct so far</span></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main class="band"><div class="wrap">
+  <aside class="move" id="move"></aside>
+  <section id="work"></section>
+</div>
+<p class="note wrap">Original passages and questions written in the style of the Upper Level SSAT reading section (five answer choices). They are not official SSAT items. Keys: A–E to answer, ← → to move.</p>
+</main>
+<script>
+{
+const P=(n,t)=>`<p><b class="pn">${n}</b>${t}</p>`;
+const L=(n,t)=>`<p class="pl"><b class="pn">${n}</b>${t}</p>`;
+const BEES=`<h4>The Waggle Dance</h4>${P(1,'When a honeybee discovers a rich patch of flowers, she does not keep the news to herself. She flies back to the hive and performs a dance on the vertical surface of the honeycomb, and the bees around her learn, from the dance alone, where to find the food.')}${P(2,'The dance is called the waggle dance. The bee runs forward in a straight line while shaking her abdomen from side to side, then loops back to her starting point and runs the line again, sometimes dozens of times. The direction of the straight run tells the other bees which way to fly. Inside the dark hive, "straight up" on the honeycomb stands for the direction of the sun. If the bee runs straight up, the flowers lie toward the sun; if she runs at an angle forty degrees to the right of straight up, the flowers lie forty degrees to the right of the sun.')}${P(3,'The length of the waggle run signals distance. A run that lasts about one second means the flowers are roughly a kilometer away; longer runs mean longer trips. By patiently watching bees follow these directions, the Austrian scientist Karl von Frisch decoded the dance in the 1940s, work that later helped earn him a Nobel Prize.')}${P(4,'Perhaps most remarkably, the dance changes over time. Because the sun moves across the sky, a bee that keeps dancing for an hour gradually shifts the angle of her run, so that the directions she gives stay accurate. The bees watching her have never seen the flowers, yet they can fly straight to them.')}`;
+const ANNING=`<h4>The Fossil Hunter of Lyme Regis</h4>${P(1,'In the early 1800s, the cliffs near the English seaside town of Lyme Regis were crumbling into the sea, and each winter storm exposed strange shapes in the rock. Local families collected these "curiosities" and sold them to tourists. Mary Anning, the daughter of a poor cabinetmaker, began searching the beaches as a child, and she proved to have an extraordinary eye.')}${P(2,'Around 1811, when Mary was about twelve, her brother Joseph found the skull of a large creature in the cliff. Over the following months, Mary located and carefully dug out much of the rest of the skeleton. The animal, later named an ichthyosaur, looked something like a dolphin with the jaws of a crocodile.')}${P(3,'More discoveries followed. In 1823, Anning found a nearly complete skeleton of a plesiosaur, a sea reptile with a tiny head and a neck so long that some experts at first suspected the fossil was a fake. It was not. Her work also helped scientists understand that certain stony lumps were fossilized animal droppings that could reveal what ancient creatures had eaten.')}${P(4,'Despite these contributions, Anning was never admitted to the Geological Society of London, which did not accept women as members. Scientists bought her fossils and sought out her knowledge, yet they often published descriptions of her finds without mentioning her name. She spent her life in Lyme Regis, and she was often short of money.')}${P(5,'Today she is widely recognized as one of the founders of the study of prehistoric life. Visitors to the town\'s museum, built on the site of her family\'s home, can still look out at the cliffs she spent her life reading like a book.')}`;
+const TRAIN=`<h4>Night Train</h4>${L(1,'Past midnight, when the town has gone to sleep,')}${L(2,'a freight train threads the valley, long and slow.')}${L(3,'Its whistle rises once, then settles deep,')}${L(4,'a sound the sleeping houses seem to know.')}<br>${L(5,'I lie awake and count the passing cars:')}${L(6,'the tankers, flatbeds, boxcars painted red,')}${L(7,'and wonder at the cities, and the stars,')}${L(8,'that wait along the rails that lie ahead.')}<br>${L(9,'By morning it will be three states away,')}${L(10,'its cargo carried off to some far shore,')}${L(11,'and I will walk to school the usual way,')}${L(12,'still listening for the sound I heard before.')}`;
+const RC='Reading comprehension';
+const SECS=[
+{id:'main',tab:'Main idea',kind:RC,title:'Say it in one sentence',rule:'After reading, say the passage\'s point in one sentence before you look at the choices. The right answer covers the whole passage, not just one paragraph. For "best title," pick the one that would fit every paragraph.',trap:'Choices that are true but only describe one paragraph, or that are so broad they could describe a whole book.',qs:[
+{n:1,ctx:BEES,stem:'The passage is mainly about',ch:['how bees choose which flowers to visit','how honeybees use a dance to tell other bees where to find food','why bees build honeycombs in the dark','the life and career of Karl von Frisch','how the sun affects flowers'],a:1,why:'Every paragraph is about the waggle dance and what it communicates. D is one detail from paragraph 3.'},
+{n:2,ctx:BEES,stem:'The main purpose of paragraph 4 is to',ch:['introduce a new kind of bee dance','explain why bees cannot see in the hive','describe a surprising way the dance stays accurate','argue that von Frisch\'s work was mistaken','compare bees to other insects'],a:2,why:'Paragraph 4 opens with "Perhaps most remarkably" and explains how bees adjust for the moving sun.'},
+{n:3,ctx:ANNING,stem:'Which title best fits the passage?',ch:['"A Fossil Hunter Science Overlooked"','"How Fossils Form"','"The History of Lyme Regis"','"Dolphins and Crocodiles"','"The Geological Society of London"'],a:0,why:'The passage covers Anning\'s discoveries and how scientists failed to credit her. A captures both. C and E are too broad or too narrow.'},
+{n:4,ctx:ANNING,stem:'The passage is mainly concerned with',ch:['explaining why cliffs crumble','describing Mary Anning\'s discoveries and the recognition she did and did not receive','criticizing tourists who bought fossils','comparing the ichthyosaur and the plesiosaur','describing life in an English town in the 1800s'],a:1,why:'It moves from her discoveries to her treatment by scientists to her reputation today. D is only part of paragraphs 2–3.'}]},
+{id:'detail',tab:'Details & inference',kind:RC,title:'Find the line',rule:'For detail questions, go back and find the line; don\'t answer from memory. For inference questions, the answer is not stated but must be strongly supported. If you can\'t point to the line that proves it, it\'s probably wrong.',trap:'Inferences that go too far ("always," "never," "the most") or bring in outside knowledge.',qs:[
+{n:5,ctx:BEES,stem:'According to the passage, the length of a bee\'s waggle run tells other bees',ch:['which direction to fly','how many flowers there are','what time of day it is','how sweet the nectar is','how far away the flowers are'],a:4,why:'Paragraph 3: "The length of the waggle run signals distance." Direction (A) comes from the angle.'},
+{n:6,ctx:BEES,stem:'If a bee runs straight down on the honeycomb, the flowers are most likely',ch:['directly away from the sun','directly toward the sun','very close to the hive','inside another hive','forty degrees from the sun'],a:0,why:'"Straight up" stands for the sun\'s direction, so straight down is the opposite: away from the sun. The passage doesn\'t state this; you infer it from the rule in paragraph 2.'},
+{n:7,ctx:ANNING,stem:'According to the passage, who first found part of the ichthyosaur?',ch:['Mary Anning','a tourist','Mary\'s father','Joseph Anning','a scientist from London'],a:3,why:'Paragraph 2: "her brother Joseph found the skull." Mary found much of the rest.'},
+{n:8,ctx:ANNING,stem:'It can be inferred that some experts first thought the plesiosaur was a fake because',ch:['Anning had made fakes before','it was found by a child','it was too small to be real','it was found too far from the sea','its neck was so unusually long'],a:4,why:'Paragraph 3 links the suspicion to "a neck so long." Nothing suggests Anning faked anything, and she was an adult by 1823.'},
+{n:9,ctx:ANNING,stem:'The passage suggests that Anning was "often short of money" partly because',ch:['she spent her earnings on travel','scientists did not pay for fossils','she gave her fossils away','she was not given credit or membership that might have brought her more opportunities','tourists stopped visiting Lyme Regis'],a:3,why:'Paragraph 4 sets her lack of membership and credit right beside her money troubles. B is contradicted: scientists "bought her fossils."'}]},
+{id:'vocab',tab:'Vocabulary & tone',kind:RC,title:'Swap in your own word',rule:'For a word in context, cover the word, reread the sentence, and put in your own word. Then pick the choice closest to yours. For tone, look at the author\'s word choices: "remarkably" and "extraordinary" signal admiration.',trap:'The most common meaning of a word, when the sentence uses a different one.',qs:[
+{n:10,ctx:BEES,stem:'In paragraph 3, the word "decoded" most nearly means',ch:['invented','wrote down','argued against','figured out the meaning of','recorded on film'],a:3,why:'Von Frisch worked out what the dance means, like cracking a code.'},
+{n:11,ctx:ANNING,stem:'In paragraph 1, the word "eye" most nearly means',ch:['a part of the face','a hole in a needle','the center of a storm','a careful watch over someone','skill at noticing things'],a:4,why:'Having "an extraordinary eye" for fossils means being unusually good at spotting them.'},
+{n:12,ctx:BEES,stem:'The author\'s attitude toward the waggle dance is best described as',ch:['doubtful','bored','amazed','angry','confused'],a:2,why:'Phrases like "Perhaps most remarkably" and "yet they can fly straight to them" show admiration and wonder.'},
+{n:13,ctx:ANNING,stem:'The author\'s attitude toward the way scientists treated Anning is best described as',ch:['approving','amused','uninterested','critical','fearful'],a:3,why:'"Despite these contributions" and the note that they published "without mentioning her name" show disapproval.'}]},
+{id:'poem',tab:'Poetry',kind:RC,title:'Who, where, and how they feel',rule:'Read the poem twice. First ask: who is speaking, where are they, and what is happening? Then ask how the speaker feels and which images show it. Figurative language questions ask what an image suggests, not what it literally says.',trap:'Reading every line literally. Houses can\'t "know" a sound; that is personification.',qs:[
+{n:14,ctx:TRAIN,stem:'The speaker of the poem is most likely',ch:['a young person lying awake at night','a train engineer','a traveler on the train','a worker at a station','a parent waiting for a child'],a:0,why:'"I lie awake" and "I will walk to school" point to a young person at home in bed.'},
+{n:15,ctx:TRAIN,stem:'In line 2, "threads the valley" suggests that the train',ch:['is carrying cloth','is very short','moves in a long, winding line through the valley','is about to break down','is lost'],a:2,why:'Like a thread pulled through fabric, the long train winds through the valley. The image is about its shape and motion.'},
+{n:16,ctx:TRAIN,stem:'Line 4, "a sound the sleeping houses seem to know," is an example of',ch:['personification','rhyme only','exaggeration of size','a question','a comparison using "like"'],a:0,why:'It gives houses a human ability, knowing a sound. That is personification. There is no "like" or "as," so it is not a simile.'},
+{n:17,ctx:TRAIN,stem:'The last stanza mainly suggests that the speaker',ch:['is relieved the train is gone','is afraid of trains','still thinks about the train and the places it goes during an ordinary day','plans to work on the railroad','has forgotten about the train by morning'],a:2,why:'The speaker walks to school "the usual way" but is "still listening for the sound," so the train stays on their mind. E is the opposite.'}]}
+];
+const ALL=SECS.flatMap(s=>s.qs);
+const LET=n=>['A','B','C','D','E'];
+let st={sec:0,idx:0,ans:{},big:false};
+const saved=window.claude?.hot?.data;
+if(saved&&saved.ans)st={...st,...saved};
+window.claude?.hot?.snapshot?.(()=>st);
+const TOTAL=400;let tLeft=TOTAL,tRun=null;
+const $=id=>document.getElementById(id);
+const right=q=>st.ans[q.n]===q.a;
+function renderHead(){
+  const done=ALL.filter(q=>q.n in st.ans).length,ok=ALL.filter(right).length;
+  $('score').textContent=`${ok}/${ALL.length}`;
+  $('scoreLbl').textContent=done?`correct · ${done} answered`:'correct so far';
+  const cur=SECS[st.sec].qs[st.idx].n;
+  $('strip').innerHTML=SECS.map((s,si)=>`<div class="grp"><small>${s.tab}</small><div class="cells">${s.qs.map((q,qi)=>`<button type="button" class="cell ${q.n in st.ans?(right(q)?'ok':'no'):''} ${q.n===cur?'cur':''}" data-s="${si}" data-i="${qi}" aria-label="Question ${q.n}">${q.n}</button>`).join('')}</div></div>`).join('');
+  $('tabs').innerHTML=SECS.map((s,si)=>{const a=s.qs.filter(q=>q.n in st.ans).length,k=s.qs.filter(right).length;return `<button type="button" class="tab" role="tab" aria-selected="${si===st.sec}" data-s="${si}">${s.tab}<em>${a?k+'/'+s.qs.length:s.qs.length+' Qs'}</em></button>`}).join('');
+  document.documentElement.classList.toggle('big',st.big);
+  $('bigBtn').textContent=st.big?'Normal text':'Larger text';
+}
+function fmt(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function renderMove(){
+  const s=SECS[st.sec];
+  let h=`<p class="kind">${s.kind}</p><h2>${s.title}</h2><p>${s.rule}</p><p class="trap">${s.trap}</p>`;
+  if(s.timed)h+=`<div class="timer"><div class="clock ${tLeft===0?'done':''}" id="clock">${tLeft===0?'Time':fmt(tLeft)}</div><div class="bar"><i id="barI" style="width:${tLeft/TOTAL*100}%"></i></div><div class="btns"><button type="button" class="btn pri" id="tGo">${tRun?'Pause':(tLeft<TOTAL&&tLeft>0?'Resume':'Start '+fmt(TOTAL))}</button><button type="button" class="btn" id="tReset">Reset timer</button></div></div>`;
+  $('move').innerHTML=h;
+}
+function renderWork(){
+  const s=SECS[st.sec],q=s.qs[st.idx],L=LET(q.n),got=st.ans[q.n],done=got!==undefined;
+  const ch=q.ch.map((c,i)=>{let cls='ch';if(done){if(i===q.a)cls+=' ok';else if(i===got)cls+=' no';else cls+=' dim'}return `<button type="button" class="${cls}" data-c="${i}" ${done?'aria-disabled="true"':''}><span class="l">${L[i]}</span><span>${c}</span></button>`}).join('');
+  const fb=done?`<div class="fb ${got===q.a?'':'bad'}"><strong>${got===q.a?'Correct.':`Not quite. The answer is ${L[q.a]}.`}</strong><p>${q.why}</p></div>`:'';
+  const last=st.sec===SECS.length-1&&st.idx===s.qs.length-1,first=st.sec===0&&st.idx===0;
+  const prevP=$('pass'),keepTop=prevP&&prevP.dataset.k===s.id?prevP.scrollTop:0;
+  $('work').innerHTML=`<div class="split"><div class="passage" id="pass" data-k="${s.id}" tabindex="0">${q.ctx}</div><div class="qcol"><div class="qhead"><span>Question ${q.n} · ${st.idx+1} of ${s.qs.length} in ${s.tab}</span>${done?'<button type="button" class="btn" id="redo">Try again</button>':''}</div><p class="stem">${q.stem}</p><div class="choices">${ch}</div>${fb}<div class="navq"><button type="button" class="btn" id="prev" ${first?'disabled':''}>← Previous</button><button type="button" class="btn pri" id="next" ${last?'disabled':''}>${st.idx===s.qs.length-1?'Next drill →':'Next →'}</button></div></div></div>`;
+  $('pass').scrollTop=keepTop;
+  for(const u of $('pass').querySelectorAll('.ul'))u.classList.toggle('on',+u.dataset.n===q.n);
+  if(!$('pass').querySelector('.ul.on'))for(const u of $('pass').querySelectorAll('.ul'))u.style.opacity='.55';
+}
+function render(){renderHead();renderMove();renderWork();window.Study&&Study.view()}
+function go(si,qi){if(si!==st.sec&&tRun){clearInterval(tRun);tRun=null}st.sec=si;st.idx=qi;render()}
+function step(d){const s=SECS[st.sec];let si=st.sec,qi=st.idx+d;if(qi>=s.qs.length){si++;qi=0}if(qi<0){si--;qi=si>=0?SECS[si].qs.length-1:0}if(si<0||si>=SECS.length)return;go(si,qi)}
+function answer(i){const s=SECS[st.sec],q=s.qs[st.idx];if(q.n in st.ans)return;st.ans[q.n]=i;window.Study&&Study.answer({category:s.kind,topic:q.topic||s.tab,q:q.n,chosen:LET(q.n)[i],correct:i===q.a});render()}
+function tick(){tLeft=Math.max(0,tLeft-1);const c=$('clock'),b=$('barI');if(c){c.textContent=tLeft?fmt(tLeft):'Time';c.classList.toggle('done',!tLeft)}if(b)b.style.width=tLeft/TOTAL*100+'%';if(!tLeft){clearInterval(tRun);tRun=null;renderMove()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c!==undefined&&t.classList.contains('ch'))answer(+t.dataset.c);
+  else if(t.classList.contains('cell'))go(+t.dataset.s,+t.dataset.i);
+  else if(t.classList.contains('tab'))go(+t.dataset.s,0);
+  else if(t.id==='prev')step(-1);
+  else if(t.id==='next')step(1);
+  else if(t.id==='redo'){delete st.ans[SECS[st.sec].qs[st.idx].n];render()}
+  else if(t.id==='bigBtn'){st.big=!st.big;renderHead()}
+  else if(t.id==='resetAll'){st.ans={};window.Study&&Study.session();tLeft=TOTAL;if(tRun){clearInterval(tRun);tRun=null}render()}
+  else if(t.id==='tGo'){if(tRun){clearInterval(tRun);tRun=null}else if(tLeft>0){tRun=setInterval(tick,1000)}renderMove()}
+  else if(t.id==='tReset'){if(tRun){clearInterval(tRun);tRun=null}tLeft=TOTAL;renderMove()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){step(1);return}
+  if(e.key==='ArrowLeft'){step(-1);return}
+  const q=SECS[st.sec].qs[st.idx],k=e.key.toUpperCase(),i=LET(q.n).indexOf(k);
+  if(i>=0)answer(i);
+});
+render();
+}
+</script>
+</body>
+</html>

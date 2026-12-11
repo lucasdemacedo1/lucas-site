@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tutor dashboard · Test Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/prep/prep.css">
+<style>
+/* VOICE a tutor's own back office: quick, factual
+   IDEA a class roster with a gradebook column, plus the answer-key binder for official tests
+   PICTURE a roster table (last active, this week's accuracy) with actions, a credentials slip after adding a student, the test key editor
+   COLOUR the drills' white paper + editor's blue
+   TYPE Figtree
+   LAYOUT laptop: roster full width, add-student and tests side by side; phone: stacks */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px max(5vw,16px);max-width:calc(1240px + 10vw)}
+.top a.h{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:inherit;font-weight:600}
+.top #studyChip{margin-left:auto}
+.slip{border:2px dashed var(--blue);border-radius:14px;padding:18px 20px;background:var(--paper);display:grid;gap:8px}
+.slip code{font:700 18px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);padding:2px 8px;border-radius:6px;border:1px solid var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.acts .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.form{display:grid;gap:12px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.secrow{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.secrow .row3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.check{font-size:13px;font-weight:600}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+code.k{font:13px ui-monospace,Menlo,monospace;background:var(--paper);padding:1px 6px;border-radius:5px}
+.authbox{max-width:480px;margin:0 auto}
+@media(max-width:700px){.row2,.secrow .row3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script src="/study.js"></script>
+</head>
+<body>
+<div class="top"><div class="wrap"><a class="h" href="/ACT/">ACT home</a><a class="h" href="/SSAT/">SSAT home</a><div id="studyChip"></div></div></div>
+<header class="band"><div class="wrap"><h1>Tutor dashboard</h1><p class="sub">Add students, hand them their sign-in, see who practiced this week, and load answer keys for official practice tests.</p></div></header>
+<main class="band"><div class="wrap stack" id="main"><p class="mut">Loading…</p></div></main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => Study.esc(s);
+const ago = ts => { if (!ts) return 'never'; const m = (Date.now() - ts) / 60000; return m < 60 ? 'just now' : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+const pct = (c, n) => (n ? Math.round(100 * c / n) + '%' : '—');
+let students = [], tests = [];
+
+async function boot() {
+  await Study.ready;
+  const u = Study.user;
+  if (!u) return authScreen();
+  if (u.role !== 'tutor') { $('main').innerHTML = `<div class="card authbox stack"><h2>This page is for the tutor</h2><p>You're signed in as ${esc(u.name)}. Your own stats are on <a href="/progress/">your progress page</a>.</p></div>`; return; }
+  $('main').innerHTML = `
+    <section class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline"><h2>Students</h2><span class="small mut">"This week" = the last 7 days</span></div><div id="roster"></div><div id="slip"></div></section>
+    <div class="grid2">
+      <section class="card"><h2>Add a student</h2><form class="form" id="addForm">
+        <label class="f">Name<input class="f" name="name" required placeholder="e.g. Maya Chen"></label>
+        <div class="row2"><label class="f">Preparing for<select class="f" name="exam"><option>ACT</option><option>SSAT</option></select></label>
+        <label class="f">Username <span class="small mut" style="font-weight:400">optional</span><input class="f" name="username" autocapitalize="none" spellcheck="false" placeholder="made from the name"></label></div>
+        <p class="small mut" style="margin:0">A password is generated for you to pass on. You can reset it any time.</p>
+        <div><button class="btn pri" type="submit">Add student</button> <span id="addMsg" class="err"></span></div></form></section>
+      <section class="card"><h2>Your account</h2><form class="form" id="pwForm">
+        <p class="mut" style="margin:0">Signed in as <b>${esc(u.username)}</b>.</p>
+        <label class="f">Current password<input class="f" name="old" type="password" autocomplete="current-password" required></label>
+        <label class="f">New password <span class="small mut" style="font-weight:400">10+ characters</span><input class="f" name="pw" type="password" autocomplete="new-password" minlength="10" required></label>
+        <div><button class="btn" type="submit">Change password</button> <span id="pwMsg"></span></div></form></section>
+    </div>
+    <section class="card"><h2>Official practice tests</h2>
+      <p class="mut" style="margin-top:-6px">Students take a real practice test on paper or from the PDF, then bubble their answers on the site. Enter each test's answer key once here; students never see it. Add each question's reporting category (it's printed next to the key in ACT's scoring tables) and the results break down by skill.</p>
+      <div id="tests"></div><p><button class="btn pri" type="button" id="newTest">Add a test</button></p><div id="editor"></div></section>`;
+  await Promise.all([loadStudents(), loadTests()]);
+  wire();
+}
+
+function authScreen() {
+  Study.api('/health').then(h => {
+    if (!h.setup) {
+      $('main').innerHTML = `<div class="card authbox"><form class="form" id="setupForm"><h2>Set up the tutor account</h2>
+        <p class="mut">One time only. Enter the setup code from Claude, then choose the username and password you'll sign in with.</p>
+        <label class="f">Setup code<input class="f" name="code" autocapitalize="characters" spellcheck="false" required placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX"></label>
+        <label class="f">Your name<input class="f" name="name" value="Lucas"></label>
+        <label class="f">Username<input class="f" name="username" autocapitalize="none" spellcheck="false" required value="lucas"></label>
+        <label class="f">Password <span class="small mut" style="font-weight:400">10+ characters</span><input class="f" name="password" type="password" minlength="10" autocomplete="new-password" required></label>
+        <p class="err" id="setupErr"></p><button class="btn pri" type="submit">Create tutor account</button></form></div>`;
+      $('setupForm').onsubmit = async e => {
+        e.preventDefault(); const f = e.target;
+        try { await Study.setup(f.code.value.trim(), f.username.value.trim(), f.password.value, f.name.value.trim()); boot(); }
+        catch (x) { $('setupErr').textContent = x.message; }
+      };
+    } else {
+      $('main').innerHTML = `<div class="card authbox stack"><h2>Tutor sign-in</h2><p class="mut">Sign in to manage students and see their progress.</p><button class="btn pri" type="button" id="goIn">Sign in</button></div>`;
+      $('goIn').onclick = () => Study.openLogin({ then: boot });
+    }
+  }).catch(e => { $('main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+}
+Study.onUser(u => { if (!u) authScreen(); });
+
+async function loadStudents() {
+  students = (await Study.api('/students')).students;
+  $('roster').innerHTML = students.length ? `<div style="overflow-x:auto"><table class="t"><thead><tr><th>Student</th><th>Test</th><th>Last practiced</th><th class="n">This week</th><th class="n">All time</th><th></th></tr></thead><tbody>${students.map(s => `
+    <tr><td><b>${esc(s.name)}</b><div class="small mut">${esc(s.username)}${s.notes ? ' · ' + esc(s.notes.slice(0, 60)) : ''}</div></td><td>${esc(s.exam)}</td><td>${ago(s.last_answer)}</td>
+    <td class="n">${s.n7 || 0} Qs<div class="small mut">${pct(s.c7, s.n7)} right</div></td><td class="n">${s.n} Qs<div class="small mut">${pct(s.c, s.n)} right</div></td>
+    <td><div class="acts"><a class="btn pri" href="/progress/?student=${s.id}">Progress</a><button class="btn" type="button" data-edit="${s.id}">Edit</button><button class="btn" type="button" data-reset="${s.id}">New password</button><button class="btn danger" type="button" data-del="${s.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`
+    : '<div class="empty">No students yet. Add one below and send them the sign-in slip.</div>';
+}
+function slip(name, username, password, note) {
+  const url = `${location.origin}/progress/`;
+  const text = `Test prep sign-in for ${name}\nSite: ${url}\nUsername: ${username}\nPassword: ${password}`;
+  $('slip').innerHTML = `<div class="slip" style="margin-top:16px"><b>${esc(note)}</b><div>Username <code>${esc(username)}</code></div><div>Password <code>${esc(password)}</code></div>
+    <div class="small mut">They sign in from the button at the top of any drill, or at ${esc(url)}. This password is shown only now.</div>
+    <div><button class="btn pri" type="button" id="copySlip">Copy sign-in message</button> <button class="btn" type="button" onclick="document.getElementById('slip').innerHTML=''">Done</button></div></div>`;
+  $('copySlip').onclick = async () => { try { await navigator.clipboard.writeText(text); $('copySlip').textContent = 'Copied'; } catch { prompt('Copy this:', text); } };
+  $('slip').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function wire() {
+  $('addForm').onsubmit = async e => {
+    e.preventDefault(); const f = e.target; $('addMsg').textContent = '';
+    try {
+      const d = await Study.api('/students', { method: 'POST', body: { name: f.name.value, exam: f.exam.value, username: f.username.value } });
+      f.reset(); await loadStudents(); slip(d.student.name, d.student.username, d.password, `${d.student.name} is set up. Send them this:`);
+    } catch (x) { $('addMsg').textContent = x.message; }
+  };
+  $('pwForm').onsubmit = async e => {
+    e.preventDefault(); const f = e.target;
+    try { await Study.api('/me/password', { method: 'POST', body: { old: f.old.value, password: f.pw.value } }); f.reset(); $('pwMsg').className = 'ok'; $('pwMsg').textContent = 'Password changed'; }
+    catch (x) { $('pwMsg').className = 'err'; $('pwMsg').textContent = x.message; }
+  };
+  $('newTest').onclick = () => editor(null);
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const s = students.find(x => x.id === +(b.dataset.reset || b.dataset.del || b.dataset.edit));
+    if (b.dataset.reset && s) {
+      if (!confirm(`Make a new password for ${s.name}? Their old one stops working and they'll be signed out.`)) return;
+      const d = await Study.api(`/students/${s.id}/reset`, { method: 'POST' });
+      slip(s.name, s.username, d.password, `New password for ${s.name}:`);
+    }
+    if (b.dataset.del && s) {
+      const typed = prompt(`This deletes ${s.name} and all ${s.n} of their saved answers for good.\nType their username (${s.username}) to confirm.`);
+      if (typed !== s.username) return;
+      await Study.api(`/students/${s.id}?confirm=${encodeURIComponent(s.username)}`, { method: 'DELETE' });
+      loadStudents();
+    }
+    if (b.dataset.edit && s) {
+      const name = prompt('Name', s.name); if (name == null) return;
+      const exam = prompt('Preparing for (ACT or SSAT)', s.exam); if (exam == null) return;
+      const notes = prompt('Private note (only you see it)', s.notes || ''); if (notes == null) return;
+      await Study.api(`/students/${s.id}`, { method: 'POST', body: { name, exam, notes } });
+      loadStudents();
+    }
+    if (b.dataset.tedit) editor(+b.dataset.tedit);
+    if (b.dataset.tdel) {
+      const t = tests.find(x => x.id === +b.dataset.tdel);
+      if (t && confirm(`Delete the key for "${t.name}"? Scores already saved stay.`)) { await Study.api(`/tests/${t.id}`, { method: 'DELETE' }); loadTests(); }
+    }
+  });
+}
+
+// ---------- official test keys ----------
+const CODES = {
+  POW: 'Production of Writing', KLA: 'Knowledge of Language', CSE: 'Conventions of Standard English', KOL: 'Knowledge of Language',
+  PHM: 'Preparing for Higher Math', N: 'Number & Quantity', NQ: 'Number & Quantity', A: 'Algebra', F: 'Functions', G: 'Geometry', S: 'Statistics & Probability', SP: 'Statistics & Probability',
+  IES: 'Integrating Essential Skills', M: 'Modeling', MOD: 'Modeling',
+  KID: 'Key Ideas & Details', CS: 'Craft & Structure', IKI: 'Integration of Knowledge & Ideas',
+  IOD: 'Interpretation of Data', SIN: 'Scientific Investigation', EMI: 'Evaluation of Models, Inferences & Results',
+  SYN: 'Synonyms', ANA: 'Analogies', ARI: 'Arithmetic', ALG: 'Algebra', GEO: 'Geometry', DAT: 'Data & Probability', MI: 'Main Idea', DET: 'Details', INF: 'Inference', VIC: 'Vocabulary in Context', TONE: 'Tone & Purpose'
+};
+const PRESETS = {
+  ACT: [['English', 35, 50], ['Math', 50, 45], ['Reading', 40, 36]],
+  SSAT: [['Quantitative 1', 30, 25], ['Reading', 40, 40], ['Verbal', 30, 60], ['Quantitative 2', 30, 25]]
+};
+function parseKey(txt) {
+  const t = txt.toUpperCase().replace(/\d+/g, ' ').replace(/[^A-K]+/g, ' ').trim();
+  if (!t) return [];
+  return t.split(/\s+/).flatMap(w => w.split(''));
+}
+function parseCats(txt, count) {
+  const out = Array(count).fill('');
+  let next = 0;
+  for (const raw of txt.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean)) {
+    let m;
+    const name = s => CODES[s.toUpperCase()] || s;
+    if ((m = raw.match(/^(\d+)\s*[-–]\s*(\d+)[\s:.)]+(.+)$/))) { for (let i = +m[1]; i <= +m[2]; i++) if (i <= count) out[i - 1] = name(m[3].trim()); next = +m[2]; }
+    else if ((m = raw.match(/^(\d+)[\s:.)]+(.+)$/))) { if (+m[1] <= count) out[+m[1] - 1] = name(m[2].trim()); next = +m[1]; }
+    else if (/^[A-Za-z]+(\s+[A-Za-z]+)*$/.test(raw) && raw.split(/\s+/).every(w => CODES[w.toUpperCase()]) && raw.includes(' ')) { for (const w of raw.split(/\s+/)) if (next < count) out[next++] = name(w); }
+    else if (next < count) out[next++] = name(raw);
+  }
+  return out;
+}
+async function loadTests() {
+  tests = (await Study.api('/tests')).tests;
+  $('tests').innerHTML = tests.length ? tests.map(t => `<div class="trow"><div><b>${esc(t.name)}</b> <span class="pill">${t.exam}</span><div class="small mut">${t.sections.map(s => `${esc(s.name)} (${s.count})`).join(' · ')}${t.url ? ` · <a href="${esc(t.url)}" target="_blank" rel="noopener">test link</a>` : ''}</div></div>
+    <div class="acts"><button class="btn" type="button" data-tedit="${t.id}">Edit</button><button class="btn danger" type="button" data-tdel="${t.id}">Delete</button></div></div>`).join('') : '<p class="mut">No tests yet.</p>';
+}
+async function editor(id) {
+  let t = { exam: 'ACT', name: '', url: '', sections: [] };
+  if (id) t = (await Study.api(`/tests/${id}`)).test;
+  const secHTML = (s, i) => `<div class="secrow" data-i="${i}"><div class="row3">
+      <label class="f">Section<input class="f" data-k="name" value="${esc(s.name || '')}"></label>
+      <label class="f">Minutes<input class="f" data-k="minutes" type="number" min="0" value="${s.minutes || ''}"></label>
+      <button class="btn danger" type="button" data-rm>Remove</button></div>
+      <label class="f">Answer key <span class="small mut" style="font-weight:400">paste it any way: <code class="k">BJCF…</code> or <code class="k">1. B 2. J</code></span><textarea class="f" data-k="key" rows="3" spellcheck="false">${esc((s.items || []).map(x => x.key).join(''))}</textarea></label>
+      <label class="f">Categories <span class="small mut" style="font-weight:400">optional. One per question in order (<code class="k">POW, CSE, KLA…</code>), or ranges like <code class="k">1-12 POW</code>, or <code class="k">7 CSE</code></span><textarea class="f" data-k="cats" rows="3" spellcheck="false">${esc((s.items || []).map(x => x.cat).join(', '))}</textarea></label>
+      <div class="check" data-check></div></div>`;
+  $('editor').innerHTML = `<form class="card form" id="tform" style="margin-top:14px;background:var(--paper)"><h3>${id ? 'Edit test' : 'New test'}</h3>
+    <div class="row2"><label class="f">Exam<select class="f" name="exam"><option${t.exam === 'ACT' ? ' selected' : ''}>ACT</option><option${t.exam === 'SSAT' ? ' selected' : ''}>SSAT</option></select></label>
+    <label class="f">Test name<input class="f" name="name" required value="${esc(t.name)}" placeholder="e.g. ACT Practice Test 2026"></label></div>
+    <label class="f">Link to the test PDF or page <span class="small mut" style="font-weight:400">shown to students</span><input class="f" name="url" type="url" value="${esc(t.url || '')}" placeholder="https://…"></label>
+    <div id="secs" class="stack" style="gap:12px">${t.sections.map(secHTML).join('')}</div>
+    <p class="small mut" style="margin:0">Codes it understands: ACT English POW, KLA, CSE · Math PHM, N, A, F, G, S, IES, M · Reading KID, CS, IKI · SSAT SYN, ANA, ARI, ALG, GEO, DAT, MI, DET, INF, VIC, TONE. Anything else is used as typed.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" type="button" id="addSec">Add section</button><button class="btn" type="button" id="preset">Fill sections for this exam</button></div>
+    <div><button class="btn pri" type="submit">Save test</button> <button class="btn" type="button" id="cancelT">Cancel</button> <span id="tMsg" class="err"></span></div></form>`;
+  const secs = $('secs');
+  const check = () => { for (const row of secs.children) {
+    const k = parseKey(row.querySelector('[data-k=key]').value), c = parseCats(row.querySelector('[data-k=cats]').value, k.length);
+    const tagged = c.filter(Boolean).length;
+    row.querySelector('[data-check]').innerHTML = k.length ? `<span class="ok">${k.length} answers</span> · ${tagged === k.length ? '<span class="ok">every question has a category</span>' : `<span class="mut">${tagged} of ${k.length} have a category</span>`}` : '<span class="mut">No answers yet</span>';
+  } };
+  secs.addEventListener('input', check);
+  secs.addEventListener('click', e => { if (e.target.closest('[data-rm]')) { e.target.closest('.secrow').remove(); check(); } });
+  $('addSec').onclick = () => { secs.insertAdjacentHTML('beforeend', secHTML({}, secs.children.length)); check(); };
+  $('preset').onclick = () => { secs.innerHTML = PRESETS[$('tform').exam.value].map(([name, minutes]) => secHTML({ name, minutes }, 0)).join(''); check(); };
+  $('cancelT').onclick = () => { $('editor').innerHTML = ''; };
+  if (!t.sections.length) $('preset').click();
+  check();
+  $('tform').onsubmit = async e => {
+    e.preventDefault(); const f = e.target;
+    const sections = [...secs.children].map(row => {
+      const key = parseKey(row.querySelector('[data-k=key]').value), cats = parseCats(row.querySelector('[data-k=cats]').value, key.length);
+      const name = row.querySelector('[data-k=name]').value.trim();
+      return { name, minutes: +row.querySelector('[data-k=minutes]').value || 0, choices: key.some(k => 'EK'.includes(k)) || f.exam.value === 'SSAT' ? 5 : 4, items: key.map((k, i) => ({ key: k, cat: cats[i] || '' })) };
+    }).filter(s => s.items.length);
+    try { await Study.api('/tests', { method: 'POST', body: { id, exam: f.exam.value, name: f.name.value, url: f.url.value, sections } }); $('editor').innerHTML = ''; loadTests(); }
+    catch (x) { $('tMsg').textContent = x.message; }
+  };
+  $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+boot();
+})();
+</script>
+</body>
+</html>

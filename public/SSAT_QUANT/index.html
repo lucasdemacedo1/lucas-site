@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSAT Quantitative Drills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, used live in a tutoring session
+   IDEA an SSAT prep workbook page, same blue-pencil look as the ACT drills
+   PICTURE the drill itself, plus a score strip in the header that fills in blue/red as she answers
+   COLOUR white paper, editor's blue band, correction red for misses, pale highlighter on the active underline
+   TYPE Figtree for the interface, Source Serif 4 for passages
+   LAYOUT laptop: blue header with title left and score strip right; tabs; strategy card left, passage + question right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);--band:light-dark(#2340ff,#1c2a92);--blue:light-dark(#2340ff,#8196ff);--red:light-dark(#d4261f,#ff7a70);--paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--hi:light-dark(#fff0a0,#544a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.sub{margin:0;opacity:.9;max-width:52ch}
+.tools{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tools button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600}
+.tools a{display:inline-flex;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600;text-decoration:none}
+.tools a:hover,.tools button:hover{background:rgba(255,255,255,.26)}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.score b{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.score span{opacity:.9}
+.strip{display:flex;gap:10px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:5px}
+.grp small{font-size:13px;opacity:.85;white-space:nowrap}
+.cells{display:flex;gap:4px}
+.cell{width:30px;height:38px;border-radius:5px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13px;font-weight:600;padding:0;display:grid;place-items:center}
+.cell.ok{background:#fff;color:#2340ff;border-color:#fff}
+.cell.no{background:#ff5a4f;border-color:#ff5a4f}
+.cell.cur{box-shadow:0 0 0 3px #fff0a0}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.tab{flex:none;border:0;background:none;padding:14px 14px 12px;min-height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tab em{font-style:normal;font-weight:400;font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.move{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:72px}
+.move h2{font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.move .kind{color:var(--blue);font-weight:700;margin:0 0 12px;font-size:15px}
+.move p{margin:0 0 12px}
+.move .trap{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;margin:0}
+.timer{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.clock.done{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.passage{font:19px/1.7 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.passage h4{font:700 18px/1.3 Figtree,sans-serif;margin:0 0 10px}
+.passage p{margin:0 0 12px}
+.passage p:last-child{margin:0}
+.ul u{text-decoration-thickness:2px;text-underline-offset:4px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:22px;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1 Figtree,sans-serif;margin-left:4px;vertical-align:2px;padding:0 3px}
+.ul{opacity:.55}
+.ul.on{opacity:1}
+.ul.on u{background:var(--hi);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sn{font:700 14px Figtree,sans-serif;color:var(--blue)}
+.pt{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px Figtree,sans-serif;vertical-align:2px}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;color:var(--mut);font-size:15px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px;text-wrap:pretty}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px 10px 10px;min-height:58px;font-size:17px}
+.ch:hover{border-color:var(--blue)}
+.ch .l{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ch.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.ch.ok .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.ch.no .l{background:var(--red);border-color:var(--red);color:#fff}
+.ch.dim{opacity:.55}
+.fb{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:18px}
+.fb.bad{border-left-color:var(--red)}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.navq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.note{color:var(--mut);font-size:14px;margin:26px 0 0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.mfig{display:block;width:min(100%,320px);height:auto;margin:0 auto 12px;font:600 16px Figtree,sans-serif}
+.mfig text{fill:currentColor}
+.passage p{font-variant-numeric:lining-nums}
+.big .passage{font-size:24px}
+.big .stem{font-size:25px}
+.big .ch{font-size:21px}
+.big .fb p{font-size:19px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.move{position:static}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.passage{font-size:17px;padding:18px}.stem{font-size:18px}.cell{width:26px;height:34px}.strip{gap:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.vword{font:800 clamp(26px,3vw,34px)/1.2 Figtree,system-ui,sans-serif;letter-spacing:.06em;margin:4px 0}
+.pl{margin:0 0 2px!important}
+</style>
+<script src="/act-nav.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>SSAT Quantitative Drills</h1>
+    <p class="sub">Upper Level math with no calculator: number sense, fractions and percents, algebra, geometry, and data, plus a timed set at real SSAT pace. 31 original questions with worked solutions.</p>
+    <div class="tools"><button id="bigBtn" type="button">Larger text</button><button id="resetAll" type="button">Reset all answers</button></div>
+  </div>
+  <div>
+    <div class="score"><b id="score">0/31</b><span id="scoreLbl">correct so far</span></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main class="band"><div class="wrap">
+  <aside class="move" id="move"></aside>
+  <section id="work"></section>
+</div>
+<p class="note wrap">Original practice questions written in the style of the Upper Level SSAT quantitative sections (five answer choices, no calculator). They are not official SSAT items. Keys: A–E to answer, ← → to move.</p>
+</main>
+<script>
+{
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const SECS=[
+{id:'num',tab:'Number sense',kind:'Number & operations',title:'Estimate first',rule:'No calculator on the SSAT, so look before you compute. Estimate the answer, then pick the only choice near it. Use factoring and divisibility rules instead of long multiplication.',trap:'Order of operations: exponents before multiplying and dividing, and multiply/divide left to right before you add or subtract.',qs:[
+{n:1,ctx:'<p>18 − 3 × (4 − 6)<sup>2</sup> ÷ 2</p>',stem:'What is the value of the expression above?',ch:['−12','6','12','24','30'],a:2,why:'Parentheses first: (4 − 6)² = (−2)² = 4. Then 3 × 4 ÷ 2 = 6, and 18 − 6 = 12. Choice E (30) comes from doing 18 − 3 first.'},
+{n:2,stem:'What is the least common multiple of 12 and 18?',ch:['6','36','72','108','216'],a:1,why:'12 = 2² × 3 and 18 = 2 × 3². The LCM takes the highest power of each prime: 2² × 3² = 36. A is the greatest common factor; E is just 12 × 18.'},
+{n:3,stem:'Which of the following is NOT a factor of 84?',ch:['4','6','7','8','12'],a:3,why:'84 = 2² × 3 × 7. Any factor can use at most two 2s, but 8 = 2³ needs three. Check: 84 ÷ 8 = 10.5.'},
+{n:4,stem:'What is the remainder when 250 is divided by 7?',ch:['1','3','5','6','35'],a:2,why:'7 × 35 = 245, and 250 − 245 = 5. E is the quotient, not the remainder.'},
+{n:5,stem:'Which of the following is closest to 0.48 × 61?',ch:['3','30','120','300','3,000'],a:1,why:'0.48 is about one half, and half of 61 is about 30. The choices are factors of 10 apart, so an estimate is all you need.'}]},
+{id:'frac',tab:'Fractions & percents',kind:'Number & operations',title:'Common denominators, then simplify',rule:'To add or subtract fractions, rewrite them over a common denominator. To compare fractions, turn them into decimals or cross-multiply. Percent means "out of 100": 15% of 240 is 0.15 × 240.',trap:'Adding numerators and denominators straight across: 2/3 + 3/4 is not 5/7.',qs:[
+{n:6,stem:`What is ${F(2,3)} + ${F(3,4)}?`,ch:[F(5,7),F(5,12),`1 ${F(1,12)}`,`1 ${F(5,12)}`,`1 ${F(1,2)}`],a:3,why:'Over 12: 8/12 + 9/12 = 17/12 = 1 5/12. A adds straight across, which never works.'},
+{n:7,stem:'What is 15% of 240?',ch:['16','24','36','48','160'],a:2,why:'10% of 240 is 24 and 5% is half of that, 12. Together: 36. Building percents from 10% is the fastest no-calculator method.'},
+{n:8,stem:'What is 1.5 ÷ 0.05?',ch:['0.03','0.3','3','30','300'],a:3,why:'Move both decimals two places right: 150 ÷ 5 = 30.'},
+{n:9,stem:'A shirt marked $40 is sold at 30% off. What is the sale price?',ch:['$12','$28','$30','$34','$37'],a:1,why:'30% of $40 is $12, so the price is $40 − $12 = $28. A is the discount, not the price.'},
+{n:10,stem:'Which of the following is greatest?',ch:[F(3,5),F(5,8),'0.61','62%',F(7,11)],a:4,why:'As decimals: 0.6, 0.625, 0.61, 0.62, and 7/11 ≈ 0.636. The biggest is 7/11.'}]},
+{id:'alg',tab:'Algebra',kind:'Algebra',title:'Do the same thing to both sides',rule:'Get the variable alone one step at a time, doing the same thing to both sides. On word problems, name the unknown, write one equation, and check your answer against the story.',trap:'Dropping a negative sign when you distribute: −(x − 4) is −x + 4.',qs:[
+{n:11,stem:'If 4x − 7 = 2x + 9, what is the value of x?',ch:['1','2','4','8','16'],a:3,why:'Subtract 2x: 2x − 7 = 9. Add 7: 2x = 16. Divide: x = 8. E stops before dividing by 2.'},
+{n:12,stem:`If ${F('x',3)} + 5 = 9, what is the value of x?`,ch:['12','3','4','14','42'],a:0,why:'Subtract 5: x/3 = 4. Multiply by 3: x = 12. C is x/3, not x.'},
+{n:13,stem:'If a = −2 and b = 3, what is the value of a<sup>2</sup>b − ab?',ch:['−18','6','12','18','30'],a:3,why:'a²b = 4 × 3 = 12, and ab = −6. So 12 − (−6) = 18. Subtracting a negative adds.'},
+{n:14,stem:'Which expression is equivalent to 3(2x − 5) − (x − 4)?',ch:['5x − 19','5x − 11','5x − 1','7x − 11','5x + 11'],a:1,why:'6x − 15 − x + 4 = 5x − 11. A forgets that the minus sign flips −4 to +4.'},
+{n:15,stem:'The sum of three consecutive even integers is 78. What is the largest of the three?',ch:['24','26','28','30','32'],a:2,why:'Call them n, n + 2, n + 4: 3n + 6 = 78, so n = 24 and the largest is 28. Quick check: the middle one is 78 ÷ 3 = 26.'}]},
+{id:'geo',tab:'Geometry',kind:'Geometry & measurement',title:'Draw it and label it',rule:'Sketch the figure, even when one is given, and write every number you know on it. Know these cold: perimeter, area of rectangles, triangles and circles, angle sums (180° in a triangle), and the Pythagorean theorem.',trap:'Mixing up radius and diameter, and circumference (2πr) with area (πr²).',qs:[
+{n:16,stem:'A rectangle has a perimeter of 36 and a length of 11. What is its area?',ch:['25','66','77','99','121'],a:2,why:'Length + width = 36 ÷ 2 = 18, so the width is 7. Area = 11 × 7 = 77.'},
+{n:17,stem:'What is the circumference of a circle with radius 5?',ch:['5π','10π','25π','50π','100π'],a:1,why:'Circumference = 2πr = 2π(5) = 10π. C is the area.'},
+{n:18,stem:'In an isosceles triangle, the angle between the two equal sides measures 40°. What is the measure of each of the other two angles?',ch:['40°','50°','70°','80°','140°'],a:2,why:'The other two angles are equal and share 180° − 40° = 140°, so each is 70°.'},
+{n:19,stem:'A cube has a volume of 64 cubic inches. What is its total surface area, in square inches?',ch:['16','24','64','96','384'],a:3,why:'The edge is 4 (4 × 4 × 4 = 64). Each face is 16, and a cube has 6 faces: 96. A is one face.'},
+{n:20,stem:'A right triangle has legs of length 6 and 8. What is its perimeter?',ch:['10','14','24','28','48'],a:2,why:'The hypotenuse is 10 (6² + 8² = 100). Perimeter = 6 + 8 + 10 = 24. E is twice the area.'}]},
+{id:'data',tab:'Data & word problems',kind:'Data & probability',title:'Work with totals',rule:'For averages, turn them into totals: average × count = sum. Probability is (ways you want) ÷ (all ways). For rates and ratios, write the units and let them cancel.',trap:'Answering a different question from the one asked: the smaller part instead of the larger, or the time taken instead of the arrival time.',qs:[
+{n:21,stem:'The average of 85, 90, 78, and x is 86. What is x?',ch:['91','86','88','93','95'],a:0,why:'Four numbers averaging 86 total 344. The three known ones add to 253, so x = 91.'},
+{n:22,stem:'A spinner has 8 equal sections numbered 1 through 8. What is the probability of landing on a prime number?',ch:[F(1,8),F(1,4),F(3,8),F(1,2),F(5,8)],a:3,why:'The primes from 1 to 8 are 2, 3, 5 and 7 (1 is not prime). That is 4 out of 8, or 1/2.'},
+{n:23,stem:'What is the median of 7, 3, 9, 3, 12, 5?',ch:['3','5','6','6.5','7'],a:2,why:'In order: 3, 3, 5, 7, 9, 12. With six numbers, the median is the average of the middle two: (5 + 7) ÷ 2 = 6.'},
+{n:24,stem:'A train leaves at 9:45 a.m. and travels 210 miles at 60 miles per hour. At what time does it arrive?',ch:['12:15 p.m.','12:45 p.m.','1:15 p.m.','1:30 p.m.','3:15 p.m.'],a:2,why:'210 ÷ 60 = 3.5 hours. 9:45 plus 3 hours 30 minutes is 1:15 p.m.'},
+{n:25,stem:'A paint mixture uses blue and yellow in a ratio of 2 to 3. How many quarts of yellow are in 20 quarts of the mixture?',ch:['4','8','10','12','15'],a:3,why:'2 + 3 = 5 parts, so each part is 4 quarts. Yellow is 3 parts: 12. B is the blue.'}]},
+{id:'timed',tab:'Timed set',kind:'Mixed review',title:'Real SSAT pace',timed:true,rule:'Six questions in 7 minutes 12 seconds, the real SSAT pace of 72 seconds each. Skip anything that would take more than a minute and come back.',trap:'On the real test, a wrong answer costs ¼ point and a blank costs nothing. Guess only when you can rule out at least one choice.',qs:[
+{n:26,stem:`What is ${F(7,8)} − ${F(1,3)}?`,ch:[F(5,24),F(1,4),F(13,24),F(2,3),F(6,5)],a:2,why:'Over 24: 21/24 − 8/24 = 13/24.'},
+{n:27,stem:'If 3 pencils cost 75 cents, how much do 8 pencils cost?',ch:['$1.75','$2.00','$2.25','$2.40','$6.00'],a:1,why:'One pencil costs 25 cents, so 8 cost $2.00.'},
+{n:28,stem:'If 2x + 3 > 11, which of the following could be the value of x?',ch:['−5','2','3','4','5'],a:4,why:'2x > 8, so x > 4. Only 5 is greater than 4; x = 4 makes 2x + 3 equal 11, not greater.'},
+{n:29,stem:'A square has an area of 49. What is its perimeter?',ch:['7','14','21','28','49'],a:3,why:'Each side is 7, and 4 × 7 = 28. A is the side length.'},
+{n:30,stem:'18 is 40% of what number?',ch:['7.2','18','25','45','72'],a:3,why:'0.4 × n = 18, so n = 18 ÷ 0.4 = 45. Check: 10% of 45 is 4.5, and 4 × 4.5 = 18. A is 40% of 18, the reverse.'},
+{n:31,stem:'Maya read 1/4 of a book on Monday. On Tuesday she read 1/3 of the pages that were left. What fraction of the book has she not read yet?',ch:[F(1,12),F(1,4),F(5,12),F(1,2),F(2,3)],a:3,why:'After Monday, 3/4 is left. A third of that is 1/4, so she has read 1/4 + 1/4 = 1/2, and 1/2 is left. The trap is taking 1/3 of the whole book.'}]}
+];
+const ALL=SECS.flatMap(s=>s.qs);
+const LET=n=>['A','B','C','D','E'];
+let st={sec:0,idx:0,ans:{},big:false};
+const saved=window.claude?.hot?.data;
+if(saved&&saved.ans)st={...st,...saved};
+window.claude?.hot?.snapshot?.(()=>st);
+const TOTAL=432;let tLeft=TOTAL,tRun=null;
+const $=id=>document.getElementById(id);
+const right=q=>st.ans[q.n]===q.a;
+function renderHead(){
+  const done=ALL.filter(q=>q.n in st.ans).length,ok=ALL.filter(right).length;
+  $('score').textContent=`${ok}/${ALL.length}`;
+  $('scoreLbl').textContent=done?`correct · ${done} answered`:'correct so far';
+  const cur=SECS[st.sec].qs[st.idx].n;
+  $('strip').innerHTML=SECS.map((s,si)=>`<div class="grp"><small>${s.tab}</small><div class="cells">${s.qs.map((q,qi)=>`<button type="button" class="cell ${q.n in st.ans?(right(q)?'ok':'no'):''} ${q.n===cur?'cur':''}" data-s="${si}" data-i="${qi}" aria-label="Question ${q.n}">${q.n}</button>`).join('')}</div></div>`).join('');
+  $('tabs').innerHTML=SECS.map((s,si)=>{const a=s.qs.filter(q=>q.n in st.ans).length,k=s.qs.filter(right).length;return `<button type="button" class="tab" role="tab" aria-selected="${si===st.sec}" data-s="${si}">${s.tab}<em>${a?k+'/'+s.qs.length:s.qs.length+' Qs'}</em></button>`}).join('');
+  document.documentElement.classList.toggle('big',st.big);
+  $('bigBtn').textContent=st.big?'Normal text':'Larger text';
+}
+function fmt(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function renderMove(){
+  const s=SECS[st.sec];
+  let h=`<p class="kind">${s.kind}</p><h2>${s.title}</h2><p>${s.rule}</p><p class="trap">${s.trap}</p>`;
+  if(s.timed)h+=`<div class="timer"><div class="clock ${tLeft===0?'done':''}" id="clock">${tLeft===0?'Time':fmt(tLeft)}</div><div class="bar"><i id="barI" style="width:${tLeft/TOTAL*100}%"></i></div><div class="btns"><button type="button" class="btn pri" id="tGo">${tRun?'Pause':(tLeft<TOTAL&&tLeft>0?'Resume':'Start '+fmt(TOTAL))}</button><button type="button" class="btn" id="tReset">Reset timer</button></div></div>`;
+  $('move').innerHTML=h;
+}
+function renderWork(){
+  const s=SECS[st.sec],q=s.qs[st.idx],L=LET(q.n),got=st.ans[q.n],done=got!==undefined;
+  const ch=q.ch.map((c,i)=>{let cls='ch';if(done){if(i===q.a)cls+=' ok';else if(i===got)cls+=' no';else cls+=' dim'}return `<button type="button" class="${cls}" data-c="${i}" ${done?'aria-disabled="true"':''}><span class="l">${L[i]}</span><span>${c}</span></button>`}).join('');
+  const fb=done?`<div class="fb ${got===q.a?'':'bad'}"><strong>${got===q.a?'Correct.':`Not quite. The answer is ${L[q.a]}.`}</strong><p>${q.why}</p></div>`:'';
+  const last=st.sec===SECS.length-1&&st.idx===s.qs.length-1,first=st.sec===0&&st.idx===0;
+  $('work').innerHTML=`<div class="passage" id="pass">${q.ctx}</div><div class="qhead"><span>Question ${q.n} · ${st.idx+1} of ${s.qs.length} in ${s.tab}</span>${done?'<button type="button" class="btn" id="redo">Try again</button>':''}</div><p class="stem">${q.stem}</p><div class="choices">${ch}</div>${fb}<div class="navq"><button type="button" class="btn" id="prev" ${first?'disabled':''}>← Previous</button><button type="button" class="btn pri" id="next" ${last?'disabled':''}>${st.idx===s.qs.length-1?'Next drill →':'Next →'}</button></div>`;
+  for(const u of $('pass').querySelectorAll('.ul'))u.classList.toggle('on',+u.dataset.n===q.n);
+  if(!$('pass').querySelector('.ul.on'))for(const u of $('pass').querySelectorAll('.ul'))u.style.opacity='.55';
+}
+function render(){renderHead();renderMove();renderWork();window.Study&&Study.view()}
+function go(si,qi){if(si!==st.sec&&tRun){clearInterval(tRun);tRun=null}st.sec=si;st.idx=qi;render()}
+function step(d){const s=SECS[st.sec];let si=st.sec,qi=st.idx+d;if(qi>=s.qs.length){si++;qi=0}if(qi<0){si--;qi=si>=0?SECS[si].qs.length-1:0}if(si<0||si>=SECS.length)return;go(si,qi)}
+function answer(i){const s=SECS[st.sec],q=s.qs[st.idx];if(q.n in st.ans)return;st.ans[q.n]=i;window.Study&&Study.answer({category:s.kind,topic:q.topic||s.tab,q:q.n,chosen:LET(q.n)[i],correct:i===q.a});render()}
+function tick(){tLeft=Math.max(0,tLeft-1);const c=$('clock'),b=$('barI');if(c){c.textContent=tLeft?fmt(tLeft):'Time';c.classList.toggle('done',!tLeft)}if(b)b.style.width=tLeft/TOTAL*100+'%';if(!tLeft){clearInterval(tRun);tRun=null;renderMove()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c!==undefined&&t.classList.contains('ch'))answer(+t.dataset.c);
+  else if(t.classList.contains('cell'))go(+t.dataset.s,+t.dataset.i);
+  else if(t.classList.contains('tab'))go(+t.dataset.s,0);
+  else if(t.id==='prev')step(-1);
+  else if(t.id==='next')step(1);
+  else if(t.id==='redo'){delete st.ans[SECS[st.sec].qs[st.idx].n];render()}
+  else if(t.id==='bigBtn'){st.big=!st.big;renderHead()}
+  else if(t.id==='resetAll'){st.ans={};window.Study&&Study.session();tLeft=TOTAL;if(tRun){clearInterval(tRun);tRun=null}render()}
+  else if(t.id==='tGo'){if(tRun){clearInterval(tRun);tRun=null}else if(tLeft>0){tRun=setInterval(tick,1000)}renderMove()}
+  else if(t.id==='tReset'){if(tRun){clearInterval(tRun);tRun=null}tLeft=TOTAL;renderMove()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){step(1);return}
+  if(e.key==='ArrowLeft'){step(-1);return}
+  const q=SECS[st.sec].qs[st.idx],k=e.key.toUpperCase(),i=LET(q.n).indexOf(k);
+  if(i>=0)answer(i);
+});
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSAT Verbal Drills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, used live in a tutoring session
+   IDEA an SSAT prep workbook page, same blue-pencil look as the ACT drills
+   PICTURE the drill itself, plus a score strip in the header that fills in blue/red as she answers
+   COLOUR white paper, editor's blue band, correction red for misses, pale highlighter on the active underline
+   TYPE Figtree for the interface, Source Serif 4 for passages
+   LAYOUT laptop: blue header with title left and score strip right; tabs; strategy card left, passage + question right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);--band:light-dark(#2340ff,#1c2a92);--blue:light-dark(#2340ff,#8196ff);--red:light-dark(#d4261f,#ff7a70);--paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--hi:light-dark(#fff0a0,#544a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.sub{margin:0;opacity:.9;max-width:52ch}
+.tools{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tools button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600}
+.tools a{display:inline-flex;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;min-height:44px;color:#fff;font-weight:600;text-decoration:none}
+.tools a:hover,.tools button:hover{background:rgba(255,255,255,.26)}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.score b{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.score span{opacity:.9}
+.strip{display:flex;gap:10px;flex-wrap:wrap}
+.grp{display:flex;flex-direction:column;gap:5px}
+.grp small{font-size:13px;opacity:.85;white-space:nowrap}
+.cells{display:flex;gap:4px}
+.cell{width:30px;height:38px;border-radius:5px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13px;font-weight:600;padding:0;display:grid;place-items:center}
+.cell.ok{background:#fff;color:#2340ff;border-color:#fff}
+.cell.no{background:#ff5a4f;border-color:#ff5a4f}
+.cell.cur{box-shadow:0 0 0 3px #fff0a0}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw);margin:0 auto}
+.tab{flex:none;border:0;background:none;padding:14px 14px 12px;min-height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tab em{font-style:normal;font-weight:400;font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.move{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:72px}
+.move h2{font-size:24px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.move .kind{color:var(--blue);font-weight:700;margin:0 0 12px;font-size:15px}
+.move p{margin:0 0 12px}
+.move .trap{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;margin:0}
+.timer{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.clock.done{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.passage{font:19px/1.7 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.passage h4{font:700 18px/1.3 Figtree,sans-serif;margin:0 0 10px}
+.passage p{margin:0 0 12px}
+.passage p:last-child{margin:0}
+.ul u{text-decoration-thickness:2px;text-underline-offset:4px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:22px;border:1.5px solid currentColor;border-radius:4px;font:700 13px/1 Figtree,sans-serif;margin-left:4px;vertical-align:2px;padding:0 3px}
+.ul{opacity:.55}
+.ul.on{opacity:1}
+.ul.on u{background:var(--hi);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sn{font:700 14px Figtree,sans-serif;color:var(--blue)}
+.pt{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px Figtree,sans-serif;vertical-align:2px}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;color:var(--mut);font-size:15px}
+.stem{font-size:20px;line-height:1.4;font-weight:600;margin:0 0 16px;text-wrap:pretty}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 16px 10px 10px;min-height:58px;font-size:17px}
+.ch:hover{border-color:var(--blue)}
+.ch .l{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800}
+.ch.ok{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.ch.ok .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.ch.no .l{background:var(--red);border-color:var(--red);color:#fff}
+.ch.dim{opacity:.55}
+.fb{border-left:4px solid var(--blue);background:var(--paper);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:18px}
+.fb.bad{border-left-color:var(--red)}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb p{margin:0}
+.navq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+.note{color:var(--mut);font-size:14px;margin:26px 0 0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.mfig{display:block;width:min(100%,320px);height:auto;margin:0 auto 12px;font:600 16px Figtree,sans-serif}
+.mfig text{fill:currentColor}
+.passage p{font-variant-numeric:lining-nums}
+.big .passage{font-size:24px}
+.big .stem{font-size:25px}
+.big .ch{font-size:21px}
+.big .fb p{font-size:19px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.move{position:static}.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.passage{font-size:17px;padding:18px}.stem{font-size:18px}.cell{width:26px;height:34px}.strip{gap:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.vword{font:800 clamp(26px,3vw,34px)/1.2 Figtree,system-ui,sans-serif;letter-spacing:.06em;margin:4px 0}
+.pl{margin:0 0 2px!important}
+</style>
+<script src="/act-nav.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>SSAT Verbal Drills</h1>
+    <p class="sub">Synonyms (by roots and by vocabulary) and analogies sorted by the kind of relationship, plus a timed set at real SSAT pace. 40 original questions with explanations.</p>
+    <div class="tools"><button id="bigBtn" type="button">Larger text</button><button id="resetAll" type="button">Reset all answers</button></div>
+  </div>
+  <div>
+    <div class="score"><b id="score">0/40</b><span id="scoreLbl">correct so far</span></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main class="band"><div class="wrap">
+  <aside class="move" id="move"></aside>
+  <section id="work"></section>
+</div>
+<p class="note wrap">Original practice questions written in the style of the Upper Level SSAT verbal section (five answer choices). They are not official SSAT items. Keys: A–E to answer, ← → to move.</p>
+</main>
+<script>
+{
+const W=w=>`<p class="vword">${w}</p>`;
+const AN='Analogies';
+const SECS=[
+{id:'roots',tab:'Synonyms: roots',kind:'Synonyms',title:'Break the word apart',rule:'Find a root, prefix, or suffix you know: bene = good, mal = bad, circum = around, chron = time, ambi = both, cred = believe, magn = great, phil = love. Predict a meaning before you look at the choices.',trap:'Choices that look like the word instead of meaning it, and choices that are related but not the same (unbelievable vs. disbelieving).',qs:[
+{n:1,ctx:W('BENEVOLENT'),stem:'Choose the word or phrase closest in meaning.',ch:['kind','wealthy','fierce','sleepy','hopeful'],a:0,why:'bene (good) + vol (wish): wishing others well. Kind.'},
+{n:2,ctx:W('MALICIOUS'),stem:'Choose the word or phrase closest in meaning.',ch:['clumsy','spiteful','generous','sickly','noisy'],a:1,why:'mal = bad, as in malfunction. Malicious means wanting to hurt others: spiteful.'},
+{n:3,ctx:W('CIRCUMVENT'),stem:'Choose the word or phrase closest in meaning.',ch:['surround completely','invent','get around','clarify','spin in place'],a:2,why:'circum (around) + vent (come): find a way around something, like a rule or an obstacle. A is the trap: it uses "around" but means something else.'},
+{n:4,ctx:W('CHRONIC'),stem:'Choose the word or phrase closest in meaning.',ch:['sudden','painful','orderly','long-lasting','on time'],a:3,why:'chron = time, as in chronology. A chronic problem goes on for a long time. "Painful" is often true of chronic pain but isn\'t the meaning.'},
+{n:5,ctx:W('AMBIVALENT'),stem:'Choose the word or phrase closest in meaning.',ch:['energetic','left-handed','friendly','certain','torn between two feelings'],a:4,why:'ambi = both, as in ambidextrous. Ambivalent means having mixed feelings. D is close to its opposite.'},
+{n:6,ctx:W('INCREDULOUS'),stem:'Choose the word or phrase closest in meaning.',ch:['unbelievable','disbelieving','foolish','amazing','careless'],a:1,why:'cred = believe. Incredulous describes a person who doesn\'t believe something; incredible describes the thing that\'s hard to believe. That makes A the trap.'},
+{n:7,ctx:W('MAGNANIMOUS'),stem:'Choose the word or phrase closest in meaning.',ch:['huge','famous','generous and forgiving','angry','attractive'],a:2,why:'magn (great) + anim (spirit): great-spirited, generous toward others. A takes only half the word.'},
+{n:8,ctx:W('PHILANTHROPIST'),stem:'Choose the word or phrase closest in meaning.',ch:['stamp collector','scientist','public speaker','person who gives to good causes','world traveler'],a:3,why:'phil (love) + anthrop (humankind): someone who helps people, usually by giving money.'}]},
+{id:'vocab',tab:'Synonyms: vocabulary',kind:'Synonyms',title:'Use it in a sentence',rule:'If you half-know a word, recall a phrase you\'ve heard it in ("a candid answer," "lethargic after lunch") and test each choice in that phrase. Cross out choices that only sound alike.',trap:'Sound-alikes: candid is not candy, lethargic is not lethal, transient is not transparent.',qs:[
+{n:9,ctx:W('METICULOUS'),stem:'Choose the word or phrase closest in meaning.',ch:['careless','tiny','very careful','cheerful','quick'],a:2,why:'A meticulous person pays close attention to every detail. A is the opposite.'},
+{n:10,ctx:W('TRANSIENT'),stem:'Choose the word or phrase closest in meaning.',ch:['lasting a short time','see-through','traveling by train','changing shape','permanent'],a:0,why:'Transient means passing quickly. B is "transparent," a sound-alike; E is the opposite.'},
+{n:11,ctx:W('CANDID'),stem:'Choose the word or phrase closest in meaning.',ch:['sweet','secretive','careful','frank','bright'],a:3,why:'A candid answer is honest and direct. "Sweet" is the candy trap; "secretive" is the opposite.'},
+{n:12,ctx:W('LETHARGIC'),stem:'Choose the word or phrase closest in meaning.',ch:['deadly','legal','forgetful','heavy','sluggish'],a:4,why:'Lethargic means low on energy. "Deadly" is the lethal trap.'},
+{n:13,ctx:W('ABUNDANT'),stem:'Choose the word or phrase closest in meaning.',ch:['abandoned','plentiful','rare','bundled','helpful'],a:1,why:'Abundant means more than enough. "Rare" is the opposite; A and D only look alike.'},
+{n:14,ctx:W('OBSOLETE'),stem:'Choose the word or phrase closest in meaning.',ch:['stubborn','obvious','out of date','unclear','oversized'],a:2,why:'Obsolete things are no longer used because something newer replaced them.'},
+{n:15,ctx:W('DILIGENT'),stem:'Choose the word or phrase closest in meaning.',ch:['delicate','intelligent','slow','polite','hardworking'],a:4,why:'Diligent means steady and careful in your work. "Intelligent" shares letters, not meaning.'},
+{n:16,ctx:W('SUCCINCT'),stem:'Choose the word or phrase closest in meaning.',ch:['brief and clear','sweet','successful','wordy','sudden'],a:0,why:'A succinct answer says a lot in few words. "Wordy" is the opposite.'}]},
+{id:'ana',tab:'Analogies',kind:AN,title:'Name the bridge',rule:'Make a sentence that links the first pair, such as "a petal is part of a flower." Then try that exact sentence on every choice. If two choices fit, make the sentence more specific.',trap:'Choices that use words from the same topic (bark and dog, for a tree question) but have a different relationship.',qs:[
+{n:17,topic:'Analogy: part & whole',ctx:'<p>Petal is to flower as</p>',stem:'Choose the pair related the same way.',ch:['page is to book','bark is to dog','cloud is to rain','pen is to paper','rain is to umbrella'],a:0,why:'A petal is part of a flower; a page is part of a book. B tempts you with "bark," but a dog\'s bark isn\'t a part of it.'},
+{n:18,topic:'Analogy: function & use',ctx:'<p>Scissors is to cut as</p>',stem:'Choose the pair related the same way.',ch:['hammer is to nail','pencil is to eraser','chair is to wood','broom is to sweep','knife is to fork'],a:3,why:'Scissors are used to cut; a broom is used to sweep. A pairs a tool with the thing it hits, not the action it does.'},
+{n:19,topic:'Analogy: degree',ctx:'<p>Warm is to hot as</p>',stem:'Choose the pair related the same way.',ch:['wet is to dry','hot is to fire','cool is to cold','tall is to short','sad is to happy'],a:2,why:'Hot is a stronger degree of warm; cold is a stronger degree of cool. A, D and E are opposites.'},
+{n:20,topic:'Analogy: category & type',ctx:'<p>Oak is to tree as</p>',stem:'Choose the pair related the same way.',ch:['leaf is to branch','salmon is to fish','wolf is to pack','apple is to seed','river is to ocean'],a:1,why:'An oak is a kind of tree; a salmon is a kind of fish. A wolf is a member of a pack, not a kind of pack.'},
+{n:21,topic:'Analogy: opposites & lack',ctx:'<p>Generous is to stingy as</p>',stem:'Choose the pair related the same way.',ch:['happy is to glad','tall is to giant','quick is to rapid','loud is to noise','brave is to cowardly'],a:4,why:'Generous and stingy are opposites, and so are brave and cowardly. A and C are synonyms.'},
+{n:22,topic:'Analogy: worker & product',ctx:'<p>Baker is to bread as</p>',stem:'Choose the pair related the same way.',ch:['chef is to kitchen','farmer is to tractor','author is to novel','teacher is to student','pilot is to airport'],a:2,why:'A baker makes bread; an author makes a novel. A is a place, B a tool, E a place.'},
+{n:23,topic:'Analogy: function & use',ctx:'<p>Thermometer is to temperature as scale is to</p>',stem:'Choose the word that completes the analogy.',ch:['kitchen','weight','height','fish','balance'],a:1,why:'A thermometer measures temperature; a scale measures weight. "Fish" plays on the other meaning of scale.'},
+{n:24,topic:'Analogy: degree',ctx:'<p>Drop is to downpour as breeze is to</p>',stem:'Choose the word that completes the analogy.',ch:['wind','kite','gale','calm','sail'],a:2,why:'A downpour is a huge amount of rain compared with a drop; a gale is a very strong wind compared with a breeze. "Wind" is the category, not the extreme.'}]},
+{id:'hard',tab:'Harder analogies',kind:AN,title:'Make the bridge specific',rule:'Harder analogies often have two choices that fit a loose bridge. Tighten it: not "is part of," but "is the opening section of." Words you don\'t know can still be tested against your sentence.',trap:'Picking the first choice that fits a vague bridge without checking the rest.',qs:[
+{n:25,topic:'Analogy: opposites & lack',ctx:'<p>Insomniac is to sleep as</p>',stem:'Choose the pair related the same way.',ch:['athlete is to exercise','glutton is to food','author is to words','pauper is to money','miser is to gold'],a:3,why:'An insomniac lacks sleep; a pauper (a very poor person) lacks money. A glutton has too much food, and a miser hoards gold.'},
+{n:26,topic:'Analogy: part & whole',ctx:'<p>Prologue is to novel as</p>',stem:'Choose the pair related the same way.',ch:['chapter is to book','finale is to concert','overture is to opera','author is to novel','curtain is to stage'],a:2,why:'A prologue is the opening section of a novel; an overture is the opening section of an opera. A chapter is part of a book, but not specifically the beginning, and a finale is the end.'},
+{n:27,topic:'Analogy: opposites & lack',ctx:'<p>Arid is to moisture as</p>',stem:'Choose the pair related the same way.',ch:['soggy is to water','barren is to vegetation','bright is to sun','loud is to sound','fertile is to soil'],a:1,why:'Arid means lacking moisture; barren means lacking vegetation. Soggy is full of water, the reverse.'},
+{n:28,topic:'Analogy: degree',ctx:'<p>Whisper is to shout as</p>',stem:'Choose the pair related the same way.',ch:['speak is to talk','sing is to song','listen is to hear','shout is to yell','trickle is to flood'],a:4,why:'A whisper is a tiny amount of sound and a shout a huge one; a trickle is a tiny flow of water and a flood a huge one. A and D are near-synonyms.'},
+{n:29,topic:'Analogy: worker & product',ctx:'<p>Cartographer is to map as</p>',stem:'Choose the pair related the same way.',ch:['sculptor is to statue','tourist is to city','driver is to road','reader is to book','sailor is to compass'],a:0,why:'A cartographer makes maps; a sculptor makes statues. A reader uses a book but doesn\'t make it.'},
+{n:30,topic:'Analogy: function & use',ctx:'<p>Stethoscope is to doctor as</p>',stem:'Choose the pair related the same way.',ch:['hospital is to nurse','patient is to dentist','court is to lawyer','gavel is to judge','book is to library'],a:3,why:'A stethoscope is a tool a doctor uses; a gavel is a tool a judge uses. A and C are workplaces.'}]},
+{id:'timed',tab:'Timed set',kind:'Mixed review',title:'Real SSAT pace',timed:true,rule:'Ten questions in five minutes: the real SSAT gives about 30 seconds per verbal question. Answer what you know at once and skip the rest.',trap:'A wrong answer costs ¼ point and a blank costs nothing. If you can\'t rule out a single choice, leave it blank.',qs:[
+{n:31,topic:'Synonyms: vocabulary',ctx:W('VERBOSE'),stem:'Choose the word closest in meaning.',ch:['wordy','truthful','angry','quiet','active'],a:0,why:'Verbose means using more words than needed. verb = word.'},
+{n:32,topic:'Synonyms: vocabulary',ctx:W('FRUGAL'),stem:'Choose the word closest in meaning.',ch:['fruity','thrifty','fragile','wasteful','honest'],a:1,why:'Frugal means careful with money. "Wasteful" is the opposite.'},
+{n:33,topic:'Synonyms: vocabulary',ctx:W('HOSTILE'),stem:'Choose the word closest in meaning.',ch:['welcoming','sick','unfriendly','hidden','lodging'],a:2,why:'Hostile means unfriendly or aggressive. E plays on "hostel."'},
+{n:34,topic:'Synonyms: roots',ctx:W('EVADE'),stem:'Choose the word closest in meaning.',ch:['attack','invade','fade','escape','admit'],a:3,why:'e (out) + vade (go): get out of something. B shares the root but means going in.'},
+{n:35,topic:'Synonyms: vocabulary',ctx:W('PLAUSIBLE'),stem:'Choose the word closest in meaning.',ch:['cheerful','flexible','noisy','impossible','believable'],a:4,why:'A plausible story could be true: believable. D is the opposite.'},
+{n:36,topic:'Analogy: part & whole',ctx:'<p>Wheel is to bicycle as</p>',stem:'Choose the pair related the same way.',ch:['key is to piano','road is to car','saddle is to horse','sail is to wind','rider is to bike'],a:0,why:'A wheel is part of a bicycle; a key is part of a piano. A saddle goes on a horse but isn\'t part of it.'},
+{n:37,topic:'Analogy: function & use',ctx:'<p>Pen is to write as knife is to</p>',stem:'Choose the word that completes the analogy.',ch:['fork','sharp','cut','kitchen','steel'],a:2,why:'A pen is used to write; a knife is used to cut. "Sharp" describes a knife but isn\'t what it\'s used for.'},
+{n:38,topic:'Analogy: degree',ctx:'<p>Tiny is to small as enormous is to</p>',stem:'Choose the word that completes the analogy.',ch:['heavy','large','minute','tall','bright'],a:1,why:'Tiny is an extreme form of small; enormous is an extreme form of large. "Minute" (my-NOOT) means tiny.'},
+{n:39,topic:'Analogy: category & type',ctx:'<p>Poodle is to dog as tulip is to</p>',stem:'Choose the word that completes the analogy.',ch:['flower','garden','petal','spring','stem'],a:0,why:'A poodle is a kind of dog; a tulip is a kind of flower. A petal is part of a tulip, a different bridge.'},
+{n:40,topic:'Analogy: opposites & lack',ctx:'<p>Ignorant is to knowledge as poor is to</p>',stem:'Choose the word that completes the analogy.',ch:['bank','work','rich','money','coin'],a:3,why:'Ignorant means lacking knowledge; poor means lacking money. "Rich" is an opposite of poor, a different bridge.'}]}
+];
+const ALL=SECS.flatMap(s=>s.qs);
+const LET=n=>['A','B','C','D','E'];
+let st={sec:0,idx:0,ans:{},big:false};
+const saved=window.claude?.hot?.data;
+if(saved&&saved.ans)st={...st,...saved};
+window.claude?.hot?.snapshot?.(()=>st);
+const TOTAL=300;let tLeft=TOTAL,tRun=null;
+const $=id=>document.getElementById(id);
+const right=q=>st.ans[q.n]===q.a;
+function renderHead(){
+  const done=ALL.filter(q=>q.n in st.ans).length,ok=ALL.filter(right).length;
+  $('score').textContent=`${ok}/${ALL.length}`;
+  $('scoreLbl').textContent=done?`correct · ${done} answered`:'correct so far';
+  const cur=SECS[st.sec].qs[st.idx].n;
+  $('strip').innerHTML=SECS.map((s,si)=>`<div class="grp"><small>${s.tab}</small><div class="cells">${s.qs.map((q,qi)=>`<button type="button" class="cell ${q.n in st.ans?(right(q)?'ok':'no'):''} ${q.n===cur?'cur':''}" data-s="${si}" data-i="${qi}" aria-label="Question ${q.n}">${q.n}</button>`).join('')}</div></div>`).join('');
+  $('tabs').innerHTML=SECS.map((s,si)=>{const a=s.qs.filter(q=>q.n in st.ans).length,k=s.qs.filter(right).length;return `<button type="button" class="tab" role="tab" aria-selected="${si===st.sec}" data-s="${si}">${s.tab}<em>${a?k+'/'+s.qs.length:s.qs.length+' Qs'}</em></button>`}).join('');
+  document.documentElement.classList.toggle('big',st.big);
+  $('bigBtn').textContent=st.big?'Normal text':'Larger text';
+}
+function fmt(t){return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+function renderMove(){
+  const s=SECS[st.sec];
+  let h=`<p class="kind">${s.kind}</p><h2>${s.title}</h2><p>${s.rule}</p><p class="trap">${s.trap}</p>`;
+  if(s.timed)h+=`<div class="timer"><div class="clock ${tLeft===0?'done':''}" id="clock">${tLeft===0?'Time':fmt(tLeft)}</div><div class="bar"><i id="barI" style="width:${tLeft/TOTAL*100}%"></i></div><div class="btns"><button type="button" class="btn pri" id="tGo">${tRun?'Pause':(tLeft<TOTAL&&tLeft>0?'Resume':'Start '+fmt(TOTAL))}</button><button type="button" class="btn" id="tReset">Reset timer</button></div></div>`;
+  $('move').innerHTML=h;
+}
+function renderWork(){
+  const s=SECS[st.sec],q=s.qs[st.idx],L=LET(q.n),got=st.ans[q.n],done=got!==undefined;
+  const ch=q.ch.map((c,i)=>{let cls='ch';if(done){if(i===q.a)cls+=' ok';else if(i===got)cls+=' no';else cls+=' dim'}return `<button type="button" class="${cls}" data-c="${i}" ${done?'aria-disabled="true"':''}><span class="l">${L[i]}</span><span>${c}</span></button>`}).join('');
+  const fb=done?`<div class="fb ${got===q.a?'':'bad'}"><strong>${got===q.a?'Correct.':`Not quite. The answer is ${L[q.a]}.`}</strong><p>${q.why}</p></div>`:'';
+  const last=st.sec===SECS.length-1&&st.idx===s.qs.length-1,first=st.sec===0&&st.idx===0;
+  $('work').innerHTML=`<div class="passage" id="pass">${q.ctx}</div><div class="qhead"><span>Question ${q.n} · ${st.idx+1} of ${s.qs.length} in ${s.tab}</span>${done?'<button type="button" class="btn" id="redo">Try again</button>':''}</div><p class="stem">${q.stem}</p><div class="choices">${ch}</div>${fb}<div class="navq"><button type="button" class="btn" id="prev" ${first?'disabled':''}>← Previous</button><button type="button" class="btn pri" id="next" ${last?'disabled':''}>${st.idx===s.qs.length-1?'Next drill →':'Next →'}</button></div>`;
+  for(const u of $('pass').querySelectorAll('.ul'))u.classList.toggle('on',+u.dataset.n===q.n);
+  if(!$('pass').querySelector('.ul.on'))for(const u of $('pass').querySelectorAll('.ul'))u.style.opacity='.55';
+}
+function render(){renderHead();renderMove();renderWork();window.Study&&Study.view()}
+function go(si,qi){if(si!==st.sec&&tRun){clearInterval(tRun);tRun=null}st.sec=si;st.idx=qi;render()}
+function step(d){const s=SECS[st.sec];let si=st.sec,qi=st.idx+d;if(qi>=s.qs.length){si++;qi=0}if(qi<0){si--;qi=si>=0?SECS[si].qs.length-1:0}if(si<0||si>=SECS.length)return;go(si,qi)}
+function answer(i){const s=SECS[st.sec],q=s.qs[st.idx];if(q.n in st.ans)return;st.ans[q.n]=i;window.Study&&Study.answer({category:s.kind,topic:q.topic||s.tab,q:q.n,chosen:LET(q.n)[i],correct:i===q.a});render()}
+function tick(){tLeft=Math.max(0,tLeft-1);const c=$('clock'),b=$('barI');if(c){c.textContent=tLeft?fmt(tLeft):'Time';c.classList.toggle('done',!tLeft)}if(b)b.style.width=tLeft/TOTAL*100+'%';if(!tLeft){clearInterval(tRun);tRun=null;renderMove()}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c!==undefined&&t.classList.contains('ch'))answer(+t.dataset.c);
+  else if(t.classList.contains('cell'))go(+t.dataset.s,+t.dataset.i);
+  else if(t.classList.contains('tab'))go(+t.dataset.s,0);
+  else if(t.id==='prev')step(-1);
+  else if(t.id==='next')step(1);
+  else if(t.id==='redo'){delete st.ans[SECS[st.sec].qs[st.idx].n];render()}
+  else if(t.id==='bigBtn'){st.big=!st.big;renderHead()}
+  else if(t.id==='resetAll'){st.ans={};window.Study&&Study.session();tLeft=TOTAL;if(tRun){clearInterval(tRun);tRun=null}render()}
+  else if(t.id==='tGo'){if(tRun){clearInterval(tRun);tRun=null}else if(tLeft>0){tRun=setInterval(tick,1000)}renderMove()}
+  else if(t.id==='tReset'){if(tRun){clearInterval(tRun);tRun=null}tLeft=TOTAL;renderMove()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){step(1);return}
+  if(e.key==='ArrowLeft'){step(-1);return}
+  const q=SECS[st.sec].qs[st.idx],k=e.key.toUpperCase(),i=LET(q.n).indexOf(k);
+  if(i>=0)answer(i);
+});
+render();
+}
+</script>
+</body>
+</html>

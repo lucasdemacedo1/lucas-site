@@ -4,3 +4,9 @@
 /act_read /ACT_READ/ 301
 /act /ACT/ 301
 /act_speed /ACT_SPEED/ 301
+/ssat /SSAT/ 301
+/ssat_quant /SSAT_QUANT/ 301
+/ssat_verbal /SSAT_VERBAL/ 301
+/ssat_read /SSAT_READ/ 301
+/Progress /progress/ 301
+/Tutor /tutor/ 301
