@@ -53,7 +53,7 @@ const $ = id => document.getElementById(id);
 const esc = HW.esc;
 const id = +new URLSearchParams(location.search).get('id');
 let stu = null, hw = [], mailReady = false, tests = [], picked = new Map(), showDone = false;
-const key = it => `${it.kind}|${it.path || ''}|${it.tab || ''}|${it.ref || ''}`;
+const key = it => `${it.kind}|${(it.path || '').toLowerCase()}|${it.tab || ''}|${it.ref || ''}`;
 
 async function load() {
   await Study.ready;
@@ -83,7 +83,7 @@ function render() {
   $('main').innerHTML = `<div class="cols"><div class="stack">
     <section class="card stack"><h2 style="margin:0">Assign homework</h2>
       ${presets().length ? `<div class="chips">${presets().map(l => `<button type="button" class="btn" data-preset="${l.id}">Homework from ${esc(l.title.split('·')[0].trim())}</button>`).join('')}</div>` : ''}
-      ${catalog().map((g, gi) => `<div class="grp"><h3>${esc(g.group)}</h3><div class="chips">${g.items.map((it, ii) => `<button type="button" data-g="${gi}" data-i="${ii}" aria-pressed="${picked.has(key(it))}">${esc(it.tab || it.title)}${openKeys.has(key(it)) ? '<span class="done">assigned</span>' : doneKeys.has(key(it)) ? '<span class="done">done before</span>' : ''}</button>`).join('')}</div></div>`).join('')}
+      ${catalog().map((g, gi) => `<div class="grp"><h3>${esc(g.group)}</h3><div class="chips">${g.items.map((it, ii) => `<button type="button" data-g="${gi}" data-i="${ii}" aria-pressed="${picked.has(key(it))}">${esc(it.label || it.tab || it.title)}${openKeys.has(key(it)) ? '<span class="done">assigned</span>' : doneKeys.has(key(it)) ? '<span class="done">done before</span>' : ''}</button>`).join('')}</div></div>`).join('')}
       <div class="grp"><h3>Something else</h3><div class="row3"><input class="f" id="cTitle" placeholder="Task, for example: Read chapter 3 of the vocab book"><input class="f" id="cLink" placeholder="Link (optional)"></div></div>
       <div class="row3"><label class="f">Due<input class="f" type="date" id="due" value="${def}"></label><label class="f">Note for ${esc(first)} (optional)<input class="f" id="note" placeholder="For example: use plug-in on any you get stuck on"></label></div>
       <label class="check" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="notify" ${stu.email && mailReady ? 'checked' : 'disabled'}> Email ${esc(first)}${stu.parent_email && stu.mail_parents ? ' and her parents' : ''} about it</label>

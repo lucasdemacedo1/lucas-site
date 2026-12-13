@@ -158,18 +158,23 @@ async function setupView() {
   const sorted = [...students].sort((a, b) => (b.exam === 'SSAT') - (a.exam === 'SSAT') || a.name.localeCompare(b.name));
   if (!pick.student && sorted[0]) pick.student = sorted[0].id;
   const st = students.find(s => s.id === pick.student);
+  // only lessons for her exam (any lesson if none match)
+  const fits = Object.values(LESSONS).filter(l => !st || l.exam === st.exam);
+  const options = fits.length ? fits : Object.values(LESSONS);
+  if (!options.some(l => l.id === pick.lesson)) pick.lesson = options[0].id;
   const L = LESSONS[pick.lesson];
+  const usesScores = L.slides.some(x => x.type === 'scores' || x.type === 'breakdown');
   $('app').innerHTML = `<div class="setup">
     <section class="card stack"><h2 style="margin:0">Start a class</h2>
       ${students.length ? '' : '<div class="empty">No students yet. <a href="/tutor/">Add her on the dashboard</a> first (choose SSAT), then come back.</div>'}
       <div class="grid2"><label class="f">Student<select class="f" id="selStu">${sorted.map(s => `<option value="${s.id}"${s.id === pick.student ? ' selected' : ''}>${esc(s.name)} (${esc(s.exam)})</option>`).join('')}</select></label>
-      <label class="f">Lesson<select class="f" id="selLes">${Object.values(LESSONS).map(l => `<option value="${l.id}"${l.id === pick.lesson ? ' selected' : ''}>${esc(l.title)}</option>`).join('')}</select></label></div>
+      <label class="f">Lesson<select class="f" id="selLes">${options.map(l => `<option value="${l.id}"${l.id === pick.lesson ? ' selected' : ''}>${esc(l.title)}</option>`).join('')}</select></label></div>
       <p class="mut" style="margin:0">${esc(L.summary)} <a href="#" id="seePlan">See the lesson plan</a></p>
       <div id="openNote"></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="btn pri" type="button" id="startBtn"${st ? '' : ' disabled'}>Start class</button><span id="startMsg" class="err"></span></div>
       <div class="panel small">She opens <b>${esc(location.host)}/live</b> and signs in${st ? ` as <b>${esc(st.username)}</b>` : ''}. The class appears on her screen as soon as you start it. <button class="btn" type="button" id="copyLink" style="min-height:34px;padding:4px 12px;margin-left:6px">Copy link</button></div>
     </section>
-    <section class="card stack scorebox"><h2 style="margin:0">Score report</h2>
+    <section class="card stack scorebox"${usesScores ? '' : ' hidden'}><h2 style="margin:0">Score report</h2>
       <p class="mut" style="margin:0">The score slides in the lesson read this. Only you and ${st ? esc(st.name.split(' ')[0]) : 'the student'} can see it.</p>
       <div id="scoreNow">${scoreSummary(baselineOf(st))}</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label class="btn" style="cursor:pointer">Load from a file (.json)<input type="file" id="bFile" accept=".json,application/json" hidden></label>

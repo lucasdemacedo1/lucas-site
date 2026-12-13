@@ -16,12 +16,16 @@ window.HW = (() => {
       ] }
     ],
     ACT: [
+      { group: 'Math lectures', items: [ // tab = the lesson id in /live/lessons.js; checks off when every practice question is answered
+        { kind: 'drill', exam: 'ACT', section: 'Math', path: '/ACT_MATH/lectures/', tab: 'act-math-1', label: 'Lecture 1: matrices, logs, sequences', title: 'Math lecture 1: matrices, logs and sequences' },
+        { kind: 'drill', exam: 'ACT', section: 'Math', path: '/ACT_MATH/lectures/', tab: 'act-math-2', label: 'Lecture 2: numbers, complex, counting, functions', title: 'Math lecture 2: number types, complex numbers, counting, functions' }
+      ] },
       { group: 'Tests', items: [{ kind: 'test', exam: 'ACT', path: '/ACT/diagnostic/', title: 'ACT diagnostic test' }] }
     ]
   };
   const HOME = { SSAT: [['Quantitative', '/SSAT_QUANT/'], ['Verbal', '/SSAT_VERBAL/'], ['Reading', '/SSAT_READ/'], ['Writing', '/SSAT/writing/']],
     ACT: [['English', '/ACT_ENG/'], ['Math', '/ACT_MATH/'], ['Reading', '/ACT_READ/'], ['Speed reading', '/ACT_SPEED/']] };
-  const DRILL_PATH = { '/ssat_quant/': '/SSAT_QUANT/', '/ssat_verbal/': '/SSAT_VERBAL/', '/ssat_read/': '/SSAT_READ/', '/ssat/diagnostic/': '/SSAT/diagnostic/', '/ssat/writing/': '/SSAT/writing/', '/act/diagnostic/': '/ACT/diagnostic/' };
+  const DRILL_PATH = { '/ssat_quant/': '/SSAT_QUANT/', '/ssat_verbal/': '/SSAT_VERBAL/', '/ssat_read/': '/SSAT_READ/', '/ssat/diagnostic/': '/SSAT/diagnostic/', '/ssat/writing/': '/SSAT/writing/', '/act/diagnostic/': '/ACT/diagnostic/', '/act_math/lectures/': '/ACT_MATH/lectures/' };
 
   function link(h) {
     const base = DRILL_PATH[h.path] || h.path || '';

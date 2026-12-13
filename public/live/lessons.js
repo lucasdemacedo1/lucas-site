@@ -283,5 +283,312 @@ const ssat1 = {
   ]
 };
 
-window.LESSONS = Object.assign(window.LESSONS || {}, { [ssat1.id]: ssat1 });
+// ---------- ACT Math lectures (from the Almond Tree ACT Math lectures 1 and 2, updated for the enhanced ACT) ----------
+// Every practice item is a 4-choice question now, like the enhanced ACT (it dropped from 5 choices to 4 in 2025).
+const M = rows => `<span class="mx" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(v => `<i>${String(v).replace(/^-/, '−')}</i>`).join('')}</span>`;
+const FR = (t, b) => `<span class="frac"><span>${t}</span><span>${b}</span></span>`;
+const LOG = (b, n) => `log<sub>${b}</sub>(${n})`;
+const AM = 'Math', PHM = 'Preparing for Higher Math', IES = 'Integrating Essential Skills';
+const am = (topic, o) => ({ type: 'mc', section: AM, category: PHM, topic, ...o });
+const amq = (topic, o) => ({ section: AM, category: PHM, topic, ...o });
+
+const actMath1 = {
+  id: 'act-math-1',
+  exam: 'ACT',
+  selfStudy: true,
+  title: 'ACT Math 1 · Matrices, logs and sequences',
+  summary: 'What the math section looks like on the enhanced ACT, then three topics the ACT tests that most school courses rush: matrix arithmetic, logarithms, and arithmetic and geometric sequences.',
+  slides: [
+    { id: 'welcome', type: 'title', min: 2,
+      title: 'Matrices, logs and sequences',
+      sub: 'ACT Math lecture 1: how the math section works now, then three topics that show up on the ACT more than in most math classes.',
+      notes: `Set expectations: these are "know the rule, get the points" topics. Most students skip them in school, so a few minutes here is worth easy points.` },
+
+    { id: 'format', type: 'content', min: 4,
+      title: 'The ACT math section, as of 2025',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>The basics</h3><ul>
+          <li><b>45 questions in 50 minutes</b>, about 67 seconds each</li>
+          <li><b>4 answer choices</b> per question (it used to be 5)</li>
+          <li>Calculator allowed on the whole section</li>
+          <li>9 of the 45 are unscored try-out questions, and you can't tell which, so treat every question as real</li>
+          <li>Your composite is English, Math and Reading. Science is optional now.</li></ul></div>
+        <div class="lv-card tall"><h3>What's on it</h3>
+          <table class="lv-table"><tr><td><b>Preparing for Higher Math</b></td><td><b>about 80%</b></td></tr>
+          <tr><td style="padding-left:20px">Number &amp; quantity</td><td>10–12%</td></tr><tr><td style="padding-left:20px">Algebra</td><td>17–20%</td></tr><tr><td style="padding-left:20px">Functions</td><td>17–20%</td></tr>
+          <tr><td style="padding-left:20px">Geometry</td><td>17–20%</td></tr><tr><td style="padding-left:20px">Statistics &amp; probability</td><td>12–15%</td></tr>
+          <tr><td><b>Integrating Essential Skills</b></td><td><b>about 20%</b></td></tr></table>
+          <p class="mut" style="font-size:20px">Essential skills: rates and percents, proportions, area and volume, averages, in multi-step problems.</p></div></div>`,
+      notes: `<b>Updated from the 2024 slide</b>, which said 60 questions in 60 minutes with essential skills at 40–43%. The enhanced ACT (online since April 2025, on paper since September 2025) is shorter, has 4 choices, and shifted weight toward Preparing for Higher Math.<br>Point out: with 4 choices, a blind guess is right 25% of the time, and there's no penalty for wrong answers, so never leave one blank.` },
+
+    { ...am('Pacing', { id: 'pace', min: 1.5, title: 'Quick check',
+      stem: 'You have 50 minutes for 45 questions. About how long is that per question?',
+      ch: ['45 seconds', 'About 1 minute', 'About 1 minute 7 seconds', 'About 1 minute 20 seconds'], a: 2,
+      why: '50 minutes is 3,000 seconds, and 3,000 ÷ 45 ≈ 67 seconds. The early questions are usually quicker, so bank time there for the harder ones at the end.',
+      notes: `Quick warm-up so she sees the pace. Ask what she does when a question passes 90 seconds (mark it, guess, move on).` }) },
+
+    { id: 'mx', type: 'content', min: 2,
+      title: 'Matrices',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>What a matrix is</h3>
+          <p>A grid of numbers, described by its <b>rows × columns</b>.</p>
+          <p style="display:flex;gap:24px;align-items:center">${M([[1, 3], [2, 7], [8, 1]])}<span>This is a <b>3 × 2</b> matrix:<br>3 rows, 2 columns.</span></p></div>
+        <div class="lv-card tall"><h3>What the ACT asks you to do</h3><ul><li>add and subtract</li><li>multiply by a number (a "scalar")</li><li>multiply two matrices</li><li>know when an operation is impossible</li></ul>
+          <p class="mut" style="font-size:20px">Not on the SAT, but it can show up on the ACT.</p></div></div>`,
+      notes: `Rows first, then columns, always. Have her say the size of the example out loud.` },
+
+    { id: 'mx-add', type: 'content', min: 2,
+      title: 'Adding and subtracting matrices',
+      html: `<p class="lv-rule">Only works when both matrices are the <u>same size</u>. Add or subtract the numbers in matching spots.</p>
+        <p style="font-size:34px;display:flex;gap:18px;align-items:center;margin-top:20px">${M([[1, 3], [5, 7]])} + ${M([[3, 4], [6, 1]])} = ${M([[4, 7], [11, 8]])}</p>
+        <p class="mut">Top left: 1 + 3 = 4. Bottom left: 5 + 6 = 11. And so on.</p>`,
+      notes: `Use the pen to circle matching positions in the same color.` },
+
+    { ...am('Matrices', { id: 'mx-p1', min: 1.5, title: 'Practice',
+      stem: `${M([[3, 3], [7, 9]])} − ${M([[3, 2], [8, 1]])} = ?`,
+      ch: [M([[0, 1], [-1, 8]]), M([[0, 1], [1, 8]]), M([[6, 5], [15, 10]]), M([[0, -1], [-1, -8]])], a: 0,
+      why: '3 − 3 = 0, 3 − 2 = 1, 7 − 8 = −1, 9 − 1 = 8. The second choice drops the negative sign on 7 − 8; the third adds instead of subtracting.',
+      notes: `Most common slip: 7 − 8 written as 1.` }) },
+    { ...am('Matrices', { id: 'mx-p2', min: 1.5, title: 'Practice',
+      stem: `${M([[3, 2, 3], [7, 9, 6]])} + ${M([[3, 7, 2], [6, 2, 1]])} = ?`,
+      ch: [M([[6, 9, 5], [13, 11, 7]]), M([[6, 9, 5], [13, 11, 5]]), M([[0, -5, 1], [1, 7, 5]]), M([[6, 9, 6], [13, 11, 7]])], a: 0,
+      why: 'Add matching spots: 3+3, 2+7, 3+2 on top (6, 9, 5) and 7+6, 9+2, 6+1 on the bottom (13, 11, 7).' }) },
+    { ...am('Matrices', { id: 'mx-p3', min: 1.5, title: 'Practice',
+      stem: `${M([[3, 2, 3], [7, 9, 6]])} + ${M([[3, 5], [1, 6]])} = ?`,
+      ch: [M([[6, 7, 3], [8, 15, 6]]), M([[6, 7], [8, 15]]), 'Not possible: the matrices are different sizes', M([[6, 7, 6], [8, 15, 12]])], a: 2,
+      why: 'A 2 × 3 matrix and a 2 × 2 matrix aren\'t the same size, so they can\'t be added. On the ACT this shows up as "undefined" or "not possible".',
+      notes: `If she picks a matrix, ask "where does the 3 in the top right go?" Nothing matches it.` }) },
+
+    { id: 'mx-scalar', type: 'content', min: 1,
+      title: 'Multiplying by a number',
+      html: `<p class="lv-rule">Multiply <u>every</u> number in the matrix by it.</p>
+        <p style="font-size:34px;display:flex;gap:18px;align-items:center;margin-top:20px">3 ${M([[1, 3], [5, 7]])} = ${M([[3, 9], [15, 21]])}</p>`,
+      notes: `Quick one. Ask what −2 times the same matrix would be (−2, −6, −10, −14).` },
+
+    { id: 'mx-mult', type: 'content', min: 3,
+      title: 'Multiplying two matrices',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>When can you?</h3>
+          <p>Columns of the first = rows of the second.</p>
+          <p style="font-size:30px"><b>(2 × <u>3</u>)</b> times <b>(<u>3</u> × 2)</b> ✓</p>
+          <p>The answer is <b>rows of the first × columns of the second</b>: here, 2 × 2.</p></div>
+        <div class="lv-card tall"><h3>How</h3><p>Each spot in the answer is a <b>row</b> of the first times a <b>column</b> of the second: multiply in pairs, then add.</p>
+          <p style="font-size:28px;display:flex;gap:12px;align-items:center">${M([[3, 2, 3], [7, 9, 6]])} × ${M([[2, 1], [5, 6], [3, 1]])}</p>
+          <p style="font-size:23px">Top left = row 1 · column 1 = (3)(2) + (2)(5) + (3)(3) = <b>25</b><br>Top right = row 1 · column 2 = (3)(1) + (2)(6) + (3)(1) = <b>18</b></p></div></div>`,
+      notes: `Trace row 1 and column 1 with the highlighter on her screen while you say it. Then let her do the bottom row on the next slide.` },
+    { ...am('Matrices', { id: 'mx-p4', min: 2, title: 'Finish the product',
+      stem: `${M([[3, 2, 3], [7, 9, 6]])} × ${M([[2, 1], [5, 6], [3, 1]])} = ${M([[25, 18], ['?', '?']])}<br>What is the bottom row?`,
+      ch: ['77, 67', '67, 77', '77, 61', '51, 67'], a: 0,
+      why: 'Row 2 · column 1 = (7)(2) + (9)(5) + (6)(3) = 14 + 45 + 18 = 77. Row 2 · column 2 = (7)(1) + (9)(6) + (6)(1) = 7 + 54 + 6 = 67.' }) },
+    { ...am('Matrices', { id: 'mx-p5', min: 1.5, title: 'Size check',
+      stem: 'Matrix A is 2 × 3 and matrix B is 3 × 4. Which product exists, and what size is it?',
+      ch: ['AB, and it is 2 × 4', 'AB, and it is 3 × 3', 'BA, and it is 3 × 3', 'Neither product exists'], a: 0,
+      why: 'AB: columns of A (3) = rows of B (3), so it works, and the answer is rows of A × columns of B = 2 × 4. BA would need 4 = 2, so BA doesn\'t exist.',
+      notes: `New question (not in the original slides): the ACT likes asking about size without any arithmetic.` }) },
+
+    { id: 'mx-calc', type: 'content', min: 1.5,
+      title: 'Matrices on a TI-84',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Any TI-84</h3><p>Press <b>2nd</b>, then <b>x⁻¹</b> (MATRIX). Go to EDIT to type in [A] and [B], then go back to the home screen and type [A]×[B] from the NAMES menu.</p></div>
+        <div class="lv-card tall"><h3>TI-84 Plus CE shortcut</h3><p>Press <b>alpha</b>, then <b>zoom</b> (the F3 menu) for a fill-in matrix template.</p>
+          <p class="lv-rule" style="font-size:24px">Typing a matrix in can take longer than doing a 2 × 2 by hand. Use the calculator for the big ones.</p></div></div>`,
+      notes: `The 2024 slide only showed alpha → zoom, which is the CE shortcut. Older TI-84s (no color screen) use 2nd → x⁻¹.` },
+
+    { id: 'logs', type: 'content', min: 2,
+      title: 'Logarithms are exponents in disguise',
+      html: `<p class="lv-rule" style="font-size:40px;text-align:center">${LOG('b', 'n')} = x &nbsp; means &nbsp; b<sup>x</sup> = n</p>
+        <div class="lv-cols" style="margin-top:10px"><div class="lv-card tall"><h3>Read it as a question</h3><p>${LOG(2, 8)} asks: "2 to what power is 8?" The answer is 3.</p></div>
+        <div class="lv-card tall"><h3>On a calculator</h3><p>${LOG('b', 'n')} = log(n) ÷ log(b).<br>For example, ${LOG(2, 8)} = log(8) ÷ log(2) = 3.</p></div></div>`,
+      notes: `The calculator trick (change of base) is new; it rescues any log question with an ugly base.` },
+    { id: 'log-p1', type: 'set', min: 3,
+      title: 'Practice: write each one as a log',
+      notes: `Fixed from the 2024 slides: the answer for 8<sup>2/3</sup> = 4 was shown as log<sub>8</sub>(3) = 2/3. It should be log<sub>8</sub>(4) = 2/3.`,
+      qs: [
+        amq('Logarithms', { stem: `4<sup>3</sup> = 64`, ch: [`${LOG(4, 64)} = 3`, `${LOG(3, 64)} = 4`, `${LOG(64, 4)} = 3`, `${LOG(4, 3)} = 64`], a: 0, why: 'The base stays the base (4), the result goes inside (64), and the exponent is the answer (3).' }),
+        amq('Logarithms', { stem: `8<sup>2/3</sup> = 4`, ch: [`${LOG(8, 3)} = ${F(2, 3)}`, `${LOG(8, 4)} = ${F(2, 3)}`, `${LOG(4, 8)} = ${F(2, 3)}`, `${LOG(8, F(2, 3))} = 4`], a: 1, why: `Base 8, result 4, exponent ${F(2, 3)}: ${LOG(8, 4)} = ${F(2, 3)}. Check: the cube root of 8 is 2, and 2² = 4.` }),
+        amq('Logarithms', { stem: `125<sup>4/3</sup> = 625`, ch: [`${LOG(625, 125)} = ${F(4, 3)}`, `${LOG(125, F(4, 3))} = 625`, `${LOG(125, 625)} = ${F(4, 3)}`, `${LOG(125, 625)} = ${F(3, 4)}`], a: 2, why: `Base 125, result 625, exponent ${F(4, 3)}. Check: the cube root of 125 is 5, and 5⁴ = 625.` })
+      ] },
+    { id: 'log-p2', type: 'set', min: 3,
+      title: 'Practice: write each one as an exponent',
+      qs: [
+        amq('Logarithms', { stem: `${LOG(9, 27)} = 1.5`, ch: ['9<sup>1.5</sup> = 27', '27<sup>1.5</sup> = 9', '1.5<sup>9</sup> = 27', '9<sup>27</sup> = 1.5'], a: 0, why: 'Base 9 raised to the answer (1.5) gives what was inside (27). Check: 9<sup>1.5</sup> = (√9)³ = 3³ = 27.' }),
+        amq('Logarithms', { stem: `${LOG(10, '0.0001')} = −4`, ch: ['(−4)<sup>10</sup> = 0.0001', '10<sup>−4</sup> = 0.0001', '0.0001<sup>10</sup> = −4', '10<sup>4</sup> = 0.0001'], a: 1, why: '10<sup>−4</sup> = 1 ÷ 10,000 = 0.0001. A negative exponent means "one over".' }),
+        amq('Logarithms', { stem: `${LOG(11, 1331)} = 3`, ch: ['3<sup>11</sup> = 1331', '1331<sup>3</sup> = 11', '11<sup>3</sup> = 1331', '11 × 3 = 1331'], a: 2, why: '11 × 11 × 11 = 1,331.' })
+      ] },
+    { ...am('Logarithms', { id: 'log-p3', min: 1.5, title: 'Solve for x',
+      stem: `${LOG(2, 16)} = x`,
+      ch: ['2', '4', '8', '32'], a: 1,
+      why: 'Rewrite it: 2<sup>x</sup> = 16. Since 2 × 2 × 2 × 2 = 16, x = 4. (8 is 16 ÷ 2, a common slip.)' }) },
+
+    { id: 'arith', type: 'content', min: 2,
+      title: 'Arithmetic sequences: add the same amount',
+      html: `<div class="lv-cols"><div class="lv-card tall"><p class="lv-rule" style="font-size:36px;text-align:center">a<sub>n</sub> = a<sub>1</sub> + d(n − 1)</p>
+          <p>a<sub>n</sub> = the nth term · a<sub>1</sub> = the first term<br>d = the common difference · n = which term</p></div>
+        <div class="lv-card tall"><h3>Example: 0, 4, 8, 12, 16, …</h3><p>d = 4 and a<sub>1</sub> = 0. The 10th term:</p>
+          <p>a<sub>10</sub> = 0 + 4(10 − 1) = 4(9) = <b>36</b></p></div></div>`,
+      notes: `Why n − 1: the first term already counts as one step.` },
+    { id: 'geom', type: 'content', min: 2,
+      title: 'Geometric sequences: multiply by the same amount',
+      html: `<div class="lv-cols"><div class="lv-card tall"><p class="lv-rule" style="font-size:36px;text-align:center">a<sub>n</sub> = a<sub>1</sub> · r<sup>n − 1</sup></p>
+          <p>r = the common ratio (what you multiply by each time)</p></div>
+        <div class="lv-card tall"><h3>Example: 2, 4, 8, 16, …</h3><p>r = 2 and a<sub>1</sub> = 2. The 5th term:</p>
+          <p>a<sub>5</sub> = 2 · 2<sup>4</sup> = 2 · 16 = <b>32</b></p></div></div>`,
+      notes: `Test for which kind: subtract neighbors (same? arithmetic) or divide them (same? geometric).` },
+    { id: 'seq-p', type: 'set', min: 4,
+      title: 'Practice: the 20th term (calculator OK)',
+      qs: [
+        amq('Sequences', { stem: 'What is the 20th term of 1, 3, 9, 27, 81, …?', ch: ['57', '60', '1,162,261,467', '3,486,784,401'], a: 2, why: 'Geometric: each term is 3 times the last, so r = 3. a<sub>20</sub> = 1 · 3<sup>19</sup> = 1,162,261,467. (3<sup>20</sup> is the off-by-one trap.)' }),
+        amq('Sequences', { stem: 'What is the 20th term of 6, 12, 18, 24, …?', ch: ['114', '120', '126', '3,145,728'], a: 1, why: 'Arithmetic: it adds 6 each time. a<sub>20</sub> = 6 + 6(19) = 120.' }),
+        amq('Sequences', { stem: 'What is the 20th term of 0, 3, 6, 9, 12, …?', ch: ['54', '57', '60', '63'], a: 1, why: 'Arithmetic: d = 3 and a<sub>1</sub> = 0. a<sub>20</sub> = 0 + 3(19) = 57. 60 forgets the "− 1".' })
+      ] },
+    { id: 'sum', type: 'content', min: 2,
+      title: 'Adding up an arithmetic sequence',
+      html: `<div class="lv-cols"><div class="lv-card tall"><p class="lv-rule" style="font-size:36px;text-align:center">S<sub>n</sub> = ${FR('n', 2)}(a<sub>1</sub> + a<sub>n</sub>)</p>
+          <p>Half the number of terms, times (first + last).</p></div>
+        <div class="lv-card tall"><h3>Sum of the first 6 terms of 0, 4, 8, …</h3><p>a<sub>6</sub> = 0 + 4(5) = 20</p><p>S<sub>6</sub> = ${FR(6, 2)}(0 + 20) = 3(20) = <b>60</b></p>
+          <p class="mut" style="font-size:20px">For 6 terms you could just add. For 100 terms, the formula saves minutes.</p></div></div>` },
+    { ...am('Sequences', { id: 'sum-p', min: 2, title: 'Try the big one',
+      stem: 'What is the sum of the first 100 terms of 0, 4, 8, 12, …?',
+      ch: ['9,900', '19,800', '20,000', '39,600'], a: 1,
+      why: 'a<sub>100</sub> = 0 + 4(99) = 396. S<sub>100</sub> = 50 × (0 + 396) = 19,800. 20,000 uses 400 as the last term (off by one); 39,600 forgets to halve.',
+      notes: `New question: this is exactly why the formula exists.` }) },
+
+    { id: 'exit', type: 'poll', min: 1,
+      title: 'Before we finish',
+      stem: 'Which topic from today do you want more practice on?',
+      ch: ['Matrices', 'Logarithms', 'Sequences', 'I\'m good on all three'], multi: true,
+      notes: `Use her answer to pick homework on the ACT Math drills.` }
+  ]
+};
+
+const actMath2 = {
+  id: 'act-math-2',
+  exam: 'ACT',
+  selfStudy: true,
+  title: 'ACT Math 2 · Number types, complex numbers, counting and functions',
+  summary: 'Types of numbers, imaginary and complex numbers, permutations vs. combinations (with the TI-84 shortcuts), and plugging into functions, including one function inside another.',
+  slides: [
+    { id: 'welcome', type: 'title', min: 1,
+      title: 'Numbers, counting and functions',
+      sub: 'ACT Math lecture 2: types of numbers, complex numbers, permutations and combinations, and function problems.',
+      notes: `All four topics are Number & Quantity or Functions questions, which together are about a third of the section.` },
+
+    { id: 'types', type: 'content', min: 3,
+      title: 'Types of numbers',
+      html: `<div class="lv-cols"><div class="nest"><div><b>Real numbers</b>
+            <div><b>Rational</b> <span>−½, 0.125, 51</span><div><b>Integers</b> <span>−3, 0, 51</span><div><b>Whole</b> <span>0, 1, 2, 3</span><div><b>Natural</b> <span>1, 2, 3, 4</span></div></div></div></div>
+            <div class="irr"><b>Irrational</b> <span>√2, π</span></div></div></div>
+        <div class="lv-card tall" style="font-size:22px"><ul>
+          <li><b>Natural:</b> the counting numbers 1, 2, 3, …</li><li><b>Whole:</b> natural numbers plus 0</li>
+          <li><b>Integers:</b> whole numbers and their negatives</li>
+          <li><b>Rational:</b> any fraction of integers. Its decimal ends (⅛ = 0.125) or repeats (⅓ = 0.333…)</li>
+          <li><b>Irrational:</b> a decimal that never ends or repeats, like π or √2</li><li><b>Real:</b> rational and irrational together</li></ul></div></div>`,
+      notes: `Each box sits inside the next: every natural number is also whole, an integer, rational and real.` },
+    { ...am('Number types', { id: 'types-p1', min: 1.5, title: 'Practice', category: PHM,
+      stem: 'Which of these is the definition of an integer? (All of them include 0.)',
+      ch: ['Any positive whole number', 'Any positive or negative whole number', 'Any positive number, including fractions', 'Any positive or negative number, including fractions'], a: 1,
+      why: 'Integers are the whole numbers and their negatives: …, −2, −1, 0, 1, 2, …. The first choice describes whole numbers; the last describes rational numbers.' }) },
+    { ...am('Number types', { id: 'types-p2', min: 1.5, title: 'Practice',
+      stem: 'Which two of these are NOT rational numbers: −1076, 5/137, π, √5?',
+      ch: ['−1076 and 5/137', '5/137 and π', 'π and √5', '−1076 and √5'], a: 2,
+      why: '−1076 is an integer and 5/137 is a fraction of integers, so both are rational. π and √5 have decimals that never end or repeat, so they\'re irrational.',
+      notes: `√ of a non-perfect-square is always irrational. √4 = 2 is rational.` }) },
+
+    { id: 'complex', type: 'content', min: 3,
+      title: 'Imaginary and complex numbers',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>The imaginary unit</h3>
+          <p class="lv-rule" style="font-size:30px">i = √−1 &nbsp;&nbsp; i² = −1 &nbsp;&nbsp; i³ = −i &nbsp;&nbsp; i⁴ = 1</p>
+          <p>Then it repeats every 4 powers: i⁵ = i, i⁶ = −1, …</p>
+          <p class="mut" style="font-size:20px">Shortcut: divide the power by 4 and use the remainder. i²⁵: 25 ÷ 4 leaves 1, so i²⁵ = i.</p></div>
+        <div class="lv-card tall"><h3>Complex numbers: a + bi</h3><p>a is the real part, b is the imaginary part.</p>
+          <p>On the complex plane, the real part goes across and the imaginary part goes up. So 3 − 2i is the point (3, −2), and −1 + 2i is (−1, 2).</p></div></div>`,
+      notes: `<b>Fixed from the 2024 slides:</b> they wrote i³ = −√−1. That's true but nobody writes it that way; on the ACT it's −i.` },
+    { id: 'complex-math', type: 'content', min: 3,
+      title: 'Doing arithmetic with i',
+      html: `<div class="lv-cols3" style="grid-template-columns:repeat(3,1fr)">
+          <div class="lv-card" style="text-align:left"><h3>Add or subtract</h3><p>Combine real with real, imaginary with imaginary.</p><p>(5 + 7i) − (2 + 2i)<br>= <b>3 + 5i</b></p></div>
+          <div class="lv-card" style="text-align:left"><h3>Distribute</h3><p>4i(i + 3) = 4i² + 12i<br>= 4(−1) + 12i<br>= <b>−4 + 12i</b></p></div>
+          <div class="lv-card" style="text-align:left"><h3>FOIL</h3><p>(i + 2)(2i + 3)<br>= 2i² + 3i + 4i + 6<br>= −2 + 7i + 6<br>= <b>4 + 7i</b></p></div></div>
+        <p class="lv-rule" style="margin-top:14px">The one rule that matters: every i² becomes −1.</p>` },
+    { ...am('Complex numbers', { id: 'cx-p1', min: 1.5, title: 'Practice',
+      stem: 'What is the product of −2i and (3i + 2)?',
+      ch: ['−6', '6 − 4i', '6 + 4i', '−5 − 4i'], a: 1,
+      why: '−2i(3i + 2) = −6i² − 4i = −6(−1) − 4i = 6 − 4i.' }) },
+    { ...am('Complex numbers', { id: 'cx-p2', min: 1.5, title: 'Practice',
+      stem: 'What is the sum of −(i + 5) and (2i − 2)?',
+      ch: ['−7 + i', '7 + i', '3 + i', '−3 + i'], a: 0,
+      why: 'Distribute the negative first: −i − 5 + 2i − 2 = (−5 − 2) + (−i + 2i) = −7 + i.' }) },
+    { ...am('Complex numbers', { id: 'cx-p3', min: 1.5, title: 'Practice',
+      stem: 'What is (i − 2)(i − 3)?',
+      ch: ['5 − 5i', '5 − 4i', '7 − 5i', '5 + i'], a: 0,
+      why: 'FOIL: i² − 3i − 2i + 6 = −1 − 5i + 6 = 5 − 5i. 7 − 5i treats i² as +1.' }) },
+    { id: 'cx-pow', type: 'set', min: 2,
+      title: 'Practice: powers of i',
+      qs: ['2', '3', '4', '25'].map((p, k) => amq('Complex numbers', { stem: `What is i<sup>${p}</sup>?`, ch: ['1', '−1', 'i', '−i'], a: [1, 3, 0, 2][k],
+        why: ['i² = −1 by definition.', 'i³ = i² · i = −1 · i = −i.', 'i⁴ = i² · i² = (−1)(−1) = 1.', '25 ÷ 4 = 6 remainder 1, so i²⁵ is the same as i¹ = i.'][k] })) },
+
+    { id: 'perm', type: 'content', min: 2,
+      title: 'Permutations: order matters',
+      html: `<div class="lv-cols"><div class="lv-card tall"><p class="lv-rule" style="font-size:36px;text-align:center"><sub>n</sub>P<sub>r</sub> = ${FR('n!', '(n − r)!')}</p>
+          <p>n = how many there are to choose from<br>r = how many you pick</p></div>
+        <div class="lv-card tall"><h3>Use it when…</h3><p>…the picks have different roles: 1st/2nd/3rd place, president/VP, a seating order, a password.</p>
+          <p class="mut" style="font-size:20px">n! ("n factorial") = n × (n − 1) × … × 1. So 4! = 24.</p></div></div>` },
+    { ...am('Counting', { id: 'perm-p', min: 2, title: 'Practice (calculator OK)', category: PHM,
+      stem: '10 runners are in a race. Medals go to 1st, 2nd and 3rd place. How many different ways can the medals be awarded?',
+      ch: ['30', '120', '720', '1,000'], a: 2,
+      why: 'Order matters (gold ≠ silver), so it\'s a permutation: <sub>10</sub>P<sub>3</sub> = 10 × 9 × 8 = 720. 120 is the combination (order ignored); 1,000 lets the same runner win twice.' }) },
+    { id: 'comb', type: 'content', min: 2,
+      title: 'Combinations: order doesn\'t matter',
+      html: `<div class="lv-cols"><div class="lv-card tall"><p class="lv-rule" style="font-size:36px;text-align:center"><sub>n</sub>C<sub>r</sub> = ${FR('n!', 'r!(n − r)!')}</p>
+          <p>Same as a permutation, divided by r! to remove the duplicate orders.</p></div>
+        <div class="lv-card tall"><h3>Use it when…</h3><p>…you're just picking a group: a committee, a team, toppings, which students get a sticker.</p>
+          <p class="lv-rule" style="font-size:22px">Ask: if I swap two picks, is it a different outcome? Yes → permutation. No → combination.</p></div></div>` },
+    { ...am('Counting', { id: 'comb-p', min: 2, title: 'Practice (calculator OK)',
+      stem: 'A teacher has 5 identical stickers and 8 students. Each student can get at most one sticker. How many different groups of students could get the stickers?',
+      ch: ['13', '40', '56', '6,720'], a: 2,
+      why: 'Identical stickers, so order doesn\'t matter: <sub>8</sub>C<sub>5</sub> = 8! ÷ (5! · 3!) = 56. 6,720 is <sub>8</sub>P<sub>5</sub>, which would count different orders of the same group.',
+      notes: `The 2024 slide didn't say the stickers are identical or one per student; without that, the answer isn't 56. Added both so the question has one answer.` }) },
+    { ...am('Counting', { id: 'pc-p', min: 2, title: 'Which one is it?',
+      stem: 'A coach picks 4 of her 9 swimmers for a relay team, and the swim order doesn\'t matter yet. How many different teams are possible?',
+      ch: ['36', '126', '252', '3,024'], a: 1,
+      why: 'Just a group, so a combination: <sub>9</sub>C<sub>4</sub> = 126. 3,024 is <sub>9</sub>P<sub>4</sub>, which would be right only if the swim order mattered.',
+      notes: `New question: the real ACT skill is deciding which formula, not computing it.` }) },
+    { id: 'calc', type: 'content', min: 2,
+      title: 'nPr, nCr and ! on a TI-84',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Steps</h3><ol><li>Press <b>math</b>.</li><li>Arrow right to <b>PROB</b>.</li>
+          <li>Pick <b>2: nPr</b>, <b>3: nCr</b>, or <b>4: !</b></li></ol></div>
+        <div class="lv-card tall"><h3>Typing it in</h3><p><b>TI-84 Plus CE:</b> it shows two boxes; put n on the left, r on the right, then enter.</p>
+          <p><b>Older TI-84:</b> type n first, then nPr or nCr, then r: <b>10 nPr 3</b>, enter → 720.</p>
+          <p>For 4!: type 4, then pick ! from the same menu.</p></div></div>`,
+      notes: `The 2024 slide only showed the CE's two-box template; older TI-84s use the n nPr r order.` },
+
+    { id: 'fn', type: 'content', min: 2,
+      title: 'Function problems with a missing constant',
+      html: `<p class="lv-rule" style="font-size:34px;text-align:center">f(x) = ax² + 32 &nbsp;&nbsp; If f(2) = 44, what is f(3)?</p>
+        <div class="lv-cols" style="margin-top:12px"><div class="lv-card tall"><h3>Step 1: find a</h3><p>Plug in the pair you're given:<br>44 = a(2²) + 32<br>12 = 4a, so a = 3</p></div>
+        <div class="lv-card tall"><h3>Step 2: answer the question</h3><p>Now f(x) = 3x² + 32, so<br>f(3) = 3(9) + 32 = <b>59</b></p></div></div>`,
+      notes: `The pattern: one given input/output pair unlocks the constant; then it's just plugging in.` },
+    { ...am('Functions', { id: 'fn-p1', min: 2, title: 'Practice',
+      stem: 'f(x) = ax² − 5, and f(3) = 31. What is f(−2)?',
+      ch: ['−13', '11', '13', '21'], a: 1,
+      why: '31 = 9a − 5, so 9a = 36 and a = 4. f(−2) = 4(4) − 5 = 11. (−2)² is +4; −13 comes from squaring wrong.',
+      notes: `New question in the same pattern as the example, with a negative input to catch sign slips.` }) },
+    { id: 'fn2', type: 'content', min: 2,
+      title: 'One function inside another',
+      html: `<p class="lv-rule" style="font-size:32px;text-align:center">f(x) = ${FR(3, 4)}x + 12 &nbsp;&nbsp; g(x) = x² − 3 &nbsp;&nbsp; What is f(1 + g(3))?</p>
+        <div class="lv-cols3" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+          <div class="lv-card" style="text-align:left"><h3>1. Inside first</h3><p>g(3) = 9 − 3 = 6</p></div>
+          <div class="lv-card" style="text-align:left"><h3>2. Finish the inside</h3><p>1 + g(3) = 1 + 6 = 7</p></div>
+          <div class="lv-card" style="text-align:left"><h3>3. Then f</h3><p>f(7) = ${FR(21, 4)} + 12 = <b>17.25</b></p></div></div>`,
+      notes: `Work from the inside out, like parentheses in order of operations.` },
+    { ...am('Functions', { id: 'fn-p2', min: 2, title: 'Practice',
+      stem: `f(x) = 2x − 1 and g(x) = x² + 1. What is g(f(3))?`,
+      ch: ['19', '20', '26', '50'], a: 2,
+      why: 'Inside first: f(3) = 2(3) − 1 = 5. Then g(5) = 25 + 1 = 26. 19 is f(g(3)) = f(10), the order mix-up.',
+      notes: `New question: swapping the order is the classic trap.` }) },
+
+    { id: 'exit', type: 'poll', min: 1,
+      title: 'Before we finish',
+      stem: 'Which topic from today do you want more practice on?',
+      ch: ['Types of numbers', 'Complex numbers', 'Permutations and combinations', 'Functions'], multi: true }
+  ]
+};
+
+window.LESSONS = Object.assign(window.LESSONS || {}, { [ssat1.id]: ssat1, [actMath1.id]: actMath1, [actMath2.id]: actMath2 });
 })();

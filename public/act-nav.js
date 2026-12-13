@@ -9,7 +9,7 @@
       home: '/ACT/',
       sections: [
         { name: 'English', path: '/ACT_ENG/' },
-        { name: 'Math', path: '/ACT_MATH/' },
+        { name: 'Math', path: '/ACT_MATH/', lectures: true },
         { name: 'Reading', path: '/ACT_READ/' },
         { name: 'Speed reading', path: '/ACT_SPEED/', levels: false }
       ],
@@ -32,6 +32,7 @@
   const all = [...X.sections, ...X.tests];
   const cur = all.find(s => s.path && here.startsWith(s.path.toLowerCase()));
   const adv = here.includes('/advanced');
+  const lec = here.includes('/lectures');
   const home = here === X.home.toLowerCase() || here === X.home.toLowerCase().slice(0, -1) || here === X.home.toLowerCase() + 'index.html';
 
   const css = `
@@ -57,7 +58,7 @@
     ? `<a href="${s.path}"${s === cur ? ' aria-current="page"' : ''}>${s.name}</a>`
     : `<span class="soon">${s.name} <small>soon</small></span>`;
   const lvl = cur && X.sections.includes(cur) && cur.levels !== false
-    ? `<nav aria-label="Level"><a href="${cur.path}"${adv ? '' : ' aria-current="page"'}>Level 1</a><a href="${cur.path}advanced/"${adv ? ' aria-current="page"' : ''}>Advanced</a></nav>`
+    ? `<nav aria-label="Level"><a href="${cur.path}"${adv || lec ? '' : ' aria-current="page"'}>Level 1</a><a href="${cur.path}advanced/"${adv ? ' aria-current="page"' : ''}>Advanced</a>${cur.lectures ? `<a href="${cur.path}lectures/"${lec ? ' aria-current="page"' : ''}>Lectures</a>` : ''}</nav>`
     : '';
   const mount = () => {
     const bar = document.createElement('div');

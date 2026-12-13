@@ -31,6 +31,8 @@ Everything that gets published lives in `public/`:
   (`npx wrangler secret put RESEND_API_KEY`) and verify the sending domain in Resend; `MAIL_FROM` is in `wrangler.jsonc`. Without the key nothing is emailed
 - `public/live/`: the student's side of a live class (`lucasdemacedo.dev/live`, signed in). `lessons.js` holds the lessons (slides, answers,
   tutor notes); `live.js` is the shared slide renderer, pen layer and connection; graded answers count on the progress page
+- `public/ACT_MATH/lectures/`: ACT Math lectures a student clicks through alone (answers reveal on submit). Any lesson in `lessons.js` with
+  `selfStudy: true` and `exam: 'ACT'` shows up there, and the same lesson can be run live from the tutor console. Assigned as homework, a lecture checks itself off when every question is answered
 - `public/study.js`: sign-in chip and answer logging used by every prep page; `public/prep/prep.css`: shared styles for the new prep pages
 - `public/act-nav.js`: shared bar on every ACT and SSAT page for switching section, level and tests, with the sign-in chip; it loads `study.js`. Add a section's path there
 - `public/apps/`: offline demos of JARVIS and the Remaining Spend dashboard (sample data, no API calls)

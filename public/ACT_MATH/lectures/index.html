@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACT Math Lectures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/live/live.css">
+<style>
+/* VOICE a lecture she can click through alone, or that Lucas runs live from the tutor console
+   IDEA the same sheet as live classes, but every question answers itself the moment she submits
+   PICTURE list: one row per lecture with its topics and how far she got. viewer: the 16:10 sheet, a quiet strip above it, a graphite dock below
+   COLOUR cool mist backdrop, white sheet, graphite tools, signal blue for her progress
+   TYPE Geist on the sheet and tools, Figtree in the shared ACT bar
+   LAYOUT laptop: sheet as large as the window allows; phone: same sheet scaled down, dock scrolls sideways */
+:root{color-scheme:light;--mist:#edeff4;--ink:#14161c;--mut:#6a7184;--line:#d6dbf0;--blue:#2340ff;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--mist);color:var(--ink);font:16px/1.5 Geist,Figtree,system-ui,sans-serif}
+a{color:var(--signal)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+
+/* list */
+.list{max-width:980px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 64px}
+.list h1{font-size:clamp(36px,5vw,56px);font-weight:600;letter-spacing:-.04em;line-height:1;margin:0 0 14px}
+.list .lede{font-size:18px;color:var(--mut);max-width:60ch;margin:0 0 34px}
+.lec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 28px;align-items:center;background:#fff;border-radius:22px;padding:26px 30px;margin-bottom:14px;text-decoration:none;color:inherit;box-shadow:0 0 0 1px #e1e4ec}
+.lec:hover{box-shadow:0 0 0 2px var(--signal)}
+.lec h2{margin:0;font-size:26px;font-weight:600;letter-spacing:-.025em}
+.lec h2 span{color:var(--mut);font-weight:500}
+.lec p{margin:0;color:var(--mut);grid-column:1;max-width:66ch}
+.lec .go{grid-row:1/span 3;grid-column:2;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--graphite);color:#fff;font-weight:500;white-space:nowrap}
+.lec .meter{grid-column:1;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);margin-top:6px}
+.lec .meter i{display:block;width:160px;height:5px;border-radius:999px;background:#e4e7ee;overflow:hidden}
+.lec .meter i b{display:block;height:100%;background:var(--signal)}
+.list .foot{font-size:14px;color:var(--mut);margin-top:26px;max-width:70ch}
+
+/* viewer */
+.viewer{display:flex;flex-direction:column;height:calc(100vh - 57px);min-height:420px}
+.topbar{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,420px) minmax(0,1fr);align-items:center;gap:16px;padding:12px max(2vw,14px) 4px}
+.topbar .t{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.topbar .t a{flex:none;font-weight:600;white-space:nowrap;color:inherit;text-decoration:none}
+.topbar .t a:hover{color:var(--signal)}
+.topbar .t span{color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{display:flex;gap:3px;height:4px}
+.prog i{flex:1;border-radius:999px;background:#d5d9e2}
+.prog i.done{background:#9aa3b6}.prog i.now{background:var(--signal)}
+.prog i.ok{background:#16b364}.prog i.no{background:var(--rose)}
+.topbar .right{display:flex;justify-content:flex-end;align-items:center;gap:12px;font-size:14px;color:var(--slate);white-space:nowrap}
+.topbar .right b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.vmain{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px max(2vw,10px) 88px}
+#stageBox{width:100%}
+.dockwrap{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:center;pointer-events:none;z-index:20;padding:0 10px}
+.dockwrap .dock{pointer-events:auto;max-width:100%;overflow-x:auto}
+.dock button[hidden]{display:none}
+.dock .count{padding:0 6px;font:500 14px/1 Geist,sans-serif;color:#c9cedb;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:760px){.topbar{grid-template-columns:1fr auto}.prog{grid-column:1/-1;order:3}.dock button span{display:none}.lec{grid-template-columns:1fr}.lec .go{grid-row:auto;grid-column:1;justify-self:start;margin-top:8px}}
+</style>
+<script>window.STUDY_PAGE = { exam: 'ACT', section: 'Math', kind: 'lecture', title: 'ACT Math lectures' };</script>
+<script src="/act-nav.js" defer></script>
+<script src="/study.js"></script>
+<script src="/live/live.js"></script>
+<script src="/live/lessons.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(() => {
+const EXAM = 'ACT', SECTION = 'Math';
+const $ = id => document.getElementById(id);
+const esc = Live.esc;
+const lessons = Object.values(window.LESSONS || {}).filter(L => L.selfStudy && L.exam === EXAM && L.slides.some(s => (s.section || (s.qs && s.qs[0].section)) === SECTION));
+const KEY = id => 'lecture.' + id;
+const load = id => { try { return JSON.parse(localStorage.getItem(KEY(id)) || 'null') || { resp: {}, at: 0 }; } catch { return { resp: {}, at: 0 }; } };
+const save = (id, st) => { try { localStorage.setItem(KEY(id), JSON.stringify(st)); } catch {} };
+const qCount = L => L.slides.reduce((n, s) => n + (s.type === 'mc' ? 1 : s.type === 'set' ? s.qs.length : 0), 0);
+function tally(L, resp) { // [answered, right]
+  let a = 0, r = 0;
+  for (const s of L.slides) {
+    const x = resp[s.id]; if (!x || !x.submitted) continue;
+    if (s.type === 'mc') { a++; if (!x.skip && x.choice === s.a) r++; }
+    if (s.type === 'set') s.qs.forEach((q, i) => { a++; if ((x.answers || {})[i] === q.a) r++; });
+  }
+  return [a, r];
+}
+
+const id = new URLSearchParams(location.search).get('id') || decodeURIComponent(location.hash.slice(1)); // homework links use #id
+const L = id && lessons.find(x => x.id === id);
+if (L) viewer(L); else list();
+
+function list() {
+  document.title = 'ACT Math Lectures';
+  $('app').innerHTML = `<div class="list"><h1>ACT Math lectures</h1>
+    <p class="lede">Short lessons on the topics school math classes tend to skip. Read each slide, answer the practice questions, and you'll see the solution as soon as you submit.</p>
+    ${lessons.map(L => {
+      const st = load(L.id), [a, r] = tally(L, st.resp), n = qCount(L);
+      const [k1, ...k2] = L.title.split('·');
+      return `<a class="lec" href="?id=${encodeURIComponent(L.id)}"><h2>${esc(k1.trim())} <span>· ${esc(k2.join('·').trim())}</span></h2>
+        <p>${esc(L.summary || '')}</p>
+        <span class="meter"><i><b style="width:${Math.round(100 * a / n)}%"></b></i>${a ? `${a} of ${n} questions done · ${r} right` : `${n} practice questions`}</span>
+        <span class="go">${a ? (a >= n ? 'Review' : 'Keep going') : 'Start'}</span></a>`;
+    }).join('') || '<p class="lede">No lectures yet.</p>'}
+    <p class="foot">Updated for the current ACT: 45 math questions in 50 minutes, four answer choices, calculator allowed throughout. If you're signed in, your answers count toward your progress page.</p></div>`;
+}
+
+function viewer(L) {
+  const [k1, ...k2] = L.title.split('·');
+  document.title = `${k1.trim()} · ACT Math Lectures`;
+  Study.session({ exam: EXAM, kind: 'lecture', title: L.title, source: location.pathname + '?id=' + L.id });
+  const store = load(L.id);
+  const resp = store.resp;
+  let idx = Math.min(L.slides.length - 1, store.at || 0), striking = false, seen = {}, setCur = {}, qStart = Date.now();
+  $('app').innerHTML = `<div class="viewer"><div class="topbar"><div class="t"><a href="./">All lectures</a><span>${esc(k1.trim())} · ${esc(k2.join('·').trim())}</span></div>
+      <div class="prog" id="prog" aria-hidden="true">${L.slides.map(() => '<i></i>').join('')}</div><div class="right" id="score"></div></div>
+    <div class="vmain" id="vmain"><div id="stageBox"></div></div></div>`;
+  const fitBox = () => { const vw = document.querySelector('.viewer'); vw.style.height = Math.max(420, innerHeight - vw.getBoundingClientRect().top - scrollY) + 'px'; const m = $('vmain'), cs = getComputedStyle(m); const w = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); $('stageBox').style.width = Math.max(200, Math.min(w, h * 1.6)) + 'px'; };
+  new ResizeObserver(fitBox).observe($('vmain')); addEventListener('resize', fitBox); fitBox(); setTimeout(fitBox, 300); // the ACT bar mounts after this runs
+  const stg = Live.stage($('stageBox'));
+  const ink = new Live.Ink(stg.canvas, 'S', () => {});
+  ink.names = { S: 'You' };
+  const I = Live.icon;
+  document.body.insertAdjacentHTML('beforeend', `<div class="dockwrap"><div class="dock" role="toolbar" aria-label="Lecture tools">
+    <button type="button" id="prev" aria-label="Previous slide">${I('left')}</button><span class="count" id="count"></span><button type="button" id="next" aria-label="Next slide">${I('right')}</button>
+    <span class="sep"></span>
+    <button type="button" data-tool="" aria-pressed="true" title="Point and tap answers">${I('pointer')}<span>Select</span></button>
+    <button type="button" data-tool="strike" aria-pressed="false" title="Tap a choice to cross it out (tap again to bring it back)">${I('strike')}<span>Cross out</span></button>
+    <button type="button" data-tool="pen" aria-pressed="false" title="Write on the slide">${I('pen')}<span>Pen</span></button>
+    <button type="button" class="hi" data-tool="hi" aria-pressed="false" title="Highlight">${I('hi')}<span>Highlight</span></button>
+    <button type="button" id="undo" title="Undo my last stroke">${I('undo')}<span>Undo</span></button>
+    <span class="sep"></span><button type="button" id="again" title="Clear your answer to this question and try it again">${I('clear')}<span>Try again</span></button></div></div>`);
+  document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    striking = b.dataset.tool === 'strike';
+    stg.el.classList.toggle('striking', striking);
+    ink.setTool(striking ? null : b.dataset.tool || null);
+  });
+  const go = d => { setTime(); idx = Math.max(0, Math.min(L.slides.length - 1, idx + d)); store.at = idx; persist(); render(); };
+  $('prev').onclick = () => go(-1);
+  $('next').onclick = () => go(1);
+  $('undo').onclick = () => ink.undo();
+  $('again').onclick = () => { const s = L.slides[idx]; delete resp[s.id]; delete seen[s.id]; setCur[s.id] = 0; persist(); render(); };
+  addEventListener('keydown', e => {
+    if (e.target.matches && e.target.matches('textarea,input')) return;
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+  stg.slot.addEventListener('click', onClick);
+  function persist() { save(L.id, store); }
+
+  function render() {
+    const s = L.slides[idx], r = resp[s.id] || {};
+    const cur = setCur[s.id] ?? r.cur ?? 0;
+    stg.slot.innerHTML = Live.render(s, { role: 'student', resp: r, revealed: !!r.submitted, lesson: L, n: idx + 1, cur })
+      .replace(/Wait for Lucas to go over it\./g, '');
+    ink.show(Live.inkKey(s, cur));
+    if (!seen[s.id]) seen[s.id] = Date.now();
+    $('prev').disabled = idx === 0; $('next').disabled = idx === L.slides.length - 1;
+    $('count').textContent = `${idx + 1} / ${L.slides.length}`;
+    $('again').hidden = !(Live.isQ(s) && r.submitted && s.type !== 'poll');
+    [...$('prog').children].forEach((el, i) => {
+      const x = L.slides[i], rr = resp[x.id];
+      let c = i < idx ? 'done' : i === idx ? 'now' : '';
+      if (rr && rr.submitted && x.type === 'mc' && i !== idx) c = !rr.skip && rr.choice === x.a ? 'ok' : 'no';
+      el.className = c;
+    });
+    const [a, rt] = tally(L, resp), n = qCount(L);
+    $('score').innerHTML = a ? `<span><b>${rt}</b> of ${a} right</span>` : `<span>${n} practice questions</span>`;
+  }
+  function setTime() {
+    const s = L.slides[idx]; if (s.type !== 'set') return;
+    const r = resp[s.id]; if (!r || r.submitted) return;
+    const c = setCur[s.id] || 0;
+    r.times = r.times || {}; r.times[c] = (r.times[c] || 0) + (Date.now() - qStart); qStart = Date.now();
+  }
+  function log(s, r) { // also reports how far through the lecture she is, so a lecture assigned as homework checks itself off
+    resp[s.id] = r;
+    const [got, right] = tally(L, resp), of = qCount(L);
+    for (const it of Live.logItems(s, r, idx + 1)) Study.answer({ ...it, q: `${L.id}:${it.q}`, tab: L.id, of, got, right });
+  }
+
+  function onClick(e) {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const s = L.slides[idx], key = s.id;
+    const r = { ...(resp[key] || {}) };
+    if (s.type === 'mc') {
+      if (r.submitted) return;
+      if (b.dataset.ch != null) {
+        const i = +b.dataset.ch, st = r.strike || [];
+        if (striking) { r.strike = st.includes(i) ? st.filter(x => x !== i) : [...st, i]; if (r.choice === i) r.choice = null; }
+        else { r.choice = i; r.skip = false; r.strike = st.filter(x => x !== i); }
+      }
+      if (b.dataset.act === 'skip') { r.skip = !r.skip; if (r.skip) r.choice = null; }
+      if (b.dataset.act === 'submit') { r.submitted = true; r.ms = Date.now() - (seen[key] || Date.now()); log(s, r); }
+    } else if (s.type === 'poll') {
+      if (r.submitted) return;
+      if (b.dataset.ch != null) { const i = +b.dataset.ch, p = r.picks || []; r.picks = s.multi ? (p.includes(i) ? p.filter(x => x !== i) : [...p, i].sort()) : [i]; }
+      if (b.dataset.act === 'submit') r.submitted = true;
+    } else if (s.type === 'text') {
+      if (b.dataset.act === 'submit') { r.text = stg.slot.querySelector('[data-text]').value; r.submitted = true; }
+      if (b.dataset.act === 'edit') r.submitted = false;
+    } else if (s.type === 'set') {
+      if (b.dataset.q != null) { setTime(); setCur[key] = +b.dataset.q; r.cur = setCur[key]; resp[key] = r; persist(); return render(); }
+      if (r.submitted) return;
+      const c = setCur[key] || 0;
+      r.answers = { ...(r.answers || {}) };
+      if (b.dataset.ch != null) {
+        const i = +b.dataset.ch, all = { ...(r.strikes || {}) }, st = all[c] || [];
+        if (striking) { all[c] = st.includes(i) ? st.filter(x => x !== i) : [...st, i]; if (r.answers[c] === i) delete r.answers[c]; }
+        else { r.answers[c] = i; all[c] = st.filter(x => x !== i); }
+        r.strikes = all;
+      }
+      if (b.dataset.act === 'skip') { if (r.answers[c] === -1) delete r.answers[c]; else r.answers[c] = -1; }
+      resp[key] = r; setTime();
+      if (b.dataset.act === 'next') setCur[key] = Math.min(s.qs.length - 1, c + 1);
+      if (b.dataset.act === 'submit') {
+        const blank = s.qs.length - Object.keys(r.answers).filter(k => r.answers[k] !== -1).length;
+        if (blank && !confirm(`Check your answers with ${blank} question${blank === 1 ? '' : 's'} left blank?`)) return;
+        r.submitted = true; setCur[key] = 0; log(s, r);
+      }
+      r.cur = setCur[key] || 0;
+    } else return;
+    resp[key] = r; persist(); render();
+  }
+  render();
+}
+})();
+</script>
+</body>
+</html>
