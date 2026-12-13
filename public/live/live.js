@@ -29,9 +29,12 @@ window.Live = (() => {
       let cls = 'ch' + (multi ? ' multi' : '');
       if (rev && q.a != null) { if (i === q.a) cls += ' right'; else if (picked) cls += ' wrong'; }
       else if (picked) cls += ' pick';
+      const struck = !picked && (opts.struck || []).includes(i); // crossed out with the Cross out tool
+      if (struck) cls += ' struck';
       let tag = '';
       if (tut(o) && q.a === i && !rev) tag += '<span class="tag key">key</span>';
       if (tut(o) && picked) tag += `<span class="tag her">${r.submitted ? 'her answer' : 'her pick'}</span>`;
+      if (tut(o) && struck) tag += '<span class="tag out">crossed out</span>';
       return `<button type="button" class="${cls}" data-ch="${i}"${opts.locked ? ' disabled' : ''}><span class="l">${multi ? (picked ? '✓' : '') : LET[i]}</span><span>${c}</span>${tag}</button>`;
     }).join('')}</div>`;
   }
@@ -58,7 +61,7 @@ window.Live = (() => {
         act = `<span class="msg">${r.submitted ? (r.skip ? 'She left it blank' : `She submitted ${LET[r.choice]}${r.choice === s.a ? ' ✓' : ' ✗'}`) : r.skip ? 'Leaning toward leaving it blank' : r.choice != null ? `Picking ${LET[r.choice]} (not submitted)` : 'No pick yet'}${r.ms ? ` · ${Math.round(r.ms / 1000)} s` : ''}</span>`;
       }
       return `<div class="sl">${head(s, esc(s.category || ''))}<div class="qgrid"><div class="qcol">
-        ${s.ctx ? `<div class="ctx">${s.ctx}</div>` : ''}<p class="stem">${s.stem}</p>${choices(s, o, r, r.skip ? null : r.choice, { revealed: rev, locked })}
+        ${s.ctx ? `<div class="ctx">${s.ctx}</div>` : ''}<p class="stem">${s.stem}</p>${choices(s, o, r, r.skip ? null : r.choice, { revealed: rev, locked, struck: r.strike })}
         <div class="qact">${act}</div></div>
         <div class="lv-side">${rev ? `<div class="why">${verdict(s, r.choice, r.skip || !r.submitted)}${s.why}</div>` : ''}<div class="work"><span>Scratch work</span></div></div></div></div>`;
     },
@@ -103,7 +106,7 @@ window.Live = (() => {
         act = `<span class="msg">${r.submitted ? 'Submitted' : r.started ? `Working · ${done} of ${s.qs.length} answered` : 'Not started'}</span>`;
       }
       return `<div class="sl">${head(s)}<div class="qgrid"><div class="qcol"><div class="pal">${pal}</div>
-        <p class="stem" style="margin-top:12px"><span class="mut">${cur + 1}.</span> ${q.stem}</p>${choices(q, o, r, a === -1 ? null : a, { revealed: rev && r.submitted, locked })}
+        <p class="stem" style="margin-top:12px"><span class="mut">${cur + 1}.</span> ${q.stem}</p>${choices(q, o, r, a === -1 ? null : a, { revealed: rev && r.submitted, locked, struck: (r.strikes || {})[cur] })}
         <div class="qact">${act}</div></div>
         <div class="lv-side">${rev && r.submitted ? `<div class="why">${verdict(q, a, a == null || a === -1)}${q.why}</div>` : ''}<div class="work"><span>Scratch work · question ${cur + 1}</span></div></div></div></div>`;
     },
@@ -369,7 +372,8 @@ window.Live = (() => {
     unlock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
     pause: '<path d="M9 5v14M15 5v14"/>', board: '<rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>',
     quick: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1V14M12 17h.01"/>',
-    timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M10 2.5h4"/>'
+    timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M10 2.5h4"/>',
+    strike: '<path d="M3.5 12h17"/><path d="M6 18l3.2-10.5h1.6L14 18M7.1 14.5h5.8"/><path d="M16 9.5c.4-1.3 1.4-2 2.6-1.9"/>'
   };
   const icon = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 
