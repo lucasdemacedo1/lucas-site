@@ -35,6 +35,7 @@
     t ? ls.set(TK, t) : ls.del(TK);
     u ? ls.set(UK, JSON.stringify(u)) : ls.del(UK);
     subs.forEach(f => { try { f(user); } catch (e) { console.error(e); } });
+    todo = null; todoAsked = false;
     chip();
   }
   async function login(username, password) {
@@ -95,7 +96,8 @@
     const ms = a.ms != null ? a.ms : Date.now() - viewAt;
     const item = {
       section: a.section || page.section, category: a.category || '', topic: TOPIC[a.topic] || a.topic || '',
-      q: String(a.q), correct: !!a.correct, chosen: a.chosen == null ? '' : String(a.chosen), ms: Math.max(0, Math.min(ms, 36e5)), ts: Date.now()
+      q: String(a.q), correct: !!a.correct, chosen: a.chosen == null ? '' : String(a.chosen), ms: Math.max(0, Math.min(ms, 36e5)), ts: Date.now(),
+      ...(a.tab ? { tab: a.tab, of: a.of, got: a.got, right: a.right } : {}) // how far through the drill tab (moves homework)
     };
     const entry = { s: { ...sess }, i: item };
     if (!tracking()) { pending.push(entry); if (pending.length > 300) pending.shift(); return; }
@@ -113,9 +115,11 @@
   async function flush(keepalive) {
     if (!tracking()) return;
     if (busy) return busy;
+    // nothing queued: return before setting busy (an early return inside the block below would leave busy set forever,
+    // and every later save would wait for it, so answers only went out on the next page load)
+    if (!readQ().length) { setState('idle'); return; }
     busy = (async () => {
       const q = readQ();
-      if (!q.length) { setState('idle'); return; }
       const groups = new Map();
       for (const e of q) { const k = e.s.sid; if (!groups.has(k)) groups.set(k, { session: e.s, items: [] }); groups.get(k).items.push(e.i); }
       let sent = 0;
@@ -155,6 +159,7 @@
   const css = `
 .st-chip{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .st-chip a,.st-chip button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line,#d6dbf0);background:transparent;color:inherit;font:600 15px/1.3 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.st-chip .st-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--blue,#2340ff);color:#fff;font-size:13px;font-weight:700}
 .st-chip .st-in{background:var(--blue,#2340ff);border-color:var(--blue,#2340ff);color:#fff}
 .st-chip a:hover,.st-chip button:hover{border-color:var(--blue,#2340ff)}
 .st-chip .st-in:hover{filter:brightness(1.1)}
@@ -181,6 +186,7 @@ dialog.st-dlg::backdrop{background:rgba(10,14,30,.45)}
 
   function setState(s) { state = s; const d = document.querySelector('.st-dot'); if (d) { d.className = 'st-dot ' + s; d.title = LABEL[s] || ''; } }
   const LABEL = { idle: 'Progress is saving to your account', saved: 'Progress saved', saving: 'Saving…', offline: 'Offline: answers will save when you reconnect', error: 'Could not save yet; will retry' };
+  var todo = null, todoAsked = false; // her open homework, shown as a count on the chip (var: setAuth can run first)
   function chip() {
     let el = document.getElementById('studyChip');
     if (!el) {
@@ -193,7 +199,8 @@ dialog.st-dlg::backdrop{background:rgba(10,14,30,.45)}
     } else if (user.role === 'tutor') {
       el.innerHTML = `<a href="/tutor/">Tutor dashboard</a><button type="button" data-st="logout" title="Signed in as ${esc(user.username)}">Sign out</button>`;
     } else {
-      el.innerHTML = `<a href="/progress/"><span class="st-dot ${state}" title="${esc(LABEL[state])}"></span>${esc(user.name.split(' ')[0])}'s progress</a><button type="button" data-st="logout">Sign out</button>`;
+      el.innerHTML = `<a href="/me/"><span class="st-dot ${state}" title="${esc(LABEL[state])}"></span>My work${todo ? ` <span class="st-n" title="${todo} to do">${todo}</span>` : ''}</a><button type="button" data-st="logout">Sign out</button>`;
+      if (todo == null && !todoAsked) { todoAsked = true; api('/homework').then(d => { todo = d.homework.filter(h => !h.done_at).length; chip(); }).catch(() => {}); }
     }
   }
   document.addEventListener('click', e => {

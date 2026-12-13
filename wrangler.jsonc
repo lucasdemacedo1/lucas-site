@@ -16,5 +16,11 @@
   "durable_objects": {
     "bindings": [{ "name": "STUDY", "class_name": "StudyDB" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StudyDB"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StudyDB"] }],
+  // Every morning (12:00 UTC = 7 AM Eastern, 8 AM in summer): email students about homework due that day.
+  "triggers": { "crons": ["0 12 * * *"] },
+  // Homework emails go out through Resend (resend.com). The API key is a secret, set once with:
+  //   npx wrangler secret put RESEND_API_KEY
+  // and the sending address must be on a domain verified in Resend. Without the key, nothing is emailed and the site works as before.
+  "vars": { "MAIL_FROM": "Lucas de Macedo <tutoring@lucasdemacedo.dev>", "SITE_URL": "https://lucasdemacedo.dev" }
 }

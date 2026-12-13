@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My work · Test Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/prep/prep.css">
+<style>
+/* VOICE a student's own page: what to do next, nothing else
+   IDEA a short to-do list that checks itself off as she works
+   PICTURE greeting; a live-class bar when class is on; the to-do list on a white sheet; practice links; done items folded away
+   COLOUR mist backdrop, white sheet, graphite actions, signal blue for progress, rose only for late
+   TYPE Geist, medium weights, sentence case
+   LAYOUT one column, max 760px, left aligned; on a phone the action button drops under the title */
+:root{color-scheme:light;--mist:#edeff4;--graphite:#15171d;--signal:#2f6bff;--rose:#d93f44;--slate:#6a7184;--line2:#e6e8ee}
+body{background:var(--mist);font-family:Geist,Figtree,system-ui,sans-serif;color:#14161c;min-height:100vh}
+.wrapm{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+.topm{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:36px}
+.topm .home{font-weight:600;color:inherit;text-decoration:none;font-size:15px}
+#studyChip a,#studyChip button{border:0;background:#fff;font-family:Geist,sans-serif;font-weight:500;font-size:14px;min-height:36px}
+h1{font-size:clamp(40px,7vw,60px);font-weight:600;letter-spacing:-.045em;line-height:1;margin:0}
+.lede{color:var(--slate);font-size:18px;margin:12px 0 28px}
+.live{display:flex;align-items:center;gap:14px;justify-content:space-between;background:var(--graphite);color:#fff;border-radius:20px;padding:16px 18px 16px 22px;margin-bottom:16px}
+.live b{font-weight:600;font-size:17px}.live span{color:#a9afc0;font-size:15px;display:block}
+.live a{background:var(--signal);color:#fff;text-decoration:none;border-radius:999px;padding:11px 20px;font-weight:600;white-space:nowrap}
+.live .dot{width:9px;height:9px;border-radius:50%;background:#16b364;box-shadow:0 0 0 4px rgba(22,179,100,.25);flex:none}
+.sheet{background:#fff;border-radius:24px;padding:8px 22px;box-shadow:0 1px 2px rgba(20,22,29,.04),0 24px 60px -36px rgba(20,30,70,.35)}
+.sheet h2{font-size:15px;font-weight:500;color:var(--slate);margin:14px 0 2px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:16px 0;border-top:1px solid var(--line2)}
+.sheet h2+.item{border-top:0}
+.ring{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #cdd2dc;margin-top:2px;display:grid;place-items:center;color:#fff}
+.item.done .ring{background:#16a36a;box-shadow:none}
+.ring svg{width:14px;height:14px}
+.item .t{font-size:18px;font-weight:500;letter-spacing:-.01em}
+.item.done .t{color:var(--slate)}
+.item .meta{font-size:14.5px;color:var(--slate);margin-top:2px}
+.item .meta .late{color:var(--rose);font-weight:500}.item .meta .today{color:#b26b00;font-weight:500}
+.item .note{font-size:15px;color:#3b4150;margin-top:6px;white-space:pre-wrap}
+.bar{height:6px;border-radius:999px;background:#eceef3;margin-top:10px;max-width:320px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--signal)}
+.go{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;background:var(--graphite);color:#fff;text-decoration:none;font-weight:500;font-size:15px;border:0;cursor:pointer;white-space:nowrap}
+.go.soft{background:#eef0f4;color:#14161c}
+.go:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.empty{padding:26px 0;color:var(--slate);font-size:17px}
+.practice{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.practice a{background:#fff;border-radius:999px;padding:10px 16px;text-decoration:none;color:inherit;font-weight:500;font-size:15px}
+.practice a:hover{box-shadow:inset 0 0 0 1.5px var(--signal)}
+.sec{margin-top:34px}
+.sec>h2{font-size:15px;font-weight:500;color:var(--slate);margin:0 0 4px}
+details summary{cursor:pointer;color:var(--slate);font-size:15px;padding:14px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+@media(max-width:560px){.item{grid-template-columns:28px minmax(0,1fr)}.item .act{grid-column:2}}
+</style>
+<script src="/study.js"></script>
+<script src="/prep/homework.js"></script>
+</head>
+<body>
+<div class="wrapm">
+  <div class="topm"><a class="home" href="/me/">My work</a><div id="studyChip"></div></div>
+  <div id="main"><p class="lede">Loading…</p></div>
+</div>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = HW.esc;
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+let hw = [];
+
+async function load() {
+  await Study.ready;
+  const u = Study.user;
+  if (!u) { $('main').innerHTML = `<h1>My work</h1><p class="lede">Sign in with the username and password your tutor gave you to see your homework.</p><button class="go" type="button" id="in">Sign in</button>`; $('in').onclick = () => Study.openLogin({ then: load }); return; }
+  if (u.role === 'tutor') { location.href = '/tutor/'; return; }
+  const [h, live] = await Promise.all([Study.api('/homework'), Study.api('/live/mine').catch(() => ({}))]);
+  hw = h.homework;
+  render(u, live && live.live);
+}
+function row(h) {
+  const d = HW.due(h), pr = HW.progress(h), href = HW.link(h);
+  let act = '';
+  if (h.kind === 'task') act = h.done_at ? `<button class="go soft" type="button" data-undo="${h.id}">Not done</button>` : `${href ? `<a class="go soft" href="${esc(href)}">Open</a> ` : ''}<button class="go" type="button" data-done="${h.id}">Mark done</button>`;
+  else if (href) act = `<a class="go${h.done_at ? ' soft' : ''}" href="${esc(href)}">${HW.verb(h)}</a>`;
+  return `<div class="item${h.done_at ? ' done' : ''}"><span class="ring">${h.done_at ? CHECK : ''}</span>
+    <div><div class="t">${esc(h.title)}</div><div class="meta"><span class="${d.k}">${esc(d.t)}</span>${pr && !h.done_at ? ` · ${esc(pr.text)}` : ''}</div>
+    ${h.note ? `<div class="note">${esc(h.note)}</div>` : ''}${pr && pr.of && !h.done_at ? `<div class="bar"><i style="width:${Math.round(100 * pr.got / pr.of)}%"></i></div>` : ''}</div>
+    <div class="act">${act}</div></div>`;
+}
+function render(u, live) {
+  const first = u.name.split(' ')[0];
+  const open = hw.filter(h => !h.done_at), done = hw.filter(h => h.done_at);
+  const late = open.filter(h => HW.due(h).k === 'late').length;
+  const lede = open.length ? `You have ${open.length} thing${open.length === 1 ? '' : 's'} to do${late ? `, and ${late} ${late === 1 ? 'is' : 'are'} late` : ''}. Each one checks itself off when you finish it.` : 'Nothing to do right now. Practice anytime below.';
+  $('main').innerHTML = `<h1>Hi ${esc(first)}.</h1><p class="lede">${lede}</p>
+    ${live ? `<div class="live"><span class="dot"></span><div style="flex:1"><b>Class is on</b><span>${esc(live.title || 'Live class')}</span></div><a href="/live/">Join class</a></div>` : ''}
+    <div class="sheet"><h2>To do</h2>${open.length ? open.map(row).join('') : '<div class="empty">All caught up.</div>'}
+    ${done.length ? `<details><summary>Done (${done.length})</summary>${done.map(row).join('')}</details>` : ''}</div>
+    <div class="sec"><h2>Practice anytime</h2><div class="practice">${(HW.HOME[u.exam] || HW.HOME.SSAT).map(([n, p]) => `<a href="${p}">${n}</a>`).join('')}<a href="/progress/">My progress</a></div></div>`;
+  document.title = `${first}'s work · Test Prep`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-done],[data-undo]'); if (!b) return;
+  const id = b.dataset.done || b.dataset.undo;
+  b.disabled = true;
+  try { await Study.api(`/homework/${id}`, { method: 'POST', body: { done: !!b.dataset.done } }); load(); } catch (x) { alert(x.message); b.disabled = false; }
+});
+Study.onUser(() => load());
+load();
+})();
+</script>
+</body>
+</html>

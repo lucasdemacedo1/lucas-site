@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/prep/prep.css">
+<script src="/prep/homework.js"></script>
 <style>
 /* VOICE a coach's report card: plain verdicts, what to do next
    IDEA the score report a test company mails home, but live and broken down by skill
@@ -83,7 +84,7 @@ details.w pre{white-space:pre-wrap;font:inherit;margin:10px 0}
 <script src="/study.js"></script>
 </head>
 <body>
-<div class="top"><div class="wrap"><a class="h" href="/ACT/">ACT home</a><a class="h" href="/SSAT/">SSAT home</a><a class="h" id="tutorLink" href="/tutor/" hidden>← All students</a><div id="studyChip"></div></div></div>
+<div class="top"><div class="wrap"><a class="h" id="meLink" href="/me/" hidden>My work</a><a class="h" id="actLink" href="/ACT/">ACT home</a><a class="h" id="ssatLink" href="/SSAT/">SSAT home</a><a class="h" id="tutorLink" href="/tutor/" hidden>← All students</a><div id="studyChip"></div></div></div>
 <header class="band"><div class="wrap headrow">
   <div><h1 id="title">My progress</h1><p class="sub" id="lede">Every question you answer on the drills, diagnostics and practice tests lands here, broken down by skill.</p></div>
   <div class="tabs" id="examTabs" role="tablist" aria-label="Exam"></div>
@@ -101,6 +102,7 @@ const DRILL = { ACT: { English: '/ACT_ENG/', Math: '/ACT_MATH/', Reading: '/ACT_
 const DAY = 864e5, WK = 7 * DAY;
 const params = new URLSearchParams(location.search);
 const studentId = params.get('student');
+const famKey = params.get('k'); // the family link: read-only, no sign-in
 let data = null, exam = null, writing = [];
 
 const pct = (c, n) => (n ? Math.round(100 * c / n) : 0);
@@ -118,7 +120,31 @@ function sectionsOf(ex) {
   return [...ORDER[ex], ...have.filter(s => !ORDER[ex].includes(s))];
 }
 
+async function loadFamily() {
+  for (const id of ['actLink', 'ssatLink', 'studyChip']) { const el = $(id); if (el) el.hidden = true; }
+  try { data = await fetch(`/api/family?k=${encodeURIComponent(famKey)}&tz=${new Date().getTimezoneOffset()}`).then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.error || 'This link does not work.'); return d; }); }
+  catch (e) { $('title').textContent = 'Progress'; $('lede').textContent = ''; $('main').innerHTML = `<div class="empty"><h2>This link doesn't work</h2><p>${esc(e.message)}</p></div>`; return; }
+  writing = [];
+  exam = data.student.exam;
+  const first = data.student.name.split(' ')[0];
+  $('title').textContent = `${first}'s ${exam} prep`;
+  $('lede').textContent = `Homework and progress, updated as ${first} works.${data.tutor ? ` Shared by ${data.tutor.split(' ')[0]}.` : ''} This page is private to people with the link.`;
+  document.title = `${first}'s ${exam} prep`;
+  render();
+}
+function familyBlock() {
+  if (!data.family) return '';
+  const hw = data.homework || [], open = hw.filter(h => !h.done_at), done = hw.filter(h => h.done_at);
+  const row = h => { const d = HW.due(h), pr = HW.progress(h); return `<tr><td><b>${esc(h.title)}</b>${h.note ? `<div class="small mut">${esc(h.note)}</div>` : ''}</td>
+    <td>${h.done_at ? '<span class="st good">Done</span>' : d.k === 'late' ? '<span class="st crit">Late</span>' : pr && pr.got ? '<span class="st warn">Started</span>' : '<span class="st none">To do</span>'}</td>
+    <td class="small">${esc(d.t)}</td><td class="small mut">${pr ? esc(pr.text) : ''}</td></tr>`; };
+  const cls = (data.classes || []).filter(c => c.n || c.ended).slice(0, 8).map(c => `<tr><td>${fmtDate(c.created)}</td><td>${esc(c.title.replace(/^.*?·\s*/, ''))}</td><td class="n">${c.n ? `${c.c} of ${c.n} right` : ''}</td></tr>`).join('');
+  return `<section class="card"><h2>Homework</h2>${hw.length ? `<table class="t"><thead><tr><th>Assignment</th><th>Status</th><th>Due</th><th>Progress</th></tr></thead><tbody>${[...open, ...done].map(row).join('')}</tbody></table>` : '<p class="mut">No homework assigned right now.</p>'}</section>
+    <section class="card"><h2>Classes</h2>${cls ? `<table class="t"><tbody>${cls}</tbody></table>` : '<p class="mut">No live classes yet.</p>'}</section>`;
+}
+
 async function load() {
+  if (famKey) return loadFamily();
   await Study.ready;
   if (!Study.user) return signedOut();
   if (Study.user.role === 'tutor' && !studentId) { location.href = '/tutor/'; return; }
@@ -132,6 +158,11 @@ async function load() {
   $('examTabs').innerHTML = exams.length > 1 ? exams.map(x => `<button type="button" role="tab" aria-selected="${x === exam}" data-x="${x}">${x}</button>`).join('') : '';
   $('title').textContent = studentId ? `${data.student.name}'s progress` : `${data.student.name.split(' ')[0]}'s progress`;
   $('tutorLink').hidden = !studentId;
+  if (Study.user.role === 'student') { // keep her view to her own exam
+    $('meLink').hidden = false;
+    $('actLink').hidden = data.student.exam !== 'ACT' && !withData.includes('ACT');
+    $('ssatLink').hidden = data.student.exam !== 'SSAT' && !withData.includes('SSAT');
+  }
   document.title = `${$('title').textContent} · Test Prep`;
   render();
 }
@@ -140,7 +171,7 @@ function signedOut() {
   $('main').innerHTML = `<div class="card signin stack"><h2>Sign in to see your progress</h2><p class="mut">Your tutor gave you a username and password. Once you sign in, every drill and test you take is saved here.</p><button class="btn pri" type="button" id="goIn">Sign in</button></div>`;
   $('goIn').onclick = () => Study.openLogin({ then: () => load() });
 }
-Study.onUser(u => { if (!u) signedOut(); });
+Study.onUser(u => { if (!u && !famKey) signedOut(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('#examTabs button');
   if (b) { exam = b.dataset.x; for (const x of $('examTabs').children) x.setAttribute('aria-selected', x === b); render(); }
@@ -153,13 +184,14 @@ function render() {
   const sess = data.sessions.filter(s => s.exam === exam);
   const tests = sess.filter(s => (s.kind === 'diagnostic' || s.kind === 'official') && s.finished);
   if (!n && !tests.length && !writing.some(w => w.exam === exam)) {
+    if (data.family) { $('main').innerHTML = familyBlock() + `<div class="panel">No practice logged yet. Drills, tests and class answers show up here as soon as she does them.</div>`; return; }
     $('main').innerHTML = `<div class="empty"><h2>Nothing here yet</h2><p>Start with the ${exam} diagnostic. It takes about an hour and shows which skills to work on first.</p><p><a class="btn pri" href="/${exam}/diagnostic/">Take the ${exam} diagnostic</a> <a class="btn" href="/${exam}/">See all ${exam} drills</a></p></div>`;
     return;
   }
-  $('main').innerHTML = tiles() + focusNext(T) + sectionCards(S, T) +
+  $('main').innerHTML = familyBlock() + tiles() + (data.family ? '' : focusNext(T)) + sectionCards(S, T) +
     `<div class="grid2"><section class="card"><h2>Accuracy by week</h2>${trend()}</section><section class="card"><h2>Practice days</h2>${calendar()}</section></div>` +
     mastery(T) + testHistory(tests) +
-    `<div class="grid2"><section class="card"><h2>Recent sessions</h2>${sessions(sess)}</section><section class="card"><h2>Recent misses</h2>${misses()}</section></div>` +
+    (data.family ? `<section class="card"><h2>Recent sessions</h2>${sessions(sess)}</section>` : `<div class="grid2"><section class="card"><h2>Recent sessions</h2>${sessions(sess)}</section><section class="card"><h2>Recent misses</h2>${misses()}</section></div>`) +
     writingBlock();
   wireChart();
 }

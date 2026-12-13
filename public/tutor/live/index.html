@@ -473,7 +473,7 @@ function resultsHTML() {
     <p class="mut">${fmtDate(snap.live.created)}${snap.live.ended ? ` · ended ${fmtDate(snap.live.ended)}` : ' · still open'}. Graded answers also count on <a href="/progress/?student=${snap.live.student.id}">her progress page</a>.</p>
     <p class="em">${right} of ${total - nd} right${blank ? ` · ${blank} left blank` : ''}${nd ? ` · ${nd} not done in class` : ''}</p>
     <div class="grid2" style="align-items:start"><table class="t"><thead><tr><th>#</th><th>Question</th><th>Her</th><th>Key</th><th></th><th class="n">Time</th></tr></thead><tbody>${rows.join('')}</tbody></table><div class="stack" style="gap:12px">${said || '<p class="mut">No written answers.</p>'}</div></div>
-    <p class="noprint" style="margin-top:20px"><a class="btn" href="/tutor/live/">Back to start</a> <button class="btn" type="button" onclick="print()">Print</button></p></div>`;
+    <p class="noprint" style="margin-top:20px"><a class="btn pri" href="/tutor/student/?id=${snap.live.student.id}">Assign homework</a> <a class="btn" href="/tutor/live/">Back to start</a> <button class="btn" type="button" onclick="print()">Print</button></p></div>`;
 }
 
 boot();

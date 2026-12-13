@@ -27,6 +27,12 @@ const ssat1 = {
   id: 'ssat-1',
   exam: 'SSAT',
   title: 'SSAT 1 · Where your points are hiding',
+  // "Homework from SSAT 1" on /tutor/student/ picks these (they must match drill tabs in /prep/homework.js)
+  homework: [
+    { kind: 'drill', path: '/SSAT_QUANT/', tab: 'Algebra' }, { kind: 'drill', path: '/SSAT_QUANT/', tab: 'Geometry' },
+    { kind: 'drill', path: '/SSAT_VERBAL/', tab: 'Analogies' }, { kind: 'drill', path: '/SSAT_QUANT/', tab: 'Timed set' }
+  ],
+  homeworkNote: 'Use plug-in and pick-a-number. On the timed set: two passes, and guess only if you can cross one out.',
   summary: 'First class. Read the score report together, learn the guessing rule and a two-pass pacing plan, then work on the Quant skills with the most blanks (algebra first), a timed mini-section, and analogies.',
   slides: [
     { id: 'welcome', type: 'title', min: 2,
