@@ -388,10 +388,12 @@ function sideView() {
     const r = snap.resp[s.id] || {}, rev = !!(st.reveal || {})[s.id];
     if (s.type === 'mc' || s.type === 'set') {
       ctl = `<div class="box"><h3>Answer</h3><div class="row"><button class="btn ${rev ? '' : 'pri'}" data-x="reveal">${rev ? 'Hide the answer' : 'Reveal the answer'}</button>${r.submitted ? '<button class="btn" data-x="retry">Let her try again</button>' : ''}</div>`;
-      if (s.type === 'mc') ctl += `<div class="small">Key: <b>${LET[s.a]}</b> · ${r.submitted ? `she answered <b>${r.skip || r.choice == null ? 'blank' : LET[r.choice]}</b> in ${Math.round((r.ms || 0) / 1000)} s` : r.choice != null ? `picking <b>${LET[r.choice]}</b>…` : 'no pick yet'}</div>`;
+      if (s.type === 'mc') ctl += `<div class="small">Key: <b>${LET[s.a]}</b> · ${r.submitted ? `she answered <b>${r.skip || r.choice == null ? 'blank' : LET[r.choice]}</b> in ${Math.round((r.ms || 0) / 1000)} s` : r.choice != null ? `picking <b>${LET[r.choice]}</b>…` : 'no pick yet'}</div>
+        ${(r.strike || []).length ? `<div class="small">Crossed out: <b>${[...r.strike].sort().map(i => LET[i]).join(', ')}</b>${r.strike.includes(s.a) ? ' <span class="warnline">(including the answer)</span>' : ''}</div>` : ''}`;
       if (s.type === 'set') {
         const a = r.answers || {}, tm = r.times || {};
-        ctl += `<table class="mini"><thead><tr><th>#</th><th>Her</th><th>Key</th><th>Time</th></tr></thead><tbody>${s.qs.map((q, i) => `<tr><td>${i + 1}</td><td>${a[i] == null ? '—' : a[i] === -1 ? 'blank' : LET[a[i]] + (a[i] === q.a ? ' ✓' : ' ✗')}</td><td>${LET[q.a]}</td><td>${tm[i] ? Math.round(tm[i] / 1000) + ' s' : ''}</td></tr>`).join('')}</tbody></table>
+        const so = r.strikes || {};
+        ctl += `<table class="mini"><thead><tr><th>#</th><th>Her</th><th>Key</th><th>Crossed out</th><th>Time</th></tr></thead><tbody>${s.qs.map((q, i) => `<tr><td>${i + 1}</td><td>${a[i] == null ? '—' : a[i] === -1 ? 'blank' : LET[a[i]] + (a[i] === q.a ? ' ✓' : ' ✗')}</td><td>${LET[q.a]}</td><td>${(so[i] || []).sort().map(k => LET[k]).join(' ')}</td><td>${tm[i] ? Math.round(tm[i] / 1000) + ' s' : ''}</td></tr>`).join('')}</tbody></table>
           <div class="small mut">${r.submitted ? 'Submitted.' : r.started ? 'Still working.' : 'Not started.'} Start the timer below the screen (set to ${s.minutes || 5}:00).</div>`;
       }
       ctl += '</div>';

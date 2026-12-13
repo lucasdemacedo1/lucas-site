@@ -60,7 +60,7 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 (() => {
 const $ = id => document.getElementById(id);
 const esc = Live.esc;
-let conn, snap, lesson, stg, ink, myIdx = 0, curKey = null, timerT = 0;
+let conn, snap, lesson, stg, ink, myIdx = 0, curKey = null, timerT = 0, striking = false;
 const resp = {};            // slide id -> her response (this page is the source of truth for her answers)
 const seen = {};            // slide key -> when she first saw it (for time per question)
 const setCur = {};          // set slide id -> question she's on
@@ -104,6 +104,7 @@ function join(d) {
   const I = Live.icon;
   document.body.insertAdjacentHTML('beforeend', `<div class="dockwrap"><div class="dock" role="toolbar" aria-label="Drawing tools">
     <button type="button" data-tool="" aria-pressed="true" title="Point and tap answers">${I('pointer')}<span>Select</span></button>
+    <button type="button" data-tool="strike" aria-pressed="false" title="Tap a choice to cross it out (tap again to bring it back)">${I('strike')}<span>Cross out</span></button>
     <button type="button" data-tool="pen" aria-pressed="false" title="Write on the slide">${I('pen')}<span>Pen</span></button>
     <button type="button" class="hi" data-tool="hi" aria-pressed="false" title="Highlight">${I('hi')}<span>Highlight</span></button>
     <span class="sep"></span><button type="button" id="undo" title="Undo my last stroke">${I('undo')}<span>Undo</span></button>
@@ -111,7 +112,9 @@ function join(d) {
     <span id="navb" hidden><span class="sep"></span><button type="button" id="prev" aria-label="Previous slide">${I('left')}</button><button type="button" id="next" aria-label="Next slide">${I('right')}</button></span></div></div>`);
   document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
     document.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    ink.setTool(b.dataset.tool || null);
+    striking = b.dataset.tool === 'strike';
+    stg.el.classList.toggle('striking', striking);
+    ink.setTool(striking ? null : b.dataset.tool || null);
   });
   $('undo').onclick = () => ink.undo();
   $('clr').onclick = () => ink.clear(false);
@@ -239,7 +242,12 @@ function onClick(e) {
   const r = { ...(resp[key] || {}) };
   if (s.type === 'mc') {
     if (r.final) return;
-    if (b.dataset.ch != null) { r.choice = +b.dataset.ch; r.skip = false; send(key, r); }
+    if (b.dataset.ch != null) {
+      const i = +b.dataset.ch, st = r.strike || [];
+      if (striking) { r.strike = st.includes(i) ? st.filter(x => x !== i) : [...st, i]; if (r.choice === i) r.choice = null; }
+      else { r.choice = i; r.skip = false; r.strike = st.filter(x => x !== i); } // tapping a crossed-out choice brings it back
+      send(key, r);
+    }
     if (b.dataset.act === 'skip') { r.skip = !r.skip; if (r.skip) r.choice = null; send(key, r); }
     if (b.dataset.act === 'submit') {
       r.submitted = r.final = true; r.ms = Date.now() - (seen[key] || Date.now());
@@ -258,7 +266,12 @@ function onClick(e) {
     const c = setCur[key] || 0;
     if (!r.started) r.started = Date.now();
     r.answers = { ...(r.answers || {}) };
-    if (b.dataset.ch != null) { r.answers[c] = +b.dataset.ch; }
+    if (b.dataset.ch != null) {
+      const i = +b.dataset.ch, all = { ...(r.strikes || {}) }, st = all[c] || [];
+      if (striking) { all[c] = st.includes(i) ? st.filter(x => x !== i) : [...st, i]; if (r.answers[c] === i) delete r.answers[c]; }
+      else { r.answers[c] = i; all[c] = st.filter(x => x !== i); }
+      r.strikes = all;
+    }
     if (b.dataset.act === 'skip') { if (r.answers[c] === -1) delete r.answers[c]; else r.answers[c] = -1; }
     resp[key] = r; setTime(s);
     if (b.dataset.act === 'next') { setCur[key] = Math.min(s.qs.length - 1, c + 1); }

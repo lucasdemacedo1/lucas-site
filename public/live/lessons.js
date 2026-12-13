@@ -98,14 +98,14 @@ const ssat1 = {
       stem: 'What is 38% of 512?',
       ch: ['19.456', '94.6', '194.56', '412.4', '1,945.6'], a: 2,
       why: '38% is a bit under 40%, and 40% of 500 is 200. Only 194.56 is close. You never had to multiply: the choices are far apart, so an estimate is enough.',
-      notes: `Challenge: answer in under 20 seconds without multiplying. If she starts long multiplication on the scratch area, stop her and ask "about how much is 40% of 500?"` },
+      notes: `Have her turn on <b>Cross out</b> in her tool bar and cross out the impossible choices first; you'll see which ones she eliminates. Challenge: answer in under 20 seconds without multiplying. If she starts long multiplication on the scratch area, stop her and ask "about how much is 40% of 500?"` },
 
     { id: 'elim2', type: 'mc', min: 2, section: Q, category: NUM, topic: 'Percents',
       title: 'Cross out what can\'t be true',
       stem: 'A jacket costs $84 after a 30% discount. What was the original price?',
       ch: ['$25.20', '$58.80', '$109.20', '$114.00', '$120.00'], a: 4,
       why: 'The original price has to be MORE than $84, so the first two are out right away. $84 is 70% of the original: 0.7 × P = 84, so P = 120. $109.20 is the trap: it adds 30% of $84, but the 30% was taken off the original price, not the sale price.',
-      notes: `Ask her first: "Which choices are impossible?" (the two under $84). Then she's guessing among 3 at worst. Then solve: 84 is 70% of the original. The $109.20 trap is very common; point at it with the pen.` },
+      notes: `Ask her first: "Which choices are impossible?" (the two under $84). She can cross them out with <b>Cross out</b>, and you'll see it on your side. Then she's guessing among 3 at worst. Then solve: 84 is 70% of the original. The $109.20 trap is very common; point at it with the pen.` },
 
     { id: 'algebra', type: 'content', min: 3,
       title: 'Algebra: translate, don\'t panic',
