@@ -450,6 +450,7 @@ export class StudyDB extends DurableObject {
   }
   liveSnapshot(row) {
     const st = this.one(`SELECT id, name, username, baseline FROM users WHERE id = ?`, row.student_id) || {};
+    const tu = this.one(`SELECT name FROM users WHERE id = ?`, row.tutor_id) || {};
     const resp = {};
     for (const r of this.q(`SELECT slide, data FROM live_resp WHERE live_id = ?`, row.id)) resp[r.slide] = JSON.parse(r.data);
     const ink = this.q(`SELECT cid, slide, who, stroke FROM live_ink WHERE live_id = ? ORDER BY id`, row.id)
@@ -458,7 +459,7 @@ export class StudyDB extends DurableObject {
     try { baseline = st.baseline ? JSON.parse(st.baseline) : null; } catch {}
     return {
       live: { id: row.id, lesson: row.lesson, title: row.title, exam: row.exam, state: JSON.parse(row.state || '{}'), presence: JSON.parse(row.presence || '{}'),
-        created: row.created, updated: row.updated, ended: row.ended, student: { id: st.id, name: st.name, username: st.username } },
+        created: row.created, updated: row.updated, ended: row.ended, student: { id: st.id, name: st.name, username: st.username }, tutor: { name: tu.name || 'Tutor' } },
       resp, ink, baseline, now: Date.now()
     };
   }
@@ -634,6 +635,9 @@ export class StudyDB extends DurableObject {
         this.liveSend(id, { t: 'ink', slide, cid, who, stroke }, from);
         return;
       }
+      case 'cursor': // where the other person's pointer is on the slide: relayed, not saved
+        this.liveSend(id, { t: 'cursor', slide, who: tutor ? 'T' : 'S', x: msg.x == null ? null : int(msg.x, -50, 1400), y: msg.y == null ? null : int(msg.y, -50, 900) }, from);
+        return;
       case 'inkLive': // the stroke being drawn right now: relayed, not saved
         this.liveSend(id, { t: 'inkLive', slide, who: tutor ? 'T' : 'S', cid: str(msg.cid, 30), stroke: msg.stroke }, from);
         return;

@@ -3,7 +3,7 @@
 window.Live = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const LET = 'ABCDE';
-  const INK = { S: '#2340ff', T: '#e8590c' }; // student blue, tutor orange
+  const INK = { S: '#2f6bff', T: '#d9338b' }; // student: signal blue, tutor: fuchsia
   const SEC = { verbal: { c: '#a3267f', name: 'Verbal' }, quant: { c: '#e2502b', name: 'Quantitative' }, reading: { c: '#1a67b5', name: 'Reading' } };
   const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
@@ -41,7 +41,7 @@ window.Live = (() => {
   }
 
   const R = {
-    title: (s, o) => `<div class="sl title"><span class="kick">${esc(o.lesson ? o.lesson.title.split('·')[0] : '')}</span><h2>${s.title}</h2><p>${s.sub || ''}</p></div>`,
+    title: (s, o) => `<div class="sl title"><span class="kick">${esc(o.lesson ? o.lesson.title.split('·')[0].trim() : '')}</span><h2>${s.title}<svg class="swash" viewBox="0 0 560 34" aria-hidden="true"><path d="M6 24 C 120 8, 260 6, 380 14 S 520 26, 552 12"/></svg></h2><p>${s.sub || ''}</p></div>`,
     content: s => `<div class="sl">${head(s)}${s.html || ''}</div>`,
     board: s => `<div class="sl">${head(s)}${s.prompt ? `<div class="board-p">${s.prompt}</div>` : ''}<div class="work"><span>Whiteboard: grab the pen</span></div></div>`,
 
@@ -117,11 +117,11 @@ window.Live = (() => {
         const c = SEC[k].c, n = x.items || (x.right + x.wrong + x.blank);
         return `<div class="sc" style="--c:${c}"><h3>${esc(x.name || SEC[k].name)} <span class="pct">${ord(x.pct)} percentile</span></h3>
           <div class="num">${x.score}</div><div class="avg">Average 8th grader: ${x.avg}${x.range ? ` · your range ${esc(x.range)}` : ''}</div>
-          <div class="bar"><i class="r" style="width:${pct(x.right, n)}%">${x.right}</i><i class="w" style="width:${pct(x.wrong, n)}%">${x.wrong}</i><i class="b" style="width:${pct(x.blank, n)}%">${x.blank || ''}</i></div></div>`;
+          <div class="bar"><i class="r" style="flex:${x.right}"></i><i class="w" style="flex:${x.wrong}"></i>${x.blank ? `<i class="b" style="flex:${x.blank}"></i>` : ''}</div>
+          <div class="barnums"><span><b>${x.right}</b> right</span><span><b>${x.wrong}</b> wrong</span><span><b>${x.blank}</b> blank</span></div></div>`;
       }).join('');
       const t = b.total;
       return `<div class="sl">${head(s, esc(b.test || 'Score report'))}<div class="scards">${cards}</div>
-        <div class="legend"><span><i style="background:linear-gradient(90deg,#a3267f,#e2502b,#1a67b5)"></i>right</span><span><i style="background:#9aa0b4"></i>wrong</span><span><i></i>blank</span></div>
         ${t ? `<p class="totline">Total <b>${t.score}</b> · ${ord(t.pct)} percentile${t.avg ? ` <span class="mut">(average 8th grader: ${t.avg})</span>` : ''}</p>` : ''}${focus()}</div>`;
       function focus() { // the section with the lowest percentile is where the most points are
         const lo = [...b.sections].filter(y => SEC[y.key]).sort((p, q) => p.pct - q.pct)[0];
@@ -227,10 +227,29 @@ window.Live = (() => {
       canvas.addEventListener('pointerup', end);
       canvas.addEventListener('pointercancel', end);
       this.mine = [];
+      this.cursors = new Map();
+      this.names = { S: 'Student', T: 'Tutor' };
     }
     setTool(t) { this.tool = t; this.cv.parentElement.classList.toggle('drawing', !!t); }
     load(list) { this.strokes.clear(); this.mine = []; for (const s of list) { this.strokes.set(s.cid, { who: s.who, stroke: s.stroke, slide: s.slide }); if (s.who === this.who) this.mine.push(s.cid); } this.redraw(); }
     add(m) { this.live.delete(m.cid); this.strokes.set(m.cid, { who: m.who, stroke: m.stroke, slide: m.slide }); if (m.slide === this.slide) this.redraw(); }
+    // the other person's pointer, with their name, like a shared design file
+    cursor(m) {
+      if (m.x == null) this.cursors.delete(m.who); else this.cursors.set(m.who, { x: m.x, y: m.y, slide: m.slide, at: Date.now() });
+      if (m.slide === this.slide || m.x == null) this.redraw();
+      clearTimeout(this.cT); this.cT = setTimeout(() => this.redraw(), 4200);
+    }
+    trackPointer(el) { // send my pointer position (throttled) while it's over the sheet
+      let last = 0, out = true;
+      const pos = e => { const b = this.cv.getBoundingClientRect(); return [Math.round((e.clientX - b.left) * 1280 / b.width), Math.round((e.clientY - b.top) * 800 / b.height)]; };
+      el.addEventListener('pointermove', e => {
+        if (this.slide == null || Date.now() - last < 60) return;
+        last = Date.now(); out = false;
+        const [x, y] = pos(e);
+        this.send({ t: 'cursor', slide: this.slide, x, y });
+      });
+      el.addEventListener('pointerleave', () => { if (!out) { out = true; this.send({ t: 'cursor', slide: this.slide, x: null }); } });
+    }
     liveStroke(m) { this.live.set(m.cid, { who: m.who, stroke: m.stroke, slide: m.slide, at: Date.now() }); if (m.slide === this.slide) this.redraw(); }
     del(cids) { for (const c of cids) { this.strokes.delete(c); this.mine = this.mine.filter(x => x !== c); } this.redraw(); }
     show(slide) { if (this.slide !== slide) { this.slide = slide; this.cur = null; } this.redraw(); }
@@ -266,6 +285,18 @@ window.Live = (() => {
       for (const v of this.strokes.values()) if (v.slide === this.slide && v.stroke.c !== 'hi') draw(v.who, v.stroke);
       for (const [k, v] of this.live) { if (now - v.at > 8000) { this.live.delete(k); continue; } if (v.slide === this.slide) draw(v.who, v.stroke); }
       if (this.cur) draw(this.who, this.cur.stroke);
+      for (const [who, c] of this.cursors) {
+        if (who === this.who || c.slide !== this.slide || now - c.at > 4000) continue;
+        const col = INK[who] || '#222', name = this.names[who] || '';
+        g.save(); g.translate(c.x, c.y);
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 26); g.lineTo(7, 19.5); g.lineTo(12.5, 31); g.lineTo(17, 29); g.lineTo(11.5, 17.5); g.lineTo(20, 17.5); g.closePath();
+        g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.stroke(); g.fill();
+        g.font = '600 17px Geist, Figtree, sans-serif';
+        const w = g.measureText(name).width + 22;
+        g.beginPath(); g.roundRect(16, 30, w, 30, 15); g.fillStyle = col; g.fill();
+        g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(name, 27, 45.5);
+        g.restore();
+      }
     }
   }
 
@@ -318,7 +349,7 @@ window.Live = (() => {
     send(m) {
       if (this.closed) return;
       if (this.ws && this.ws.readyState === 1) { this.ws.send(JSON.stringify(m)); return; }
-      if (m.t === 'inkLive') return;
+      if (m.t === 'inkLive' || m.t === 'cursor') return;
       Study.api(`/live/${this.id}/act`, { method: 'POST', body: m }).then(() => { if (this.pollT) this.resync(); })
         .catch(e => { if (e.status === 410) { this.stop(); this.on.ended(null); } else this.on.error && this.on.error(e.message); });
     }
@@ -326,5 +357,21 @@ window.Live = (() => {
     now() { return Date.now() + this.skew; }
   }
 
-  return { esc, LET, INK, render, special, stage, Ink, Conn, logItems, isQ, inkKey, clock, ord, pct };
+  // stroke icons (24×24), used by the docks on both pages
+  const P = {
+    pointer: '<path d="M5 3l14 7.5-6.2 1.7L10 18.5z"/>',
+    pen: '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M14 7l3 3"/>',
+    hi: '<path d="M9 15l-3 3v2h5l2-2"/><path d="M9 15l6.5-9.5 3 3L13 18z"/><path d="M4 21h16"/>',
+    undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+    clear: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    left: '<path d="M15 18l-6-6 6-6"/>', right: '<path d="M9 18l6-6-6-6"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    unlock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
+    pause: '<path d="M9 5v14M15 5v14"/>', board: '<rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>',
+    quick: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1V14M12 17h.01"/>',
+    timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M10 2.5h4"/>'
+  };
+  const icon = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
+
+  return { esc, LET, INK, render, special, stage, Ink, Conn, logItems, isQ, inkKey, clock, ord, pct, icon };
 })();

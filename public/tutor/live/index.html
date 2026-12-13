@@ -7,85 +7,109 @@
 <title>Live class · Tutor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/prep/prep.css">
 <link rel="stylesheet" href="/live/live.css">
 <style>
-/* VOICE a teacher's control desk: terse labels, status at a glance
-   IDEA the presenter view of a slide deck, crossed with a window onto the student's screen
-   PICTURE left: the run of show; middle: her screen, live, with your pen; right: what she's doing, the answer controls, your notes
-   COLOUR the drills' white paper + editor's blue; her ink blue, yours orange; status green/amber/red always with a word
-   TYPE Figtree
-   LAYOUT laptop: three columns that fill the window; narrower: slide list moves under, notes under the screen */
+/* VOICE a control room: terse labels, status at a glance
+   IDEA the presenter view of a shared sheet: her screen, live, with both pens and both cursors
+   PICTURE graphite room; left rail: the run of show; middle: the white sheet with a tool dock above and the class dock below; right: inspector (her status, answer controls, your notes)
+   COLOUR graphite surfaces; the sheet is the only white thing; signal blue = her, fuchsia = you; mint/rose only for right/wrong
+   TYPE Geist, medium weights, sentence case
+   LAYOUT laptop: three columns filling the window; narrower: the rail wraps under, the inspector under the sheet */
+:root{color-scheme:dark;--bg:#14161b;--paper:#1c1f27;--ink:#e8eaf1;--mut:#8b91a3;--line:rgba(255,255,255,.08);--blue:#6b95ff;--band:#2f6bff;--raise:#21242d}
 html,body{height:100%}
-body{display:flex;flex-direction:column}
-.top{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px max(1.5vw,12px);border-bottom:1px solid var(--line);background:var(--bg)}
-.top a.h,.top button.h{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:inherit;font-weight:600;background:transparent}
-.top .who{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+body{display:flex;flex-direction:column;font-family:Geist,Figtree,system-ui,sans-serif;background:var(--bg)}
+h1,h2{font-weight:600;letter-spacing:-.03em}
+.top{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px max(1.2vw,12px);border-bottom:1px solid var(--line)}
+.top a.h,.top button.h{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:0;text-decoration:none;color:var(--mut);font-weight:500;font-size:14px;background:transparent}
+.top a.h:hover,.top button.h:hover{background:var(--raise);color:var(--ink)}
+.top #endBtn{background:var(--raise);color:#ff8f94}
+.top #endBtn:hover{background:#3a1f24}
+.top .who{font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px;margin-right:8px}
+.top .tabs{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--paper)}
+.top .tabs button{min-height:32px;padding:0 14px;border-radius:9px;border:0;background:transparent;color:var(--mut);font:500 14px Geist,sans-serif}
+.top .tabs button[aria-selected=true]{background:var(--raise);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
+.top #conn{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--mut)}
 .top #studyChip{margin-left:auto}
-.top .tabs button{min-height:40px}
-.dot{width:10px;height:10px;border-radius:50%;background:#fbb315;flex:none;display:inline-block}
-.dot.live,.dot.on{background:#0aac23}.dot.polling{background:#0aac23;box-shadow:0 0 0 3px color-mix(in srgb,#fbb315 60%,transparent)}.dot.off,.dot.ended{background:var(--red)}
+.top #studyChip a,.top #studyChip button{border:0;background:var(--raise);min-height:34px;font:500 14px Geist,sans-serif}
+.dot{width:8px;height:8px;border-radius:50%;background:#f5b30b;flex:none;display:inline-block}
+.dot.live,.dot.on,.dot.polling{background:#16b364;box-shadow:0 0 0 3px rgba(22,179,100,.2)}.dot.off,.dot.ended{background:#f0565b}
 #app{flex:1;min-height:0}
-.desk{display:grid;grid-template-columns:230px minmax(0,1fr) 360px;height:100%;min-height:0}
-.list{border-right:1px solid var(--line);overflow:auto;padding:8px}
-.list button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;text-align:left;padding:7px 8px;border-radius:10px;border:1.5px solid transparent;background:transparent;font-size:14px;line-height:1.25}
-.list button:hover{border-color:var(--line)}
-.list button.cur{background:var(--paper);border-color:var(--blue)}
-.list button .n{font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
-.list button .s{font-size:12px;font-weight:800;white-space:nowrap}
-.list button.opt .ttl::after{content:" · optional";color:var(--mut);font-size:12px}
-.list .her{outline:2px dashed var(--blue);outline-offset:-2px}
-.s.y{color:var(--green)}.s.x{color:var(--red)}.s.w{color:var(--mut)}
-.center{display:flex;flex-direction:column;min-height:0;padding:10px 14px;gap:10px;background:var(--paper)}
-.toolrow,.navrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.toolrow .lbl{font-weight:800;margin-right:auto;display:flex;gap:8px;align-items:center}
-.center button.b{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
-.center button.b[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.center button.b.hi[aria-pressed=true]{background:#ffcc00;border-color:#e0b000;color:#111}
-.center button.b.big{min-height:46px;padding:8px 22px;font-size:17px}
-.center button.b.pri{background:var(--blue);border-color:var(--blue);color:#fff}
-.center button.b.warn[aria-pressed=true]{background:#fbb315;border-color:#e0a000;color:#111}
-.center button.b:disabled{opacity:.45}
+.desk{display:grid;grid-template-columns:236px minmax(0,1fr) 352px;height:100%;min-height:0}
+.list{border-right:1px solid var(--line);overflow:auto;padding:10px 8px;display:grid;gap:1px;align-content:start}
+.list button{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;padding:7px 8px;border-radius:9px;border:0;background:transparent;font-size:13.5px;line-height:1.3;color:var(--mut)}
+.list button:hover{background:var(--paper);color:var(--ink)}
+.list button.cur{background:var(--raise);color:var(--ink);box-shadow:inset 2px 0 0 var(--signal)}
+.list button .n{font-weight:500;font-variant-numeric:tabular-nums;font-size:12px;opacity:.7}
+.list button .s{font-size:12px;font-weight:600;white-space:nowrap}
+.list button.opt .ttl{opacity:.65}
+.list .her{box-shadow:inset 0 0 0 1.5px var(--signal)}
+.s.y{color:#3ccf8e}.s.x{color:#ff7a7f}.s.w{color:var(--mut)}
+.center{display:flex;flex-direction:column;min-height:0;padding:14px 18px 16px;gap:12px;background:radial-gradient(120% 80% at 50% 0%,#1b1e26 0%,var(--bg) 70%)}
+.headrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.headrow .lbl{font-weight:600;font-size:15px;margin-right:auto;display:flex;gap:10px;align-items:center}
+.headrow #viewNote{font-weight:500;font-size:13px;color:var(--mut)}
+.headrow #viewNote:not(:empty){padding:3px 10px;border-radius:999px;background:var(--raise)}
+.dock.mini{padding:4px;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px var(--line) inset}
+.dock.mini button{min-height:36px;padding:0 11px;font-size:14px}
+.dock button.pri{background:#fff;color:#15171d}
+.dock button.pri:hover:not(:disabled){background:#e9ebf2}
+.dock button.warn[aria-pressed=true]{background:#f5b30b;color:#15171d}
+.dock input{width:56px;min-height:36px;border-radius:9px;border:0;background:rgba(255,255,255,.08);color:#fff;font:500 15px Geist,sans-serif;text-align:center}
+.dock .clock:empty{display:none}
+.dock .clock{font:600 17px/1 Geist,sans-serif;font-variant-numeric:tabular-nums;padding:0 8px;min-width:52px}
+.dock .lab{display:inline-flex;align-items:center;gap:6px;padding-left:10px;color:#a9afc0;font-size:14px}
+.dockrow{display:flex;justify-content:center}
+.dockrow .dock{flex-wrap:wrap;justify-content:center}
 .stagewrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 #stageBox{width:100%}
-.pop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
-.pop input,.pop select{min-height:38px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg)}
-.pop input[type=number]{width:70px}
-.clock{font:800 20px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;padding:0 6px}
-.side{border-left:1px solid var(--line);overflow:auto;padding:12px;display:grid;gap:12px;align-content:start}
-.box{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
-.box h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.stage{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 50px 120px -40px rgba(0,0,0,.8)}
+.pop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);border-radius:14px;padding:8px;box-shadow:0 0 0 1px var(--line) inset}
+.pop input,.pop select{min-height:38px;padding:4px 10px;border-radius:9px;border:0;background:var(--raise);color:var(--ink)}
+.pop button{min-height:38px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:#15171d;font-weight:500}
+.side{border-left:1px solid var(--line);overflow:auto;padding:14px;display:grid;gap:10px;align-content:start}
+.box{border-radius:16px;padding:14px 16px;display:grid;gap:9px;background:var(--paper)}
+.box h3{margin:0;font-size:13px;font-weight:500;color:var(--mut)}
 .box .row{display:flex;flex-wrap:wrap;gap:6px}
-.box .btn{min-height:38px;padding:6px 14px;font-size:14px}
-.notes{font-size:15px;line-height:1.5}
+.box .btn{min-height:36px;padding:0 14px;font-size:14px;font-weight:500;border:0;background:var(--raise);border-radius:10px}
+.box .btn.pri{background:#fff;color:#15171d}
+.box .btn:hover{filter:brightness(1.15)}
+.notes{font-size:14.5px;line-height:1.55;color:#c7cbd6}
+.notes b{color:var(--ink);font-weight:600}
 .notes ul{margin:6px 0;padding-left:1.2em}
-.em{font-size:18px;font-weight:700}
-.herText{white-space:pre-wrap;background:var(--paper);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
-table.mini{width:100%;border-collapse:collapse;font-size:14px}
-table.mini th{font-size:12px;text-transform:uppercase;color:var(--mut);text-align:left;padding:4px}
-table.mini td{padding:5px 4px;border-top:1px solid var(--line)}
-.warnline{color:#b26b00;font-weight:700}
-.setup{max-width:1100px;margin:0 auto;padding:24px max(3vw,16px);display:grid;gap:20px}
-.plan{max-width:1100px;margin:0 auto;padding:24px max(3vw,16px)}
+.em{font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px}
+.herText{white-space:pre-wrap;background:var(--raise);border-radius:10px;padding:10px 12px;font-size:15px;min-height:44px;box-shadow:inset 2px 0 0 var(--signal)}
+table.mini{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.mini th{font-size:12px;font-weight:500;color:var(--mut);text-align:left;padding:4px}
+table.mini td{padding:6px 4px;border-top:1px solid var(--line)}
+.warnline{color:#f5b30b;font-weight:500}
+.setup{max-width:1060px;margin:0 auto;padding:32px max(3vw,16px);display:grid;gap:16px}
+.setup .card{background:var(--paper);border:0;border-radius:20px}
+.setup .panel{background:var(--raise)}
+.setup select.f,.setup input.f,.setup textarea.f{background:var(--raise);border-color:transparent}
+.btn{font-family:Geist,sans-serif;font-weight:500}
+.btn.pri{background:#fff;border-color:#fff;color:#15171d}
+.plan{max-width:1080px;margin:0 auto;padding:32px max(3vw,16px)}
 .plan table{width:100%;border-collapse:collapse}
-.plan td,.plan th{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
-.plan th{font-size:13px;text-transform:uppercase;color:var(--mut)}
+.plan td,.plan th{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.plan th{font-size:13px;font-weight:500;color:var(--mut)}
 .plan td.t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
-.plan .ty{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--blue)}
-.plan tr.opt td{background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.plan .ty{font-size:12.5px;font-weight:500;color:var(--blue)}
+.plan tr.opt td{opacity:.75}
 .scorebox textarea{min-height:90px;font:13px ui-monospace,Menlo,monospace}
+.setup .t th{text-transform:none;letter-spacing:0;font-weight:500}
 .scoreline{display:flex;flex-wrap:wrap;gap:6px 14px}
 @media(max-width:1200px){.desk{grid-template-columns:minmax(0,1fr) 330px;height:auto}.list{grid-column:1/-1;border-right:0;border-top:1px solid var(--line);order:3;display:flex;flex-wrap:wrap;gap:4px}.list button{width:auto}}
 @media(max-width:860px){.desk{grid-template-columns:minmax(0,1fr)}.side{border-left:0}}
-@media print{.top,.noprint{display:none!important}body{display:block}.plan{padding:0}}
+@media print{:root{color-scheme:light;--bg:#fff;--paper:#fff;--ink:#14161c;--mut:#5b6170;--line:#dde1ea}.top,.noprint{display:none!important}body{display:block}.plan{padding:0}.notes{color:#14161c}}
 </style>
 <script src="/study.js"></script>
 <script src="/live/live.js"></script>
 <script src="/live/lessons.js"></script>
 </head>
 <body>
-<div class="top"><a class="h" href="/tutor/">← Dashboard</a><span class="who" id="who">Live class</span>
+<div class="top"><a class="h" href="/tutor/">Dashboard</a><span class="who" id="who">Live class</span>
   <div class="tabs" role="tablist" id="tabs"><button type="button" data-tab="class" aria-selected="true">Class</button><button type="button" data-tab="plan" aria-selected="false">Lesson plan</button><button type="button" data-tab="results" aria-selected="false">Results</button></div>
   <span id="conn" class="small mut"></span><button type="button" class="h" id="endBtn" hidden>End class</button><div id="studyChip"></div></div>
 <div id="app"><p class="mut" style="padding:20px">Loading…</p></div>
@@ -223,19 +247,20 @@ const send = m => conn && conn.send(m);
 const setState = patch => { Object.assign(S(), patch, patch.reveal ? { reveal: { ...S().reveal, ...patch.reveal } } : {}); if (patch.reveal) for (const [k, v] of Object.entries(patch.reveal)) if (!v) delete S().reveal[k]; send({ t: 'state', patch }); renderAll(); };
 
 function deskView() {
+  const I = Live.icon;
   $('app').innerHTML = `<div class="desk"><nav class="list" id="list" aria-label="Slides"></nav>
-    <section class="center"><div class="toolrow"><span class="lbl">Her screen <span class="small mut" id="viewNote"></span></span>
-      <button type="button" class="b" data-tool="pen" aria-pressed="false">✎ Pen</button><button type="button" class="b hi" data-tool="hi" aria-pressed="false">Highlight</button>
-      <button type="button" class="b" id="undo">Undo</button><button type="button" class="b" id="clrMine">Clear mine</button><button type="button" class="b" id="clrAll">Clear all</button></div>
+    <section class="center"><div class="headrow"><span class="lbl"><span id="viewNote"></span></span>
+      <div class="dock mini" role="group" aria-label="Timer"><span class="lab" title="Timer (minutes)">${I('timer')}<input type="number" id="tMin" min="0.5" max="90" step="0.5" value="5" aria-label="Timer minutes"></span><button type="button" id="tGo">Start</button><button type="button" id="tPause" hidden>Pause</button><button type="button" id="tClr" hidden>Clear</button><span class="clock" id="tClock"></span></div>
+      <div class="dock mini" role="toolbar" aria-label="Drawing tools"><button type="button" data-tool="" aria-pressed="true" title="Point (she sees your cursor)">${I('pointer')}Point</button><button type="button" data-tool="pen" aria-pressed="false">${I('pen')}Pen</button><button type="button" class="hi" data-tool="hi" aria-pressed="false">${I('hi')}Highlight</button>
+      <span class="sep"></span><button type="button" id="undo" title="Undo your last stroke">${I('undo')}</button><button type="button" id="clrMine" title="Erase your ink on this slide" aria-label="Erase your ink">${I('clear')}</button><button type="button" id="clrAll">Clear all</button></div></div>
       <div class="stagewrap"><div id="stageBox"></div></div>
-      <div class="navrow"><button type="button" class="b big" id="prev">← Back</button><button type="button" class="b big pri" id="next">Next →</button>
-        <button type="button" class="b" id="lock" title="Locked: she sees your slide. Unlocked: she can move around on her own.">🔒 Following you</button>
-        <button type="button" class="b warn" id="pause" aria-pressed="false">Pause her screen</button>
-        <button type="button" class="b" id="wb" aria-pressed="false">Whiteboard</button>
-        <button type="button" class="b" id="qcBtn" aria-pressed="false">Quick check</button>
-        <span class="pop" id="timerPop"><span class="small mut">Timer</span><input type="number" id="tMin" min="0.5" max="90" step="0.5" value="5" aria-label="Minutes"><button type="button" class="b" id="tGo">Start</button><button type="button" class="b" id="tPause" hidden>Pause</button><button type="button" class="b" id="tClr" hidden>Clear</button><span class="clock" id="tClock"></span></span>
-      </div>
-      <div class="pop" id="qcPop" hidden><input id="qcPrompt" style="flex:1;min-width:220px" placeholder="e.g. What did you put for number 14?"><select id="qcKind"><option value="abcde">A–E buttons</option><option value="text">Typed answer</option></select><button type="button" class="b pri" id="qcGo">Send to her</button></div>
+      <div class="dockrow"><div class="dock" role="toolbar" aria-label="Class controls"><button type="button" id="prev" title="Previous slide (←)" aria-label="Previous slide">${I('left')}</button><button type="button" class="pri" id="next" title="Next slide (→)">Next${I('right')}</button>
+        <span class="sep"></span><button type="button" id="lock" title="Locked: she sees your slide. Unlocked: she can move around on her own."></button>
+        <button type="button" class="warn" id="pause" aria-pressed="false">${I('pause')}Pause</button>
+        <button type="button" id="wb" aria-pressed="false">${I('board')}Whiteboard</button>
+        <button type="button" id="qcBtn" aria-pressed="false"></button>
+      </div></div>
+      <div class="pop" id="qcPop" hidden><input id="qcPrompt" style="flex:1;min-width:220px" placeholder="For example: What did you put for number 14?"><select id="qcKind"><option value="abcde">A–E buttons</option><option value="text">Typed answer</option></select><button type="button" id="qcGo">Send to her</button></div>
       <span class="small err" id="toastMsg"></span></section>
     <aside class="side" id="side"></aside></div>`;
   const wrap = document.querySelector('.stagewrap');
@@ -243,11 +268,12 @@ function deskView() {
   new ResizeObserver(fitBox).observe(wrap); fitBox();
   stg = Live.stage($('stageBox'));
   ink = new Live.Ink(stg.canvas, 'T', send);
+  ink.names = { T: 'You', S: snap.live.student.name.split(' ')[0] };
+  ink.trackPointer(stg.el);
   ink.load(snap.ink);
   document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
-    const on = b.getAttribute('aria-pressed') !== 'true';
-    document.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', 'false'));
-    b.setAttribute('aria-pressed', String(on)); ink.setTool(on ? b.dataset.tool : null);
+    document.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    ink.setTool(b.dataset.tool || null);
   });
   $('undo').onclick = () => ink.undo();
   $('clrMine').onclick = () => ink.clear(false);
@@ -288,6 +314,7 @@ function onMsg(m) {
   else if (m.t === 'ink') { ink && ink.add(m); return; }
   else if (m.t === 'inkLive') { ink && ink.liveStroke(m); return; }
   else if (m.t === 'inkDel') { ink && ink.del(m.cids); return; }
+  else if (m.t === 'cursor') { ink && ink.cursor(m); return; }
   if (tab === 'class') renderAll(); else if (tab === 'results') show();
 }
 
@@ -318,13 +345,13 @@ function renderAll() {
   if (html !== lastHTML) { stg.slot.innerHTML = html; lastHTML = html; }
   ink.show(inkSlide);
   stg.el.classList.add('ro');
-  $('viewNote').textContent = st.paused ? '· paused' : st.quick ? '· quick check' : st.board ? '· whiteboard' : !st.lock ? '· she can move around' : '';
+  $('viewNote').textContent = st.paused ? 'Her screen is paused' : st.quick ? 'Quick check is open' : st.board ? 'Whiteboard is open' : !st.lock ? 'She can move around' : '';
   $('prev').disabled = st.slide <= 0; $('next').disabled = st.slide >= lesson.slides.length - 1;
-  $('lock').textContent = st.lock ? '🔒 Following you' : '🔓 Free to move';
+  $('lock').innerHTML = st.lock ? `${Live.icon('lock')}Following you` : `${Live.icon('unlock')}Free to move`;
   $('lock').setAttribute('aria-pressed', String(!st.lock));
   $('pause').setAttribute('aria-pressed', String(!!st.paused));
   $('wb').setAttribute('aria-pressed', String(!!st.board));
-  $('qcBtn').setAttribute('aria-pressed', String(!!st.quick)); $('qcBtn').textContent = st.quick ? 'Close quick check' : 'Quick check';
+  $('qcBtn').setAttribute('aria-pressed', String(!!st.quick)); $('qcBtn').innerHTML = `${Live.icon('quick')}${st.quick ? 'Close check' : 'Quick check'}`;
   listView(); sideView(); tickClock();
 }
 function slideStatus(s) {
