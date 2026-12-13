@@ -37,7 +37,7 @@ code.k{font:13px ui-monospace,Menlo,monospace;background:var(--paper);padding:1p
 <script src="/study.js"></script>
 </head>
 <body>
-<div class="top"><div class="wrap"><a class="h" href="/ACT/">ACT home</a><a class="h" href="/SSAT/">SSAT home</a><div id="studyChip"></div></div></div>
+<div class="top"><div class="wrap"><a class="h" href="/ACT/">ACT home</a><a class="h" href="/SSAT/">SSAT home</a><a class="h" href="/tutor/live/">Live class</a><div id="studyChip"></div></div></div>
 <header class="band"><div class="wrap"><h1>Tutor dashboard</h1><p class="sub">Add students, hand them their sign-in, see who practiced this week, and load answer keys for official practice tests.</p></div></header>
 <main class="band"><div class="wrap stack" id="main"><p class="mut">Loading…</p></div></main>
 <script>
@@ -105,7 +105,7 @@ async function loadStudents() {
   $('roster').innerHTML = students.length ? `<div style="overflow-x:auto"><table class="t"><thead><tr><th>Student</th><th>Test</th><th>Last practiced</th><th class="n">This week</th><th class="n">All time</th><th></th></tr></thead><tbody>${students.map(s => `
     <tr><td><b>${esc(s.name)}</b><div class="small mut">${esc(s.username)}${s.notes ? ' · ' + esc(s.notes.slice(0, 60)) : ''}</div>${s.show_keys ? '<div class="small" style="color:var(--blue);font-weight:600">Answer keys open</div>' : ''}</td><td>${esc(s.exam)}</td><td>${ago(s.last_answer)}</td>
     <td class="n">${s.n7 || 0} Qs<div class="small mut">${pct(s.c7, s.n7)} right</div></td><td class="n">${s.n} Qs<div class="small mut">${pct(s.c, s.n)} right</div></td>
-    <td><div class="acts"><a class="btn pri" href="/progress/?student=${s.id}">Progress</a><button class="btn" type="button" data-edit="${s.id}">Edit</button><button class="btn" type="button" data-keys="${s.id}">${s.show_keys ? 'Hide keys' : 'Show keys'}</button><button class="btn" type="button" data-reset="${s.id}">New password</button><button class="btn danger" type="button" data-del="${s.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`
+    <td><div class="acts"><a class="btn pri" href="/tutor/live/?student=${s.id}">Live class</a><a class="btn" href="/progress/?student=${s.id}">Progress</a><button class="btn" type="button" data-edit="${s.id}">Edit</button><button class="btn" type="button" data-keys="${s.id}">${s.show_keys ? 'Hide keys' : 'Show keys'}</button><button class="btn" type="button" data-reset="${s.id}">New password</button><button class="btn danger" type="button" data-del="${s.id}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`
     : '<div class="empty">No students yet. Add one below and send them the sign-in slip.</div>';
 }
 function slip(name, username, password, note) {

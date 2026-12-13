@@ -70,7 +70,21 @@ export class StudyDB extends DurableObject {
     ];
     for (const q of ddl) this.sql.exec(q);
     // added later: lets a student open answer keys and explanations before submitting
-    if (!this.q(`PRAGMA table_info(users)`).some(c => c.name === 'show_keys')) this.sql.exec(`ALTER TABLE users ADD COLUMN show_keys INTEGER DEFAULT 0`);
+    const cols = this.q(`PRAGMA table_info(users)`).map(c => c.name);
+    if (!cols.includes('show_keys')) this.sql.exec(`ALTER TABLE users ADD COLUMN show_keys INTEGER DEFAULT 0`);
+    // added later: a student's official score report (JSON), loaded on /tutor/live/ and shown on the lesson's score slides
+    if (!cols.includes('baseline')) this.sql.exec(`ALTER TABLE users ADD COLUMN baseline TEXT DEFAULT ''`);
+    // added later: live lessons (/tutor/live/ drives, /live/ follows). One row per class; responses and ink per slide.
+    for (const q of [
+      `CREATE TABLE IF NOT EXISTS live(id INTEGER PRIMARY KEY, tutor_id INTEGER, student_id INTEGER, lesson TEXT, title TEXT, exam TEXT,
+        state TEXT, presence TEXT DEFAULT '{}', created INTEGER, updated INTEGER, ended INTEGER)`,
+      `CREATE TABLE IF NOT EXISTS live_resp(live_id INTEGER, slide TEXT, data TEXT, updated INTEGER, PRIMARY KEY(live_id, slide))`,
+      `CREATE TABLE IF NOT EXISTS live_ink(id INTEGER PRIMARY KEY, live_id INTEGER, slide TEXT, cid TEXT, who TEXT, stroke TEXT, ts INTEGER)`,
+      `CREATE INDEX IF NOT EXISTS live_ink_live ON live_ink(live_id, slide)`,
+      `CREATE TABLE IF NOT EXISTS live_tickets(hash TEXT PRIMARY KEY, user_id INTEGER, live_id INTEGER, expires INTEGER)`
+    ]) this.sql.exec(q);
+    // keep idle sockets alive without waking this object
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
   q(query, ...args) { return this.sql.exec(query, ...args).toArray(); }
@@ -212,7 +226,7 @@ export class StudyDB extends DurableObject {
     // ---------- tutor: students ----------
     if (p === '/api/students' && M === 'GET') {
       await this.auth(req, 'tutor');
-      const rows = this.q(`SELECT u.id, u.username, u.name, u.exam, u.created, u.last_seen, u.notes, u.show_keys,
+      const rows = this.q(`SELECT u.id, u.username, u.name, u.exam, u.created, u.last_seen, u.notes, u.show_keys, u.baseline,
           (SELECT COUNT(*) FROM answers a WHERE a.user_id = u.id) n,
           (SELECT SUM(correct) FROM answers a WHERE a.user_id = u.id) c,
           (SELECT MAX(ts) FROM answers a WHERE a.user_id = u.id) last_answer,
@@ -252,6 +266,11 @@ export class StudyDB extends DurableObject {
         if (body.exam != null) this.sql.exec(`UPDATE users SET exam = ? WHERE id = ?`, exam(body.exam), u.id);
         if (body.notes != null) this.sql.exec(`UPDATE users SET notes = ? WHERE id = ?`, str(body.notes, 4000), u.id);
         if (body.showKeys != null) this.sql.exec(`UPDATE users SET show_keys = ? WHERE id = ?`, body.showKeys ? 1 : 0, u.id);
+        if (body.baseline != null) {
+          const b = body.baseline === '' ? '' : JSON.stringify(body.baseline);
+          if (b.length > 20000) fail(400, 'That score report is too large.');
+          this.sql.exec(`UPDATE users SET baseline = ? WHERE id = ?`, b, u.id);
+        }
         return json({ ok: true });
       }
       if (!m[2] && M === 'DELETE') {
@@ -412,7 +431,259 @@ export class StudyDB extends DurableObject {
       return json({ writing: this.q(`SELECT id, ts, exam, prompt, body, ms, feedback FROM writing WHERE user_id = ? ORDER BY ts DESC LIMIT 50`, who.id) });
     }
 
+    // ---------- live lessons ----------
+    if (p.startsWith('/api/live')) return this.liveRoute(req, url, p, M, body);
+
     fail(404, 'Not found');
+  }
+
+  // ======================= live lessons =======================
+  // The tutor opens /tutor/live/, picks a student and a lesson, and drives the slides; the student follows on /live/.
+  // Both sides hold a WebSocket to this object (hibernating, so idle classes cost nothing). Every change is also saved,
+  // so a reload or a dropped connection picks up exactly where the class was. If a WebSocket can't connect, the pages
+  // fall back to polling GET /api/live/:id and sending changes to POST /api/live/:id/act.
+  liveRow(id) { return this.one(`SELECT * FROM live WHERE id = ?`, id); }
+  liveAccess(me, row) {
+    if (!row) fail(404, 'No such class');
+    if (me.role === 'tutor') return;
+    if (row.student_id !== me.id) fail(403, 'This class belongs to someone else');
+  }
+  liveSnapshot(row) {
+    const st = this.one(`SELECT id, name, username, baseline FROM users WHERE id = ?`, row.student_id) || {};
+    const resp = {};
+    for (const r of this.q(`SELECT slide, data FROM live_resp WHERE live_id = ?`, row.id)) resp[r.slide] = JSON.parse(r.data);
+    const ink = this.q(`SELECT cid, slide, who, stroke FROM live_ink WHERE live_id = ? ORDER BY id`, row.id)
+      .map(r => ({ cid: r.cid, slide: r.slide, who: r.who, stroke: JSON.parse(r.stroke) }));
+    let baseline = null;
+    try { baseline = st.baseline ? JSON.parse(st.baseline) : null; } catch {}
+    return {
+      live: { id: row.id, lesson: row.lesson, title: row.title, exam: row.exam, state: JSON.parse(row.state || '{}'), presence: JSON.parse(row.presence || '{}'),
+        created: row.created, updated: row.updated, ended: row.ended, student: { id: st.id, name: st.name, username: st.username } },
+      resp, ink, baseline, now: Date.now()
+    };
+  }
+
+  async liveRoute(req, url, p, M, body) {
+    let m;
+    // WebSocket: the page first gets a one-minute ticket over HTTPS (so the long-lived sign-in token never sits in a URL)
+    if (p === '/api/live/ws') {
+      if ((req.headers.get('upgrade') || '').toLowerCase() !== 'websocket') fail(426, 'Expected a WebSocket');
+      const th = await sha256(str(url.searchParams.get('t'), 100));
+      const t = this.one(`SELECT * FROM live_tickets WHERE hash = ?`, th);
+      this.sql.exec(`DELETE FROM live_tickets WHERE hash = ? OR expires < ?`, th, Date.now());
+      if (!t || t.expires < Date.now()) fail(401, 'Ticket expired');
+      const u = this.one(`SELECT id, role FROM users WHERE id = ?`, t.user_id);
+      const row = this.liveRow(t.live_id);
+      if (!u || !row || row.ended) fail(410, 'This class has ended');
+      const pair = new WebSocketPair();
+      const [client, server] = Object.values(pair);
+      this.ctx.acceptWebSocket(server, [`L${row.id}`, `L${row.id}:${u.role}`]);
+      server.serializeAttachment({ uid: u.id, role: u.role, live: row.id });
+      if (u.role === 'student') this.livePresence(row.id, { online: true, seen: Date.now() });
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    const me = await this.auth(req);
+
+    if (p === '/api/live' && M === 'POST') {
+      if (me.role !== 'tutor') fail(403, 'Tutor only');
+      const sid = int(body.student, 0, 1e12);
+      const stu = this.one(`SELECT * FROM users WHERE id = ? AND role = 'student'`, sid);
+      if (!stu) fail(404, 'Pick a student first');
+      const lesson = str(body.lesson, 60);
+      if (!/^[a-z0-9-]{2,60}$/.test(lesson)) fail(400, 'Pick a lesson');
+      if (!body.fresh) {
+        const open = this.one(`SELECT * FROM live WHERE student_id = ? AND lesson = ? AND ended IS NULL ORDER BY id DESC LIMIT 1`, sid, lesson);
+        if (open) return json(this.liveSnapshot(open));
+      }
+      const now = Date.now();
+      // one open class per student: starting a new one closes any other
+      for (const o of this.q(`SELECT id FROM live WHERE student_id = ? AND ended IS NULL`, sid)) this.liveEnd(o.id);
+      const state = { slide: 0, lock: true, paused: false, board: false, timer: null, reveal: {}, quick: null };
+      this.sql.exec(`INSERT INTO live(tutor_id, student_id, lesson, title, exam, state, presence, created, updated) VALUES(?, ?, ?, ?, ?, ?, '{}', ?, ?)`,
+        me.id, sid, lesson, str(body.title, 120) || lesson, exam(body.exam || stu.exam), JSON.stringify(state), now, now);
+      return json(this.liveSnapshot(this.one(`SELECT * FROM live WHERE id = last_insert_rowid()`)));
+    }
+    if (p === '/api/live' && M === 'GET') {
+      if (me.role !== 'tutor') fail(403, 'Tutor only');
+      const sid = int(url.searchParams.get('student') || 0, 0, 1e12);
+      const rows = this.q(`SELECT l.id, l.lesson, l.title, l.created, l.updated, l.ended, l.student_id, u.name,
+          (SELECT COUNT(*) FROM live_resp r WHERE r.live_id = l.id) nresp
+        FROM live l LEFT JOIN users u ON u.id = l.student_id WHERE (? = 0 OR l.student_id = ?) ORDER BY l.id DESC LIMIT 30`, sid, sid);
+      return json({ classes: rows });
+    }
+    if (p === '/api/live/mine' && M === 'GET') {
+      const row = this.one(`SELECT * FROM live WHERE student_id = ? AND ended IS NULL AND updated > ? ORDER BY id DESC LIMIT 1`, me.id, Date.now() - 12 * 36e5);
+      return json(row ? this.liveSnapshot(row) : { live: null });
+    }
+    if ((m = p.match(/^\/api\/live\/(\d+)(?:\/(ticket|act|end))?$/))) {
+      const row = this.liveRow(+m[1]);
+      this.liveAccess(me, row);
+      if (!m[2] && M === 'GET') return json(this.liveSnapshot(row));
+      if (m[2] === 'ticket' && M === 'POST') {
+        if (row.ended) fail(410, 'This class has ended');
+        const t = rand(24);
+        this.sql.exec(`INSERT INTO live_tickets(hash, user_id, live_id, expires) VALUES(?, ?, ?, ?)`, await sha256(t), me.id, row.id, Date.now() + 60000);
+        return json({ ticket: t });
+      }
+      if (m[2] === 'act' && M === 'POST') {
+        if (me.role === 'student') this.livePresence(row.id, { online: true, seen: Date.now(), polling: true });
+        const out = this.liveApply({ uid: me.id, role: me.role, live: row.id }, body);
+        return json({ ok: true, ...(out || {}) });
+      }
+      if (m[2] === 'end' && M === 'POST') {
+        if (me.role !== 'tutor') fail(403, 'Tutor only');
+        this.liveEnd(row.id);
+        return json({ ok: true });
+      }
+    }
+    fail(404, 'Not found');
+  }
+
+  liveSend(id, msg, except) {
+    const s = JSON.stringify(msg);
+    for (const ws of this.ctx.getWebSockets(`L${id}`)) {
+      if (ws === except) continue;
+      try { ws.send(s); } catch {}
+    }
+  }
+  livePresence(id, patch) {
+    const row = this.liveRow(id);
+    if (!row) return;
+    const pr = { ...JSON.parse(row.presence || '{}'), ...patch };
+    this.sql.exec(`UPDATE live SET presence = ? WHERE id = ?`, JSON.stringify(pr), id);
+    this.liveSend(id, { t: 'presence', presence: pr });
+  }
+  liveEnd(id) {
+    const row = this.liveRow(id);
+    if (!row || row.ended) return;
+    const now = Date.now();
+    this.sql.exec(`UPDATE live SET ended = ?, updated = ? WHERE id = ?`, now, now, id);
+    const sid = `live${id}`;
+    const tot = this.one(`SELECT COUNT(*) n, COALESCE(SUM(correct), 0) c FROM answers WHERE user_id = ? AND sid = ?`, row.student_id, sid);
+    this.sql.exec(`UPDATE sessions SET finished = ?, meta = ? WHERE id = ? AND user_id = ?`, now, JSON.stringify({ right: tot.c, total: tot.n, lesson: row.lesson }), sid, row.student_id);
+    this.liveSend(id, { t: 'ended' });
+    for (const ws of this.ctx.getWebSockets(`L${id}`)) { try { ws.close(1000, 'Class ended'); } catch {} }
+  }
+
+  // One handler for every change, whether it arrives over the WebSocket or POST /act. Returns nothing; changes are broadcast.
+  liveApply(att, msg, from) {
+    const row = this.liveRow(att.live);
+    if (!row || row.ended) fail(410, 'This class has ended');
+    const tutor = att.role === 'tutor';
+    const now = Date.now();
+    const id = row.id;
+    const slide = str(msg.slide, 40);
+    switch (msg.t) {
+      case 'state': { // tutor: move slides, lock/unlock, pause, whiteboard, timer, reveal answers, quick check
+        if (!tutor) fail(403, 'Tutor only');
+        const st = JSON.parse(row.state || '{}');
+        const pa = msg.patch || {};
+        if (pa.slide != null) st.slide = int(pa.slide, 0, 500);
+        for (const k of ['lock', 'paused', 'board']) if (pa[k] != null) st[k] = !!pa[k];
+        if ('timer' in pa) st.timer = pa.timer ? { ends: int(pa.timer.ends, 0, now + 4 * 36e5), secs: int(pa.timer.secs, 0, 4 * 3600), label: str(pa.timer.label, 80), paused: pa.timer.paused ? int(pa.timer.paused, 0, 4 * 3600 * 1000) : 0 } : null;
+        if (pa.reveal) { st.reveal ||= {}; for (const [k, v] of Object.entries(pa.reveal).slice(0, 50)) { if (v) st.reveal[str(k, 40)] = 1; else delete st.reveal[str(k, 40)]; } }
+        if ('quick' in pa) st.quick = pa.quick ? { id: str(pa.quick.id, 20), prompt: str(pa.quick.prompt, 300), kind: str(pa.quick.kind, 10) } : null;
+        this.sql.exec(`UPDATE live SET state = ?, updated = ? WHERE id = ?`, JSON.stringify(st), now, id);
+        this.liveSend(id, { t: 'state', state: st });
+        return;
+      }
+      case 'resp': { // student: a choice, a draft, a submission (submissions with `log` count toward the progress page)
+        if (tutor) fail(403, 'Only the student answers');
+        const data = msg.data && typeof msg.data === 'object' ? msg.data : {};
+        const s = JSON.stringify(data);
+        if (s.length > 12000) fail(400, 'Answer too long');
+        const prev = this.one(`SELECT data FROM live_resp WHERE live_id = ? AND slide = ?`, id, slide);
+        const was = prev ? JSON.parse(prev.data) : {};
+        if (was.final && !data.final) return; // a graded answer, once submitted, is locked in (only the tutor can reopen it)
+        this.sql.exec(`INSERT INTO live_resp(live_id, slide, data, updated) VALUES(?, ?, ?, ?)
+          ON CONFLICT(live_id, slide) DO UPDATE SET data = excluded.data, updated = excluded.updated`, id, slide, s, now);
+        this.sql.exec(`UPDATE live SET updated = ? WHERE id = ?`, now, id);
+        if (data.submitted && !was.submitted && Array.isArray(msg.log) && msg.log.length) {
+          const sid = `live${id}`;
+          this.ctx.storage.transactionSync(() => {
+            this.sql.exec(`INSERT OR IGNORE INTO sessions(id, user_id, exam, kind, source, title, started) VALUES(?, ?, ?, 'lesson', ?, ?, ?)`,
+              sid, att.uid, row.exam || 'SSAT', `live:${row.lesson}`, `Live class: ${row.title}`, row.created);
+            for (const a of msg.log.slice(0, 40)) {
+              if (a.skipped) continue; // a deliberate blank is not evidence about a skill
+              this.sql.exec(`INSERT OR IGNORE INTO answers(user_id, sid, ts, exam, section, category, topic, source, qref, correct, chosen, ms)
+                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, att.uid, sid, now, row.exam || 'SSAT', str(a.section, 40), str(a.category, 80), str(a.topic, 80),
+                `live:${row.lesson}`, str(a.q, 40), a.correct ? 1 : 0, str(a.chosen, 4), a.ms == null ? null : int(a.ms, 0, 36e5));
+            }
+          });
+        }
+        this.liveSend(id, { t: 'resp', slide, data });
+        return;
+      }
+      case 'clearResp': { // tutor: let her try a slide again
+        if (!tutor) fail(403, 'Tutor only');
+        this.sql.exec(`DELETE FROM live_resp WHERE live_id = ? AND slide = ?`, id, slide);
+        const st = JSON.parse(row.state || '{}');
+        if (st.reveal && st.reveal[slide]) { delete st.reveal[slide]; this.sql.exec(`UPDATE live SET state = ? WHERE id = ?`, JSON.stringify(st), id); this.liveSend(id, { t: 'state', state: st }); }
+        this.liveSend(id, { t: 'resp', slide, data: null });
+        return;
+      }
+      case 'ink': { // a finished pen stroke, on the 1280×800 stage
+        const st = msg.stroke || {};
+        const pts = Array.isArray(st.p) ? st.p.slice(0, 6000).map(v => Math.round(Number(v) || 0)) : [];
+        if (pts.length < 2) return;
+        const stroke = { c: str(st.c, 20), w: int(st.w, 1, 60), p: pts, e: st.e ? 1 : 0 };
+        const cid = str(msg.cid, 30);
+        const who = tutor ? 'T' : 'S';
+        this.sql.exec(`INSERT INTO live_ink(live_id, slide, cid, who, stroke, ts) VALUES(?, ?, ?, ?, ?, ?)`, id, slide, cid, who, JSON.stringify(stroke), now);
+        this.liveSend(id, { t: 'ink', slide, cid, who, stroke }, from);
+        return;
+      }
+      case 'inkLive': // the stroke being drawn right now: relayed, not saved
+        this.liveSend(id, { t: 'inkLive', slide, who: tutor ? 'T' : 'S', cid: str(msg.cid, 30), stroke: msg.stroke }, from);
+        return;
+      case 'inkDel': { // undo one stroke, or clear mine / clear everything on a slide (only the tutor can clear the student's ink)
+        const who = tutor ? 'T' : 'S';
+        let rows;
+        if (msg.cid) rows = this.q(`SELECT id, cid FROM live_ink WHERE live_id = ? AND slide = ? AND cid = ? AND (who = ? OR ?)`, id, slide, str(msg.cid, 30), who, tutor ? 1 : 0);
+        else if (msg.all && tutor) rows = this.q(`SELECT id, cid FROM live_ink WHERE live_id = ? AND slide = ?`, id, slide);
+        else rows = this.q(`SELECT id, cid FROM live_ink WHERE live_id = ? AND slide = ? AND who = ?`, id, slide, who);
+        for (const r of rows) this.sql.exec(`DELETE FROM live_ink WHERE id = ?`, r.id);
+        if (rows.length) this.liveSend(id, { t: 'inkDel', slide, cids: rows.map(r => r.cid) });
+        return;
+      }
+      case 'presence': // student: which slide she is looking at, whether this tab is in front, which question of a set
+        if (tutor) return;
+        this.livePresence(id, { online: true, seen: now, slide: str(msg.slide, 40), focus: !!msg.focus, q: msg.q == null ? null : int(msg.q, 0, 99) });
+        return;
+      case 'end':
+        if (!tutor) fail(403, 'Tutor only');
+        this.liveEnd(id);
+        return;
+      default:
+        fail(400, 'Unknown message');
+    }
+  }
+
+  async webSocketMessage(ws, message) {
+    if (typeof message !== 'string' || message.length > 100000) return;
+    let msg;
+    try { msg = JSON.parse(message); } catch { return; }
+    const att = ws.deserializeAttachment();
+    if (!att) return;
+    try {
+      this.liveApply(att, msg, ws);
+      if (msg.ack) ws.send(JSON.stringify({ t: 'ack', ack: msg.ack }));
+    } catch (e) {
+      ws.send(JSON.stringify({ t: 'err', ack: msg.ack, error: e instanceof HttpError ? e.message : 'Server error' }));
+      if (!(e instanceof HttpError)) console.error(e);
+    }
+  }
+  async webSocketClose(ws, code, reason) {
+    try { ws.close(code === 1005 || code === 1006 ? 1000 : code, reason); } catch {}
+    this.liveGone(ws);
+  }
+  async webSocketError(ws) { this.liveGone(ws); }
+  liveGone(ws) {
+    const att = ws.deserializeAttachment();
+    if (!att || att.role !== 'student') return;
+    const left = this.ctx.getWebSockets(`L${att.live}:student`).filter(w => w !== ws && w.readyState === 1);
+    if (!left.length) this.livePresence(att.live, { online: false, seen: Date.now() });
   }
 
   stats(who, tz) {

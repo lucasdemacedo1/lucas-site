@@ -19,6 +19,12 @@ Everything that gets published lives in `public/`:
 - `public/SSAT/`: Upper Level SSAT home; `public/SSAT_QUANT/`, `public/SSAT_VERBAL/`, `public/SSAT_READ/` drills (same format as the ACT drills, A–E choices); `public/SSAT/writing/` timed writing-sample practice
 - `public/progress/`: a student's progress report (accuracy by section, week and skill; tests; misses). The tutor opens any student's with `?student=ID`
 - `public/tutor/`: tutor dashboard: first-time setup, add students and reset passwords, enter official test answer keys
+- `public/tutor/live/`: live class console. Pick a student and a lesson, then drive the slides on her screen: see her picks and typing as they happen,
+  reveal answers, draw on her screen (and see her scratch work), pause her screen, pop up a whiteboard or a quick A–E check, run a timer.
+  It also holds the lesson plan (timings + notes per slide) and each class's results. A student's score report (JSON) is loaded here and
+  stored on her account, never in this repo
+- `public/live/`: the student's side of a live class (`lucasdemacedo.dev/live`, signed in). `lessons.js` holds the lessons (slides, answers,
+  tutor notes); `live.js` is the shared slide renderer, pen layer and connection; graded answers count on the progress page
 - `public/study.js`: sign-in chip and answer logging used by every prep page; `public/prep/prep.css`: shared styles for the new prep pages
 - `public/act-nav.js`: shared bar on every ACT and SSAT page for switching section, level and tests, with the sign-in chip; it loads `study.js`. Add a section's path there
 - `public/apps/`: offline demos of JARVIS and the Remaining Spend dashboard (sample data, no API calls)
@@ -26,7 +32,8 @@ Everything that gets published lives in `public/`:
 - `public/404.html`: shown for any missing page
 
 Hosted as a Cloudflare Worker with static assets (`wrangler.jsonc`). Requests to `/api/*` run `src/worker.js`, which keeps
-student accounts, every logged answer, official test keys and writing samples in one SQLite-backed Durable Object (created on deploy).
+student accounts, every logged answer, official test keys, writing samples and live classes in one SQLite-backed Durable Object (created on deploy).
+Live classes use WebSockets to that object (hibernating, so an idle class costs nothing) and fall back to polling if a socket can't connect.
 The tutor account is created once at `/tutor/` with a one-time setup code; only its SHA-256 hash is in the code. Every push to `main`
 deploys automatically through Cloudflare's Git integration (deploy command `npx wrangler deploy`).
 Only `public/` is served, so `.git`, this README and the config never reach the site.

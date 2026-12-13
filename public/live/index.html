@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Live class · Test Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/prep/prep.css">
+<link rel="stylesheet" href="/live/live.css">
+<style>
+/* VOICE a classroom screen that the tutor is driving: calm, few words
+   IDEA the student's half of a shared slide deck, with a pen
+   PICTURE a thin bar on top (class, slide, timer, pen tools), the slide filling the rest of the screen
+   COLOUR the drills' white paper + editor's blue; her ink blue, the tutor's orange
+   TYPE Figtree
+   LAYOUT laptop: slide as large as the window allows at 16:10; phone: same slide, scaled down */
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:var(--paper)}
+.topbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px max(2vw,12px);background:var(--bg);border-bottom:1px solid var(--line);font-weight:600}
+.topbar .t{font-weight:800;margin-right:auto;display:flex;gap:10px;align-items:center;min-width:0}
+.topbar .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .t small{color:var(--mut);font-weight:600;white-space:nowrap}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools button,.navb button{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:700}
+.tools button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tools button.hi[aria-pressed=true]{background:#ffcc00;border-color:#e0b000;color:#111}
+.navb{display:flex;gap:6px}
+.timer{font:800 22px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:10px;background:var(--paper)}
+.timer.low{color:#b26b00}.timer.out{color:#fff;background:var(--red)}
+.dot{width:10px;height:10px;border-radius:50%;background:#fbb315;flex:none}
+.dot.live{background:#0aac23}.dot.polling{background:#0aac23;box-shadow:0 0 0 3px color-mix(in srgb,#fbb315 60%,transparent)}.dot.ended{background:var(--mut)}
+main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px max(1.5vw,8px)}
+#stageBox{width:100%}
+.msgcard{max-width:520px;background:var(--bg);border-radius:18px;padding:30px;border:1px solid var(--line);display:grid;gap:14px;text-align:center}
+.msgcard h1{font-size:34px}
+.pulse{width:14px;height:14px;border-radius:50%;background:var(--blue);margin:0 auto;animation:p 1.4s ease-in-out infinite}
+@keyframes p{50%{opacity:.25;transform:scale(.7)}}
+@media(max-width:700px){.topbar .t small{display:none}}
+</style>
+<script src="/study.js"></script>
+<script src="/live/live.js"></script>
+<script src="/live/lessons.js"></script>
+</head>
+<body>
+<div class="topbar" id="bar"><div class="t"><span id="title">Live class</span><small id="pos"></small></div><div id="studyChip"></div></div>
+<main id="main"><p class="mut">Loading…</p></main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = Live.esc;
+let conn, snap, lesson, stg, ink, myIdx = 0, curKey = null, timerT = 0;
+const resp = {};            // slide id -> her response (this page is the source of truth for her answers)
+const seen = {};            // slide key -> when she first saw it (for time per question)
+const setCur = {};          // set slide id -> question she's on
+let qStart = 0;
+
+async function boot() {
+  await Study.ready;
+  const u = Study.user;
+  if (!u) return card(`<h1>Live class</h1><p class="mut">Sign in with the username and password your tutor gave you, and you'll join the class.</p><p><button class="btn pri" type="button" id="in">Sign in</button></p>`, () => { $('in').onclick = () => Study.openLogin({ then: boot }); });
+  if (u.role === 'tutor') return card(`<h1>You're the tutor</h1><p>This is the student's screen. Run the class from the <a href="/tutor/live/">tutor console</a>; open this page signed in as the student to see what they see.</p>`);
+  waitForClass();
+}
+function card(html, then) { $('main').innerHTML = `<div class="msgcard">${html}</div>`; then && then(); }
+Study.onUser(u => { if (!u && conn) { conn.stop(); conn = null; boot(); } });
+
+async function waitForClass() {
+  let d;
+  try { d = await Study.api('/live/mine'); } catch (e) { card(`<h1>Can't reach the class</h1><p class="err">${esc(e.message)}</p><p><button class="btn" onclick="location.reload()">Try again</button></p>`); return; }
+  if (!d.live) {
+    card(`<div class="pulse"></div><h1>Hi ${esc(Study.user.name.split(' ')[0])}!</h1><p class="mut">Waiting for Lucas to start class. This page will open the lesson by itself; keep it open.</p>`);
+    setTimeout(waitForClass, 4000);
+    return;
+  }
+  join(d);
+}
+
+function join(d) {
+  lesson = window.LESSONS[d.live.lesson];
+  if (!lesson) return card(`<h1>Class is starting</h1><p class="mut">This lesson isn't on this page yet. Reload in a moment.</p>`);
+  $('title').textContent = lesson.title;
+  $('main').innerHTML = '<div id="stageBox"></div>';
+  const fitBox = () => { if (!$('stageBox')) return; const m = $('main'), cs = getComputedStyle(m); const w = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); $('stageBox').style.width = Math.max(200, Math.min(w, h * 1.6)) + 'px'; };
+  new ResizeObserver(fitBox).observe($('main')); fitBox();
+  stg = Live.stage($('stageBox'));
+  ink = new Live.Ink(stg.canvas, 'S', m => conn && conn.send(m));
+  $('bar').insertAdjacentHTML('beforeend', `<span class="timer" id="timer" hidden></span>
+    <div class="navb" id="navb" hidden><button type="button" id="prev" aria-label="Previous slide">‹</button><button type="button" id="next" aria-label="Next slide">›</button></div>
+    <div class="tools"><button type="button" data-tool="pen" aria-pressed="false">✎ Pen</button><button type="button" class="hi" data-tool="hi" aria-pressed="false">Highlight</button><button type="button" id="undo">Undo</button><button type="button" id="clr">Clear mine</button></div>
+    <span class="dot" id="dot" title="Connecting"></span>`);
+  $('bar').append($('studyChip'));
+  document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    document.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', String(on));
+    ink.setTool(on ? b.dataset.tool : null);
+  });
+  $('undo').onclick = () => ink.undo();
+  $('clr').onclick = () => ink.clear(false);
+  $('prev').onclick = () => { myIdx = Math.max(0, myIdx - 1); render(); };
+  $('next').onclick = () => { myIdx = Math.min(lesson.slides.length - 1, myIdx + 1); render(); };
+  stg.slot.addEventListener('click', onClick);
+  stg.slot.addEventListener('input', onInput);
+  applySnap(d);
+  conn = new Live.Conn(d.live.id, {
+    snapshot: applySnap,
+    msg: onMsg,
+    ended: () => {
+      clearInterval(timerT);
+      card(`<h1>Class is over</h1><p>Nice work today${Study.user ? ', ' + esc(Study.user.name.split(' ')[0]) : ''}! Your answers are saved on <a href="/progress/">your progress page</a>.</p>`);
+      // if the tutor starts another class (or restarts this one), open it
+      const was = d.live.id;
+      const look = () => Study.api('/live/mine').then(x => { if (x.live && x.live.id !== was) location.reload(); else setTimeout(look, 5000); }).catch(() => setTimeout(look, 8000));
+      setTimeout(look, 3000);
+    },
+    status: s => { if (s === 'live') setTimeout(presence, 300); const dot = $('dot'); if (dot) { dot.className = 'dot ' + s; dot.title = { live: 'Connected', polling: 'Connected (slow mode)', reconnecting: 'Reconnecting…', connecting: 'Connecting…' }[s] || s; } },
+    error: () => {}
+  });
+  conn.start().then(presence);
+  timerT = setInterval(tick, 250);
+  setInterval(presence, 20000);
+  addEventListener('focus', presence); addEventListener('blur', presence);
+  document.addEventListener('visibilitychange', presence);
+}
+
+function applySnap(d) {
+  const wasLock = snap ? snap.live.state.lock : true;
+  snap = d;
+  const st = d.live.state;
+  if (wasLock && !st.lock) myIdx = st.slide;
+  const editing = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-text]') ? curKey : null;
+  for (const k of Object.keys(resp)) if (!(k in d.resp) && k !== editing) delete resp[k];
+  for (const [k, v] of Object.entries(d.resp)) if (k !== editing) resp[k] = v;
+  ink.load(d.ink);
+  render();
+}
+function onMsg(m) {
+  if (!snap) return;
+  if (m.t === 'state') {
+    const was = snap.live.state;
+    if (was.lock && !m.state.lock) myIdx = was.slide;
+    snap.live.state = m.state;
+    render();
+  } else if (m.t === 'resp') {
+    if (m.data === null) { delete resp[m.slide]; if (m.slide.startsWith('quick:')) {} render(); }
+  } else if (m.t === 'ink') ink.add(m);
+  else if (m.t === 'inkLive') ink.liveStroke(m);
+  else if (m.t === 'inkDel') ink.del(m.cids);
+}
+
+// what she should be looking at right now
+function view() {
+  const st = snap.live.state;
+  if (st.paused) return { kind: 'pause', key: 'pause' };
+  if (st.quick) return { kind: 'quick', key: 'quick:' + st.quick.id, q: st.quick };
+  if (st.board) return { kind: 'slide', slide: { id: 'wb', type: 'board', title: 'Whiteboard' }, key: 'wb', n: 0 };
+  const i = Math.min(lesson.slides.length - 1, st.lock ? st.slide : myIdx);
+  const s = lesson.slides[i];
+  return { kind: 'slide', slide: s, i, n: i + 1, key: s.id };
+}
+
+let lastSig = '';
+function render(force) {
+  if (!snap) return;
+  const st = snap.live.state;
+  const v = view();
+  $('navb').hidden = st.lock || v.kind !== 'slide' || v.key === 'wb';
+  if (!$('navb').hidden) { $('prev').disabled = myIdx <= 0; $('next').disabled = myIdx >= lesson.slides.length - 1; }
+  $('pos').textContent = v.kind === 'slide' && v.n ? `${v.n} / ${lesson.slides.length}${st.lock ? '' : ' · you can move around'}` : '';
+  let html, inkSlide = v.key;
+  if (v.kind === 'pause') html = Live.special.pause('Lucas');
+  else if (v.kind === 'quick') html = Live.special.quick(v.q, { role: 'student' }, resp[v.key] || {});
+  else {
+    const s = v.slide, r = resp[s.id] || {};
+    const cur = setCur[s.id] || 0;
+    if (s.type === 'set') inkSlide = Live.inkKey(s, cur);
+    html = Live.render(s, { role: 'student', resp: r, revealed: !!(st.reveal || {})[s.id], baseline: snap.baseline, lesson, n: v.n, cur });
+  }
+  const sig = v.key + '|' + inkSlide + '|' + html;
+  if (sig !== lastSig || force) {
+    const focused = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-text]');
+    const sameText = focused && v.key === curKey;
+    if (!sameText) { stg.slot.innerHTML = html; lastSig = sig; }
+  }
+  if (v.key !== curKey || ink.slide !== inkSlide) {
+    curKey = v.key;
+    if (!seen[inkSlide]) seen[inkSlide] = Date.now();
+    if (v.slide && v.slide.type === 'set') qStart = Date.now();
+    presence();
+  }
+  ink.show(inkSlide);
+}
+function presence() {
+  if (!conn || !snap) return;
+  const v = view();
+  conn.send({ t: 'presence', slide: v.key, focus: document.hasFocus() && !document.hidden, q: v.slide && v.slide.type === 'set' ? (setCur[v.slide.id] || 0) : null });
+}
+function send(key, data, log) { resp[key] = data; conn.send({ t: 'resp', slide: key, data, ...(log ? { log } : {}) }); }
+
+function setTime(s) { // add the time spent on the current question of a set
+  const r = resp[s.id]; if (!r || r.submitted) return;
+  const c = setCur[s.id] || 0;
+  r.times = r.times || {}; r.times[c] = (r.times[c] || 0) + (Date.now() - qStart); qStart = Date.now();
+}
+function onClick(e) {
+  const v = view();
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const st = snap.live.state;
+  if (v.kind === 'quick') {
+    const r = { ...(resp[v.key] || {}) };
+    if (b.dataset.ch != null) { r.choice = +b.dataset.ch; send(v.key, r); }
+    if (b.dataset.act === 'submit') { if (v.q.kind === 'text') r.text = stg.slot.querySelector('[data-text]').value; r.submitted = true; send(v.key, r); }
+    if (b.dataset.act === 'edit') { r.submitted = false; send(v.key, r); }
+    return render();
+  }
+  if (v.kind !== 'slide') return;
+  const s = v.slide, key = s.id;
+  const r = { ...(resp[key] || {}) };
+  if (s.type === 'mc') {
+    if (r.final) return;
+    if (b.dataset.ch != null) { r.choice = +b.dataset.ch; r.skip = false; send(key, r); }
+    if (b.dataset.act === 'skip') { r.skip = !r.skip; if (r.skip) r.choice = null; send(key, r); }
+    if (b.dataset.act === 'submit') {
+      r.submitted = r.final = true; r.ms = Date.now() - (seen[key] || Date.now());
+      send(key, r, Live.logItems(s, r, v.n));
+    }
+  } else if (s.type === 'poll') {
+    if (r.submitted) return;
+    if (b.dataset.ch != null) { const i = +b.dataset.ch; const p = r.picks || []; r.picks = s.multi ? (p.includes(i) ? p.filter(x => x !== i) : [...p, i].sort()) : [i]; send(key, r); }
+    if (b.dataset.act === 'submit') { r.submitted = true; send(key, r); }
+  } else if (s.type === 'text') {
+    if (b.dataset.act === 'submit') { r.text = stg.slot.querySelector('[data-text]').value; r.submitted = true; send(key, r); lastSig = ''; }
+    if (b.dataset.act === 'edit') { r.submitted = false; send(key, r); lastSig = ''; }
+  } else if (s.type === 'set') {
+    if (b.dataset.q != null) { setTime(s); setCur[key] = +b.dataset.q; const rr = resp[key] || {}; rr.cur = setCur[key]; if (!rr.final) send(key, rr); return render(); }
+    if (r.final) return;
+    const c = setCur[key] || 0;
+    if (!r.started) r.started = Date.now();
+    r.answers = { ...(r.answers || {}) };
+    if (b.dataset.ch != null) { r.answers[c] = +b.dataset.ch; }
+    if (b.dataset.act === 'skip') { if (r.answers[c] === -1) delete r.answers[c]; else r.answers[c] = -1; }
+    resp[key] = r; setTime(s);
+    if (b.dataset.act === 'next') { setCur[key] = Math.min(s.qs.length - 1, c + 1); }
+    if (b.dataset.act === 'submit') {
+      const blank = s.qs.length - Object.keys(r.answers).filter(k => r.answers[k] !== -1).length;
+      if (blank && !confirm(`Submit with ${blank} question${blank === 1 ? '' : 's'} left blank?`)) return;
+      r.submitted = r.final = true;
+    }
+    r.cur = setCur[key] || 0;
+    send(key, r, r.submitted ? Live.logItems(s, r, v.n) : null);
+    presence();
+  }
+  render();
+}
+let typeT = 0;
+function onInput(e) {
+  if (!e.target.matches('[data-text]')) return;
+  const v = view();
+  const key = v.key;
+  const r = { ...(resp[key] || {}), text: e.target.value.slice(0, 4000) };
+  resp[key] = r;
+  clearTimeout(typeT);
+  typeT = setTimeout(() => send(key, r), 250);
+}
+function tick() {
+  if (!snap) return;
+  const t = snap.live.state.timer, el = $('timer');
+  if (!el) return;
+  if (!t) { el.hidden = true; return; }
+  const left = t.paused ? t.paused : t.ends - conn.now();
+  el.hidden = false;
+  el.textContent = (t.label ? t.label + ' ' : '⏱ ') + (left <= 0 ? 'Time!' : Live.clock(left)) + (t.paused ? ' (paused)' : '');
+  el.className = 'timer' + (left <= 0 ? ' out' : left < 60000 ? ' low' : '');
+}
+boot();
+})();
+</script>
+</body>
+</html>
