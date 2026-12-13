@@ -19,6 +19,11 @@ export default {
       return stub.fetch(req);
     }
     return env.ASSETS.fetch(req);
+  },
+  // daily homework reminders (see "triggers" in wrangler.jsonc); /internal/* is only reachable from here, never from the web
+  async scheduled(event, env, ctx) {
+    const stub = env.STUDY.get(env.STUDY.idFromName('main'));
+    ctx.waitUntil(stub.fetch('https://internal/internal/cron', { method: 'POST' }));
   }
 };
 
@@ -50,6 +55,12 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const fail = (status, msg) => { throw new HttpError(status, msg); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hwPath = v => { let s = str(v, 120).toLowerCase().split(/[?#]/)[0]; if (s && !s.endsWith('/')) s += '/'; return s; };
+const splitEmails = v => String(v || '').split(/[\s,;]+/).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+const emails = (v, max) => { const raw = String(v || '').trim(); if (!raw) return ''; const l = splitEmails(raw); if (!l.length) fail(400, 'That email address doesn\'t look right.'); return l.slice(0, max).join(', '); };
+const etDate = ts => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts));
+const fmtDue = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 export class StudyDB extends DurableObject {
   constructor(ctx, env) {
@@ -82,6 +93,15 @@ export class StudyDB extends DurableObject {
       `CREATE TABLE IF NOT EXISTS live_ink(id INTEGER PRIMARY KEY, live_id INTEGER, slide TEXT, cid TEXT, who TEXT, stroke TEXT, ts INTEGER)`,
       `CREATE INDEX IF NOT EXISTS live_ink_live ON live_ink(live_id, slide)`,
       `CREATE TABLE IF NOT EXISTS live_tickets(hash TEXT PRIMARY KEY, user_id INTEGER, live_id INTEGER, expires INTEGER)`
+    ]) this.sql.exec(q);
+    // added later: homework (assigned on /tutor/student/, listed on the student's /me/ page and the family page), contact emails, email log
+    for (const c of [['email', "TEXT DEFAULT ''"], ['parent_email', "TEXT DEFAULT ''"], ['mail_parents', 'INTEGER DEFAULT 1'], ['family_key', "TEXT DEFAULT ''"]])
+      if (!cols.includes(c[0])) this.sql.exec(`ALTER TABLE users ADD COLUMN ${c[0]} ${c[1]}`);
+    for (const q of [
+      `CREATE TABLE IF NOT EXISTS homework(id INTEGER PRIMARY KEY, student_id INTEGER, kind TEXT, path TEXT, tab TEXT, ref TEXT, title TEXT, note TEXT,
+        due TEXT, created INTEGER, done_at INTEGER, progress TEXT DEFAULT '{}', reminded INTEGER DEFAULT 0)`,
+      `CREATE INDEX IF NOT EXISTS homework_student ON homework(student_id, done_at)`,
+      `CREATE TABLE IF NOT EXISTS emails(id INTEGER PRIMARY KEY, ts INTEGER, student_id INTEGER, to_addr TEXT, subject TEXT, ok INTEGER, error TEXT)`
     ]) this.sql.exec(q);
     // keep idle sockets alive without waking this object
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
@@ -204,6 +224,10 @@ export class StudyDB extends DurableObject {
             str(s.source), str(a.q, 40), a.correct ? 1 : 0, str(a.chosen, 4), a.ms == null ? null : int(a.ms, 0, 36e5));
         }
       });
+      // drill pages report how far she is through the tab she's on; that moves any homework for that tab
+      const tabs = new Map();
+      for (const a of items) if (a.tab && a.of) tabs.set(str(a.tab, 80), { got: int(a.got, 0, 999), of: int(a.of, 1, 999), right: int(a.right, 0, 999) });
+      for (const [tab, pr] of tabs) this.hwDrill(me.id, str(s.source), tab, pr);
       return json({ ok: true, saved: items.length });
     }
 
@@ -214,6 +238,7 @@ export class StudyDB extends DurableObject {
       this.sql.exec(`INSERT OR IGNORE INTO sessions(id, user_id, exam, kind, source, title, started) VALUES(?, ?, ?, ?, ?, ?, ?)`,
         sid, me.id, exam(body.exam), str(body.kind, 20) || 'drill', str(body.source), str(body.title), now);
       this.sql.exec(`UPDATE sessions SET finished = ?, meta = ? WHERE id = ? AND user_id = ?`, now, JSON.stringify(body.meta || {}).slice(0, 20000), sid, me.id);
+      if (str(body.kind, 20) === 'diagnostic') this.hwDone(me.id, 'test', hwPath(body.source), { right: int((body.meta || {}).right || 0, 0, 999), total: int((body.meta || {}).total || 0, 0, 999) });
       return json({ ok: true });
     }
 
@@ -227,6 +252,8 @@ export class StudyDB extends DurableObject {
     if (p === '/api/students' && M === 'GET') {
       await this.auth(req, 'tutor');
       const rows = this.q(`SELECT u.id, u.username, u.name, u.exam, u.created, u.last_seen, u.notes, u.show_keys, u.baseline,
+          u.email, u.parent_email, u.mail_parents, u.family_key,
+          (SELECT COUNT(*) FROM homework h WHERE h.student_id = u.id AND h.done_at IS NULL) hw_open,
           (SELECT COUNT(*) FROM answers a WHERE a.user_id = u.id) n,
           (SELECT SUM(correct) FROM answers a WHERE a.user_id = u.id) c,
           (SELECT MAX(ts) FROM answers a WHERE a.user_id = u.id) last_answer,
@@ -271,12 +298,19 @@ export class StudyDB extends DurableObject {
           if (b.length > 20000) fail(400, 'That score report is too large.');
           this.sql.exec(`UPDATE users SET baseline = ? WHERE id = ?`, b, u.id);
         }
-        return json({ ok: true });
+        if (body.email != null) this.sql.exec(`UPDATE users SET email = ? WHERE id = ?`, emails(body.email, 1), u.id);
+        if (body.parentEmail != null) this.sql.exec(`UPDATE users SET parent_email = ? WHERE id = ?`, emails(body.parentEmail, 3), u.id);
+        if (body.mailParents != null) this.sql.exec(`UPDATE users SET mail_parents = ? WHERE id = ?`, body.mailParents ? 1 : 0, u.id);
+        let familyKey;
+        if (body.familyKey === 'new') { familyKey = rand(16); this.sql.exec(`UPDATE users SET family_key = ? WHERE id = ?`, familyKey, u.id); }
+        if (body.familyKey === '') { familyKey = ''; this.sql.exec(`UPDATE users SET family_key = '' WHERE id = ?`, u.id); }
+        return json({ ok: true, ...(familyKey != null ? { familyKey } : {}) });
       }
       if (!m[2] && M === 'DELETE') {
         if (url.searchParams.get('confirm') !== u.username) fail(400, 'Confirm with the username');
         this.ctx.storage.transactionSync(() => {
           for (const t of ['answers', 'sessions', 'writing', 'tokens']) this.sql.exec(`DELETE FROM ${t} WHERE user_id = ?`, u.id);
+          this.sql.exec(`DELETE FROM homework WHERE student_id = ?`, u.id);
           this.sql.exec(`DELETE FROM users WHERE id = ?`, u.id);
         });
         return json({ ok: true });
@@ -410,6 +444,7 @@ export class StudyDB extends DurableObject {
             VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`, me.id, sid, now, t.exam, sec.name.replace(/\s*\(optional\)$/, ''), g.cat, g.topic, `official:${t.id}`, `${si}.${g.n}`, g.correct ? 1 : 0, g.given);
         }
       });
+      this.hwOfficial(me.id, t.id, si, secs.length, { right, total: scoredItems.length, raw, scale });
       return json({ result: { ...meta, items: graded } });
     }
 
@@ -424,6 +459,7 @@ export class StudyDB extends DurableObject {
       const text = str(body.body, 20000);
       if (text.trim().length < 20) fail(400, 'Write a little more before saving.');
       this.sql.exec(`INSERT INTO writing(user_id, ts, exam, prompt, body, ms) VALUES(?, ?, ?, ?, ?, ?)`, me.id, Date.now(), exam(body.exam), str(body.prompt, 1000), text, int(body.ms || 0, 0, 36e5));
+      this.hwDone(me.id, 'writing', null, {});
       return json({ ok: true });
     }
     if (p === '/api/writing' && M === 'GET') {
@@ -434,6 +470,168 @@ export class StudyDB extends DurableObject {
     // ---------- live lessons ----------
     if (p.startsWith('/api/live')) return this.liveRoute(req, url, p, M, body);
 
+    // ---------- homework, email, family page ----------
+    if (p === '/internal/cron') return json(await this.cron());
+    if (p.startsWith('/api/homework') || p === '/api/family' || /^\/api\/students\/\d+\/(test-email|emails)$/.test(p)) return this.hwRoute(req, url, p, M, body);
+
+    fail(404, 'Not found');
+  }
+
+  // ======================= homework =======================
+  // kind: drill (path + tab, progress comes from the drill page), test (a diagnostic, by path), official (ref = test id, or id.section),
+  // writing (any writing sample), task (anything else; she ticks it off herself). due is a date (YYYY-MM-DD, Eastern time).
+  hwRows(uid, all) {
+    return this.q(`SELECT * FROM homework WHERE student_id = ? ${all ? '' : 'AND (done_at IS NULL OR done_at > ?)'} ORDER BY done_at IS NOT NULL, due IS NULL OR due = '', due, id`,
+      uid, ...(all ? [] : [Date.now() - 45 * 864e5])).map(h => ({ ...h, progress: JSON.parse(h.progress || '{}') }));
+  }
+  hwDrill(uid, source, tab, pr) {
+    for (const h of this.q(`SELECT id, progress FROM homework WHERE student_id = ? AND kind = 'drill' AND path = ? AND tab = ? AND done_at IS NULL`, uid, hwPath(source), tab)) {
+      const done = pr.got >= pr.of;
+      this.sql.exec(`UPDATE homework SET progress = ?, done_at = ? WHERE id = ?`, JSON.stringify(pr), done ? Date.now() : null, h.id);
+    }
+  }
+  hwDone(uid, kind, path, pr) {
+    const rows = path == null ? this.q(`SELECT id FROM homework WHERE student_id = ? AND kind = ? AND done_at IS NULL`, uid, kind)
+      : this.q(`SELECT id FROM homework WHERE student_id = ? AND kind = ? AND path = ? AND done_at IS NULL`, uid, kind, path);
+    for (const h of rows) this.sql.exec(`UPDATE homework SET done_at = ?, progress = ? WHERE id = ?`, Date.now(), JSON.stringify(pr || {}), h.id);
+  }
+  hwOfficial(uid, testId, si, nsec, res) {
+    for (const h of this.q(`SELECT * FROM homework WHERE student_id = ? AND kind = 'official' AND (ref = ? OR ref = ?) AND done_at IS NULL`, uid, String(testId), `${testId}.${si}`)) {
+      const pr = JSON.parse(h.progress || '{}');
+      pr.secs = { ...(pr.secs || {}), [si]: res };
+      const done = h.ref.includes('.') || Object.keys(pr.secs).length >= nsec;
+      this.sql.exec(`UPDATE homework SET progress = ?, done_at = ? WHERE id = ?`, JSON.stringify(pr), done ? Date.now() : null, h.id);
+    }
+  }
+
+  // ---------- email (Resend). Needs the RESEND_API_KEY secret and the MAIL_FROM variable; without them nothing is sent. ----------
+  mailReady() { return !!(this.env.RESEND_API_KEY && this.env.MAIL_FROM); }
+  async mail(studentId, to, subject, html, text) {
+    to = [...new Set(to.filter(Boolean))];
+    if (!to.length) return { ok: false, error: 'No email address on file' };
+    if (!this.mailReady()) return { ok: false, error: 'Email is not set up yet' };
+    let ok = false, error = '';
+    try {
+      const r = await fetch(this.env.RESEND_URL || 'https://api.resend.com/emails', { // RESEND_URL: only for local testing
+        method: 'POST',
+        headers: { authorization: `Bearer ${this.env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ from: this.env.MAIL_FROM, to, subject, html, text, ...(this.env.MAIL_REPLY_TO ? { reply_to: this.env.MAIL_REPLY_TO } : {}) })
+      });
+      ok = r.ok;
+      if (!ok) error = ((await r.json().catch(() => ({}))).message || `HTTP ${r.status}`).slice(0, 300);
+    } catch (e) { error = String(e.message || e).slice(0, 300); }
+    for (const a of to) this.sql.exec(`INSERT INTO emails(ts, student_id, to_addr, subject, ok, error) VALUES(?, ?, ?, ?, ?, ?)`, Date.now(), studentId, a, subject, ok ? 1 : 0, error);
+    return { ok, error, to };
+  }
+  site() { return (this.env.SITE_URL || 'https://lucasdemacedo.dev').replace(/\/$/, ''); }
+  hwEmail(stu, items, kind, parents) {
+    const first = stu.name.split(' ')[0];
+    const tutor = (this.one(`SELECT name FROM users WHERE role = 'tutor' LIMIT 1`) || {}).name || 'Your tutor';
+    const tFirst = tutor.split(' ')[0];
+    const me = parents ? (stu.family_key ? `${this.site()}/progress/?k=${stu.family_key}` : '') : `${this.site()}/me/`;
+    const lines = items.map(h => ({ t: h.title, d: h.due ? fmtDue(h.due) : '', n: h.note || '' }));
+    const subject = kind === 'remind' ? `Due today: ${items.length === 1 ? items[0].title : `${items.length} ${stu.exam} assignments`}` : `New ${stu.exam} homework from ${tFirst}`;
+    const intro = parents ? `Hello, ${tFirst} assigned ${first} this ${stu.exam} homework:` : kind === 'remind' ? `Hi ${first}, a reminder that this is due today:` : `Hi ${first}, here's your homework from ${tFirst}:`;
+    const li = lines.map(l => `<tr><td style="padding:12px 0;border-top:1px solid #e6e8ee"><div style="font-weight:600;color:#14161c">${esc(l.t)}</div>${l.d ? `<div style="color:#6a7184;font-size:14px">Due ${esc(l.d)}</div>` : ''}${l.n ? `<div style="color:#3b4150;font-size:14px;margin-top:4px">${esc(l.n)}</div>` : ''}</td></tr>`).join('');
+    const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#14161c">
+      <p style="font-size:16px;margin:0 0 12px">${esc(intro)}</p><table style="width:100%;border-collapse:collapse;font-size:16px">${li}</table>
+      ${me ? `<p style="margin:22px 0"><a href="${me}" style="display:inline-block;background:#15171d;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">${parents ? `See ${esc(first)}'s homework and progress` : 'Open my homework'}</a></p>` : ''}
+      <p style="color:#6a7184;font-size:13px;margin:0">${parents ? `Each item checks itself off as ${esc(first)} finishes it.${stu.family_key ? ' The link above is private to your family.' : ''}` : `Sign in with the username and password ${esc(tFirst)} gave you. Your work saves automatically and ${esc(tFirst)} can see it.`}</p></div>`;
+    const text = `${intro}\n\n${lines.map(l => `- ${l.t}${l.d ? ` (due ${l.d})` : ''}${l.n ? `\n  ${l.n}` : ''}`).join('\n')}${me ? `\n\n${parents ? 'Homework and progress' : 'Open your homework'}: ${me}` : ''}`;
+    return { subject, html, text };
+  }
+  async cron() { // morning reminder for homework due today (Eastern time) that isn't done yet, one email per student
+    const today = etDate(Date.now());
+    const due = this.q(`SELECT * FROM homework WHERE due = ? AND done_at IS NULL AND reminded = 0`, today);
+    const by = new Map();
+    for (const h of due) { if (!by.has(h.student_id)) by.set(h.student_id, []); by.get(h.student_id).push(h); }
+    let sent = 0;
+    for (const [sid, items] of by) {
+      const stu = this.one(`SELECT * FROM users WHERE id = ?`, sid);
+      if (!stu || !stu.email) continue;
+      const m = this.hwEmail(stu, items, 'remind');
+      const r = await this.mail(sid, [stu.email], m.subject, m.html, m.text);
+      if (r.ok) { sent++; for (const h of items) this.sql.exec(`UPDATE homework SET reminded = 1 WHERE id = ?`, h.id); }
+    }
+    return { ok: true, today, due: due.length, sent };
+  }
+
+  async hwRoute(req, url, p, M, body) {
+    let m;
+    // the family page: anyone with the link can see homework and progress (read only); the tutor can turn the link off
+    if (p === '/api/family' && M === 'GET') {
+      const k = str(url.searchParams.get('k'), 64);
+      const stu = /^[0-9a-f]{32}$/.test(k) && this.one(`SELECT * FROM users WHERE role = 'student' AND family_key = ?`, k);
+      if (!stu) fail(404, 'This link was turned off or is wrong. Ask the tutor for a new one.');
+      const stats = this.stats(stu, int(url.searchParams.get('tz') || 0, -900, 900));
+      stats.misses = []; // keep the parent view to progress, not individual questions
+      const classes = this.q(`SELECT l.id, l.title, l.created, l.ended, (SELECT COUNT(*) FROM answers a WHERE a.user_id = l.student_id AND a.sid = 'live' || l.id) n,
+        (SELECT SUM(correct) FROM answers a WHERE a.user_id = l.student_id AND a.sid = 'live' || l.id) c FROM live l WHERE l.student_id = ? ORDER BY l.id DESC LIMIT 20`, stu.id);
+      const tutor = (this.one(`SELECT name FROM users WHERE role = 'tutor' LIMIT 1`) || {}).name || '';
+      return json({ ...stats, homework: this.hwRows(stu.id, false), classes, tutor, family: true });
+    }
+
+    const me = await this.auth(req);
+    const tutor = me.role === 'tutor';
+    if ((m = p.match(/^\/api\/students\/(\d+)\/(test-email|emails)$/))) {
+      if (!tutor) fail(403, 'Tutor only');
+      const stu = this.one(`SELECT * FROM users WHERE id = ? AND role = 'student'`, +m[1]);
+      if (!stu) fail(404, 'No such student');
+      if (m[2] === 'emails') return json({ ready: this.mailReady(), emails: this.q(`SELECT ts, to_addr, subject, ok, error FROM emails WHERE student_id = ? ORDER BY id DESC LIMIT 30`, stu.id) });
+      const to = M === 'POST' && body.to === 'parents' ? splitEmails(stu.parent_email) : [stu.email];
+      const r = await this.mail(stu.id, to, `Test email from ${me.name.split(' ')[0]}'s tutoring site`,
+        `<p style="font-family:sans-serif">This is a test. Homework emails for ${esc(stu.name.split(' ')[0])} will come from this address.</p>`, 'This is a test.');
+      return json(r);
+    }
+    if (p === '/api/homework' && M === 'GET') {
+      const uid = tutor ? int(url.searchParams.get('student') || 0, 0, 1e12) : me.id;
+      if (tutor && !this.one(`SELECT id FROM users WHERE id = ? AND role = 'student'`, uid)) fail(404, 'No such student');
+      return json({ homework: this.hwRows(uid, tutor && url.searchParams.get('all') === '1'), mail: tutor ? this.mailReady() : undefined });
+    }
+    if (p === '/api/homework' && M === 'POST') {
+      if (!tutor) fail(403, 'Tutor only');
+      const stu = this.one(`SELECT * FROM users WHERE id = ? AND role = 'student'`, int(body.student, 0, 1e12));
+      if (!stu) fail(404, 'Pick a student');
+      const items = (Array.isArray(body.items) ? body.items : []).slice(0, 30);
+      if (!items.length) fail(400, 'Pick at least one thing to assign');
+      const now = Date.now(), made = [];
+      for (const it of items) {
+        const kind = ['drill', 'test', 'official', 'writing', 'task'].includes(it.kind) ? it.kind : 'task';
+        const title = str(it.title, 160).trim();
+        if (!title) fail(400, 'Every assignment needs a title');
+        const due = /^\d{4}-\d{2}-\d{2}$/.test(str(it.due, 10)) ? str(it.due, 10) : '';
+        this.sql.exec(`INSERT INTO homework(student_id, kind, path, tab, ref, title, note, due, created) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          stu.id, kind, kind === 'task' ? (/^(https?:\/\/|\/)/.test(str(it.path, 300)) ? str(it.path, 300) : '') : it.path ? hwPath(it.path) : '', str(it.tab, 80), str(it.ref, 40), title, str(it.note, 1000), due, now);
+        made.push(this.one(`SELECT * FROM homework WHERE id = last_insert_rowid()`));
+      }
+      let mailed = null;
+      if (body.notify) {
+        const e = this.hwEmail(stu, made, 'new');
+        mailed = await this.mail(stu.id, [stu.email], e.subject, e.html, e.text);
+        const pe = stu.mail_parents ? splitEmails(stu.parent_email) : [];
+        if (pe.length) { // parents get their own copy, pointing to the family page instead of her sign-in
+          const f = this.hwEmail(stu, made, 'new', true);
+          const r = await this.mail(stu.id, pe, `${stu.name.split(' ')[0]}'s ${stu.exam} homework`, f.html, f.text);
+          mailed = { ok: mailed.ok && r.ok, error: [mailed.error, r.error].filter(Boolean).join('; '), to: [...(mailed.to || []), ...(r.to || [])] };
+        }
+      }
+      return json({ ok: true, created: made.length, mailed });
+    }
+    if ((m = p.match(/^\/api\/homework\/(\d+)$/))) {
+      const h = this.one(`SELECT * FROM homework WHERE id = ?`, +m[1]);
+      if (!h || (!tutor && h.student_id !== me.id)) fail(404, 'No such assignment');
+      if (M === 'DELETE') { if (!tutor) fail(403, 'Tutor only'); this.sql.exec(`DELETE FROM homework WHERE id = ?`, h.id); return json({ ok: true }); }
+      if (M === 'POST') {
+        if (!tutor && h.kind !== 'task') fail(403, 'This one checks itself off when you finish it.');
+        if (body.done != null) this.sql.exec(`UPDATE homework SET done_at = ? WHERE id = ?`, body.done ? Date.now() : null, h.id);
+        if (tutor) {
+          if (body.title != null) this.sql.exec(`UPDATE homework SET title = ? WHERE id = ?`, str(body.title, 160).trim() || h.title, h.id);
+          if (body.note != null) this.sql.exec(`UPDATE homework SET note = ? WHERE id = ?`, str(body.note, 1000), h.id);
+          if (body.due != null) this.sql.exec(`UPDATE homework SET due = ?, reminded = 0 WHERE id = ?`, /^\d{4}-\d{2}-\d{2}$/.test(str(body.due, 10)) ? str(body.due, 10) : '', h.id);
+        }
+        return json({ ok: true });
+      }
+    }
     fail(404, 'Not found');
   }
 

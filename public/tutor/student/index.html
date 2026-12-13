@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Student · Tutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/prep/prep.css">
+<style>
+/* VOICE a tutor's own back office: quick, factual
+   IDEA one student's folder: what's assigned, how to reach them, what their family can see
+   PICTURE assign panel (pick drill tabs like chips, a due date, a note, email her), the homework list with live progress, contact + family link on the side
+   COLOUR the drills' white paper + editor's blue
+   TYPE Figtree
+   LAYOUT laptop: homework wide on the left, contact and family on the right; phone: stacks */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px max(5vw,16px);max-width:calc(1240px + 10vw)}
+.top a.h{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:inherit;font-weight:600}
+.top #studyChip{margin-left:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:20px;align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;color:inherit;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips button .done{font-weight:400;opacity:.75;font-size:12px;margin-left:4px}
+.grp{display:grid;gap:6px}
+.grp h3{margin:0;font-size:14px;color:var(--mut)}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+.hw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.hw .meta{font-size:14px;color:var(--mut)}
+.hw .late{color:var(--red);font-weight:600}.hw .today{color:#b26b00;font-weight:600}
+.hw .bar{height:6px;border-radius:999px;background:var(--line);max-width:280px;margin-top:6px;overflow:hidden}.hw .bar i{display:block;height:100%;background:var(--blue)}
+.hw .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.hw .acts .btn,.hw .acts input{min-height:36px;padding:4px 10px;font-size:13px}
+.hw.done .t{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--line)}
+.linkbox{display:flex;gap:6px}.linkbox input{flex:1;min-width:0;font:13px ui-monospace,Menlo,monospace}
+.log{font-size:13px}
+@media(max-width:900px){.cols,.row3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script src="/study.js"></script>
+<script src="/prep/homework.js"></script>
+<script src="/live/lessons.js"></script>
+</head>
+<body>
+<div class="top"><div class="wrap"><a class="h" href="/tutor/">Dashboard</a><a class="h" id="liveLink" href="/tutor/live/">Live class</a><a class="h" id="progLink" href="/progress/">Progress</a><div id="studyChip"></div></div></div>
+<header class="band"><div class="wrap"><h1 id="title">Student</h1><p class="sub" id="sub"></p></div></header>
+<main class="band"><div class="wrap" id="main"><p class="mut">Loading…</p></div></main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = HW.esc;
+const id = +new URLSearchParams(location.search).get('id');
+let stu = null, hw = [], mailReady = false, tests = [], picked = new Map(), showDone = false;
+const key = it => `${it.kind}|${it.path || ''}|${it.tab || ''}|${it.ref || ''}`;
+
+async function load() {
+  await Study.ready;
+  if (!Study.user || Study.user.role !== 'tutor') { $('main').innerHTML = `<div class="card stack"><p>Sign in as the tutor.</p><div><button class="btn pri" id="in">Sign in</button></div></div>`; $('in').onclick = () => Study.openLogin({ then: load }); return; }
+  const [s, h, t] = await Promise.all([Study.api('/students'), Study.api(`/homework?student=${id}&all=1`), Study.api('/tests').catch(() => ({ tests: [] }))]);
+  stu = s.students.find(x => x.id === id);
+  if (!stu) { $('main').innerHTML = '<p class="err">No such student. <a href="/tutor/">Back to the dashboard</a></p>'; return; }
+  hw = h.homework; mailReady = h.mail; tests = t.tests.filter(x => x.exam === stu.exam);
+  $('title').textContent = stu.name;
+  $('sub').textContent = `${stu.exam} · signs in as ${stu.username}`;
+  $('liveLink').href = `/tutor/live/?student=${id}`; $('progLink').href = `/progress/?student=${id}`;
+  document.title = `${stu.name} · Tutor`;
+  render();
+}
+
+function catalog() {
+  const groups = [...(HW.CATALOG[stu.exam] || [])];
+  if (tests.length) groups.push({ group: 'Official practice tests', items: tests.flatMap(t => [{ kind: 'official', ref: String(t.id), title: `${t.name} (all sections)` }, ...t.sections.map((sec, i) => ({ kind: 'official', ref: `${t.id}.${i}`, title: `${t.name}: ${sec.name}` }))]) });
+  return groups;
+}
+function presets() { return Object.values(window.LESSONS || {}).filter(l => l.exam === stu.exam && l.homework); }
+function render() {
+  const first = stu.name.split(' ')[0];
+  const doneKeys = new Set(hw.filter(h => h.done_at).map(key));
+  const openKeys = new Set(hw.filter(h => !h.done_at).map(key));
+  const def = HW.addDays(HW.today(), 3);
+  $('main').innerHTML = `<div class="cols"><div class="stack">
+    <section class="card stack"><h2 style="margin:0">Assign homework</h2>
+      ${presets().length ? `<div class="chips">${presets().map(l => `<button type="button" class="btn" data-preset="${l.id}">Homework from ${esc(l.title.split('·')[0].trim())}</button>`).join('')}</div>` : ''}
+      ${catalog().map((g, gi) => `<div class="grp"><h3>${esc(g.group)}</h3><div class="chips">${g.items.map((it, ii) => `<button type="button" data-g="${gi}" data-i="${ii}" aria-pressed="${picked.has(key(it))}">${esc(it.tab || it.title)}${openKeys.has(key(it)) ? '<span class="done">assigned</span>' : doneKeys.has(key(it)) ? '<span class="done">done before</span>' : ''}</button>`).join('')}</div></div>`).join('')}
+      <div class="grp"><h3>Something else</h3><div class="row3"><input class="f" id="cTitle" placeholder="Task, for example: Read chapter 3 of the vocab book"><input class="f" id="cLink" placeholder="Link (optional)"></div></div>
+      <div class="row3"><label class="f">Due<input class="f" type="date" id="due" value="${def}"></label><label class="f">Note for ${esc(first)} (optional)<input class="f" id="note" placeholder="For example: use plug-in on any you get stuck on"></label></div>
+      <label class="check" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="notify" ${stu.email && mailReady ? 'checked' : 'disabled'}> Email ${esc(first)}${stu.parent_email && stu.mail_parents ? ' and her parents' : ''} about it</label>
+      ${!mailReady ? '<p class="small mut" style="margin:0">Email isn\'t set up on the site yet, so nothing will be sent. She\'ll still see it on her page.</p>' : !stu.email ? `<p class="small mut" style="margin:0">Add ${esc(first)}'s email on the right to send her homework emails.</p>` : ''}
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn pri" type="button" id="assign">Assign</button><span id="aMsg" class="small"></span></div>
+    </section>
+    <section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Homework</h2><label class="small"><input type="checkbox" id="showDone" ${showDone ? 'checked' : ''}> Show done</label></div>
+      ${list()}</section></div>
+    <div class="stack">
+    <section class="card stack"><h2 style="margin:0">Contact</h2>
+      <label class="f">${esc(first)}'s email<input class="f" type="email" id="email" value="${esc(stu.email || '')}" placeholder="name@example.com"></label>
+      <label class="f">Parents' emails (optional, up to 3)<input class="f" id="pemail" value="${esc(stu.parent_email || '')}" placeholder="parent@example.com, other@example.com"></label>
+      <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mailParents" ${stu.mail_parents ? 'checked' : ''}> Send homework emails to parents too</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" type="button" id="saveContact">Save</button><button class="btn" type="button" id="testMail" ${stu.email && mailReady ? '' : 'disabled'}>Send a test email</button><span id="cMsg" class="small"></span></div>
+      <p class="small mut" style="margin:0">${mailReady ? `She also gets a reminder the morning homework is due, if it isn't done.` : 'Email isn\'t set up on the site yet. Addresses are saved and start working once it is.'}</p>
+      <details><summary class="small">Emails sent</summary><div id="mailLog" class="log mut">Loading…</div></details>
+    </section>
+    <section class="card stack"><h2 style="margin:0">Family page</h2>
+      <p class="small mut" style="margin:0">A read-only page with ${esc(first)}'s homework, classes and progress. Anyone with the link can open it, without signing in.</p>
+      ${stu.family_key ? `<div class="linkbox"><input class="f" readonly id="famLink" value="${esc(location.origin)}/progress/?k=${esc(stu.family_key)}"><button class="btn" type="button" id="copyFam">Copy</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/progress/?k=${esc(stu.family_key)}" target="_blank" rel="noopener">Open it</a><button class="btn" type="button" id="newFam">New link</button><button class="btn danger" type="button" id="offFam">Turn off</button></div>
+        <p class="small mut" style="margin:0">"New link" stops the old one from working.</p>`
+        : `<div><button class="btn pri" type="button" id="makeFam">Create a family link</button></div>`}
+    </section></div></div>`;
+  wire();
+  Study.api(`/students/${id}/emails`).then(d => { $('mailLog').innerHTML = d.emails.length ? d.emails.map(e => `<div>${new Date(e.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${esc(e.to_addr)} · ${esc(e.subject)} ${e.ok ? '<span class="ok">sent</span>' : `<span class="err">not sent: ${esc(e.error)}</span>`}</div>`).join('') : 'None yet.'; }).catch(() => {});
+}
+function list() {
+  const rows = hw.filter(h => showDone || !h.done_at);
+  if (!rows.length) return `<p class="mut">${hw.length ? 'Everything assigned is done.' : 'Nothing assigned yet.'}</p>`;
+  return rows.map(h => {
+    const d = HW.due(h), pr = HW.progress(h);
+    return `<div class="hw${h.done_at ? ' done' : ''}"><div><div class="t"><b>${esc(h.title)}</b></div><div class="meta"><span class="${d.k}">${esc(d.t)}</span>${pr ? ` · ${esc(pr.text)}` : ''}${h.kind === 'task' ? ' · she checks this off' : ''}</div>
+      ${h.note ? `<div class="small">${esc(h.note)}</div>` : ''}${pr && pr.of && !h.done_at ? `<div class="bar"><i style="width:${Math.round(100 * pr.got / pr.of)}%"></i></div>` : ''}</div>
+      <div class="acts"><input class="f" type="date" value="${esc(h.due || '')}" data-due="${h.id}" aria-label="Due date"><button class="btn" type="button" data-toggle="${h.id}">${h.done_at ? 'Reopen' : 'Mark done'}</button><button class="btn danger" type="button" data-del="${h.id}">Remove</button></div></div>`;
+  }).join('');
+}
+function wire() {
+  const cat = catalog();
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const it = cat[+b.dataset.g].items[+b.dataset.i]; const k = key(it); picked.has(k) ? picked.delete(k) : picked.set(k, it); b.setAttribute('aria-pressed', String(picked.has(k))); });
+  document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+    const L = window.LESSONS[b.dataset.preset];
+    for (const p of L.homework) { const it = cat.flatMap(g => g.items).find(x => x.kind === p.kind && (x.path || '') === (p.path || '') && (x.tab || '') === (p.tab || '')); if (it) picked.set(key(it), it); }
+    if (L.homeworkNote && !$('note').value) $('note').value = L.homeworkNote;
+    render();
+  });
+  $('assign').onclick = assign;
+  $('showDone').onchange = e => { showDone = e.target.checked; render(); };
+  $('saveContact').onclick = async () => {
+    try { await Study.api(`/students/${id}`, { method: 'POST', body: { email: $('email').value, parentEmail: $('pemail').value, mailParents: $('mailParents').checked } });
+      Object.assign(stu, { email: $('email').value.trim(), parent_email: $('pemail').value.trim(), mail_parents: $('mailParents').checked ? 1 : 0 }); render(); $('cMsg').className = 'small ok'; $('cMsg').textContent = 'Saved'; }
+    catch (x) { $('cMsg').className = 'small err'; $('cMsg').textContent = x.message; }
+  };
+  $('testMail').onclick = async () => { $('cMsg').textContent = 'Sending…'; const r = await Study.api(`/students/${id}/test-email`, { method: 'POST', body: {} }).catch(x => ({ error: x.message })); $('cMsg').className = 'small ' + (r.ok ? 'ok' : 'err'); $('cMsg').textContent = r.ok ? `Sent to ${r.to.join(', ')}` : r.error; };
+  const fam = async v => { const r = await Study.api(`/students/${id}`, { method: 'POST', body: { familyKey: v } }); stu.family_key = r.familyKey; render(); };
+  if ($('makeFam')) $('makeFam').onclick = () => fam('new');
+  if ($('newFam')) $('newFam').onclick = () => { if (confirm('Make a new link? The old link will stop working.')) fam('new'); };
+  if ($('offFam')) $('offFam').onclick = () => { if (confirm('Turn off the family link? Anyone using it will lose access.')) fam(''); };
+  if ($('copyFam')) $('copyFam').onclick = async () => { try { await navigator.clipboard.writeText($('famLink').value); $('copyFam').textContent = 'Copied'; } catch { $('famLink').select(); } };
+  document.querySelectorAll('[data-due]').forEach(i => i.onchange = async () => { await Study.api(`/homework/${i.dataset.due}`, { method: 'POST', body: { due: i.value } }); reload(); });
+  document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => { const h = hw.find(x => x.id === +b.dataset.toggle); await Study.api(`/homework/${h.id}`, { method: 'POST', body: { done: !h.done_at } }); reload(); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Remove this assignment?')) return; await Study.api(`/homework/${b.dataset.del}`, { method: 'DELETE' }); reload(); });
+}
+async function reload() { const h = await Study.api(`/homework?student=${id}&all=1`); hw = h.homework; render(); }
+async function assign() {
+  const items = [...picked.values()].map(it => ({ ...it }));
+  const ct = $('cTitle').value.trim();
+  if (ct) items.push({ kind: 'task', title: ct, path: $('cLink').value.trim() });
+  const msg = $('aMsg');
+  if (!items.length) { msg.className = 'small err'; msg.textContent = 'Pick something to assign first.'; return; }
+  for (const it of items) { it.due = $('due').value; it.note = $('note').value.trim(); }
+  try {
+    const r = await Study.api('/homework', { method: 'POST', body: { student: id, items, notify: $('notify').checked } });
+    picked.clear();
+    await reload();
+    const m = $('aMsg');
+    m.className = 'small ' + (r.mailed && !r.mailed.ok ? 'err' : 'ok');
+    m.textContent = `Assigned ${r.created}.` + (r.mailed ? (r.mailed.ok ? ` Emailed ${r.mailed.to.join(', ')}.` : ` Email not sent: ${r.mailed.error}.`) : '');
+  } catch (x) { msg.className = 'small err'; msg.textContent = x.message; }
+}
+load();
+})();
+</script>
+</body>
+</html>

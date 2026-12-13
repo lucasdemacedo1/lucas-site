@@ -23,6 +23,12 @@ Everything that gets published lives in `public/`:
   reveal answers, draw on her screen (and see her scratch work), pause her screen, pop up a whiteboard or a quick A–E check, run a timer.
   It also holds the lesson plan (timings + notes per slide) and each class's results. A student's score report (JSON) is loaded here and
   stored on her account, never in this repo
+- `public/tutor/student/`: one student's folder: assign homework (drill tabs, the diagnostic, official tests, writing, or any task, with a due date
+  and a note), see it check itself off as she works, her and her parents' emails, and the family link
+- `public/me/`: the student's own page (the "My work" chip): her to-do list, a join button when class is on, practice links for her exam only
+- `public/progress/?k=…`: the family page: homework, classes and progress, read only, no sign-in. The tutor makes or turns off the link
+- Email: homework emails and a morning reminder on the due date go out through Resend. Set the `RESEND_API_KEY` secret once
+  (`npx wrangler secret put RESEND_API_KEY`) and verify the sending domain in Resend; `MAIL_FROM` is in `wrangler.jsonc`. Without the key nothing is emailed
 - `public/live/`: the student's side of a live class (`lucasdemacedo.dev/live`, signed in). `lessons.js` holds the lessons (slides, answers,
   tutor notes); `live.js` is the shared slide renderer, pen layer and connection; graded answers count on the progress page
 - `public/study.js`: sign-in chip and answer logging used by every prep page; `public/prep/prep.css`: shared styles for the new prep pages

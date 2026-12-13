@@ -126,7 +126,7 @@ function join(d) {
     ended: () => {
       clearInterval(timerT);
       document.querySelector('.dockwrap')?.remove();
-      card(`<h1>Class is over</h1><p>Nice work today${Study.user ? ', ' + esc(Study.user.name.split(' ')[0]) : ''}! Your answers are saved on <a href="/progress/">your progress page</a>.</p>`);
+      card(`<h1>Class is over</h1><p>Nice work today${Study.user ? ', ' + esc(Study.user.name.split(' ')[0]) : ''}! Your homework is on <a href="/me/">your page</a>.</p>`);
       // if the tutor starts another class (or restarts this one), open it
       const was = d.live.id;
       const look = () => Study.api('/live/mine').then(x => { if (x.live && x.live.id !== was) location.reload(); else setTimeout(look, 5000); }).catch(() => setTimeout(look, 8000));
