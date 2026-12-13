@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Live class · Tutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/prep/prep.css">
+<link rel="stylesheet" href="/live/live.css">
+<style>
+/* VOICE a teacher's control desk: terse labels, status at a glance
+   IDEA the presenter view of a slide deck, crossed with a window onto the student's screen
+   PICTURE left: the run of show; middle: her screen, live, with your pen; right: what she's doing, the answer controls, your notes
+   COLOUR the drills' white paper + editor's blue; her ink blue, yours orange; status green/amber/red always with a word
+   TYPE Figtree
+   LAYOUT laptop: three columns that fill the window; narrower: slide list moves under, notes under the screen */
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+.top{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px max(1.5vw,12px);border-bottom:1px solid var(--line);background:var(--bg)}
+.top a.h,.top button.h{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:inherit;font-weight:600;background:transparent}
+.top .who{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+.top #studyChip{margin-left:auto}
+.top .tabs button{min-height:40px}
+.dot{width:10px;height:10px;border-radius:50%;background:#fbb315;flex:none;display:inline-block}
+.dot.live,.dot.on{background:#0aac23}.dot.polling{background:#0aac23;box-shadow:0 0 0 3px color-mix(in srgb,#fbb315 60%,transparent)}.dot.off,.dot.ended{background:var(--red)}
+#app{flex:1;min-height:0}
+.desk{display:grid;grid-template-columns:230px minmax(0,1fr) 360px;height:100%;min-height:0}
+.list{border-right:1px solid var(--line);overflow:auto;padding:8px}
+.list button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;text-align:left;padding:7px 8px;border-radius:10px;border:1.5px solid transparent;background:transparent;font-size:14px;line-height:1.25}
+.list button:hover{border-color:var(--line)}
+.list button.cur{background:var(--paper);border-color:var(--blue)}
+.list button .n{font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.list button .s{font-size:12px;font-weight:800;white-space:nowrap}
+.list button.opt .ttl::after{content:" · optional";color:var(--mut);font-size:12px}
+.list .her{outline:2px dashed var(--blue);outline-offset:-2px}
+.s.y{color:var(--green)}.s.x{color:var(--red)}.s.w{color:var(--mut)}
+.center{display:flex;flex-direction:column;min-height:0;padding:10px 14px;gap:10px;background:var(--paper)}
+.toolrow,.navrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.toolrow .lbl{font-weight:800;margin-right:auto;display:flex;gap:8px;align-items:center}
+.center button.b{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
+.center button.b[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.center button.b.hi[aria-pressed=true]{background:#ffcc00;border-color:#e0b000;color:#111}
+.center button.b.big{min-height:46px;padding:8px 22px;font-size:17px}
+.center button.b.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.center button.b.warn[aria-pressed=true]{background:#fbb315;border-color:#e0a000;color:#111}
+.center button.b:disabled{opacity:.45}
+.stagewrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#stageBox{width:100%}
+.pop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.pop input,.pop select{min-height:38px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg)}
+.pop input[type=number]{width:70px}
+.clock{font:800 20px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;padding:0 6px}
+.side{border-left:1px solid var(--line);overflow:auto;padding:12px;display:grid;gap:12px;align-content:start}
+.box{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.box h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.box .row{display:flex;flex-wrap:wrap;gap:6px}
+.box .btn{min-height:38px;padding:6px 14px;font-size:14px}
+.notes{font-size:15px;line-height:1.5}
+.notes ul{margin:6px 0;padding-left:1.2em}
+.em{font-size:18px;font-weight:700}
+.herText{white-space:pre-wrap;background:var(--paper);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+table.mini{width:100%;border-collapse:collapse;font-size:14px}
+table.mini th{font-size:12px;text-transform:uppercase;color:var(--mut);text-align:left;padding:4px}
+table.mini td{padding:5px 4px;border-top:1px solid var(--line)}
+.warnline{color:#b26b00;font-weight:700}
+.setup{max-width:1100px;margin:0 auto;padding:24px max(3vw,16px);display:grid;gap:20px}
+.plan{max-width:1100px;margin:0 auto;padding:24px max(3vw,16px)}
+.plan table{width:100%;border-collapse:collapse}
+.plan td,.plan th{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.plan th{font-size:13px;text-transform:uppercase;color:var(--mut)}
+.plan td.t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
+.plan .ty{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--blue)}
+.plan tr.opt td{background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.scorebox textarea{min-height:90px;font:13px ui-monospace,Menlo,monospace}
+.scoreline{display:flex;flex-wrap:wrap;gap:6px 14px}
+@media(max-width:1200px){.desk{grid-template-columns:minmax(0,1fr) 330px;height:auto}.list{grid-column:1/-1;border-right:0;border-top:1px solid var(--line);order:3;display:flex;flex-wrap:wrap;gap:4px}.list button{width:auto}}
+@media(max-width:860px){.desk{grid-template-columns:minmax(0,1fr)}.side{border-left:0}}
+@media print{.top,.noprint{display:none!important}body{display:block}.plan{padding:0}}
+</style>
+<script src="/study.js"></script>
+<script src="/live/live.js"></script>
+<script src="/live/lessons.js"></script>
+</head>
+<body>
+<div class="top"><a class="h" href="/tutor/">← Dashboard</a><span class="who" id="who">Live class</span>
+  <div class="tabs" role="tablist" id="tabs"><button type="button" data-tab="class" aria-selected="true">Class</button><button type="button" data-tab="plan" aria-selected="false">Lesson plan</button><button type="button" data-tab="results" aria-selected="false">Results</button></div>
+  <span id="conn" class="small mut"></span><button type="button" class="h" id="endBtn" hidden>End class</button><div id="studyChip"></div></div>
+<div id="app"><p class="mut" style="padding:20px">Loading…</p></div>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = Live.esc, LET = Live.LET;
+const LESSONS = window.LESSONS;
+let students = [], tab = 'class', conn = null, snap = null, lesson = null, stg = null, ink = null, ended = false;
+let pick = { student: +(new URLSearchParams(location.search).get('student') || 0) || null, lesson: Object.keys(LESSONS)[0] };
+const ago = ts => { if (!ts) return 'never'; const s = (Date.now() - ts) / 1000; return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
+const fmtDate = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+async function boot() {
+  await Study.ready;
+  const u = Study.user;
+  if (!u || u.role !== 'tutor') { $('app').innerHTML = `<div class="setup"><div class="card stack"><h2>Tutor sign-in</h2><p class="mut">Sign in as the tutor to run a live class.</p><div><button class="btn pri" type="button" id="goIn">Sign in</button></div></div></div>`; $('goIn').onclick = () => Study.openLogin({ then: boot }); return; }
+  students = (await Study.api('/students')).students;
+  const cls = +(new URLSearchParams(location.search).get('class') || 0);
+  if (cls) return openClass(await Study.api(`/live/${cls}`));
+  setupView();
+}
+Study.onUser(u => { if (!u) location.reload(); });
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  tab = b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  show();
+});
+function show() {
+  if (tab === 'plan') { $('app').innerHTML = planHTML(lesson || LESSONS[pick.lesson]); return; }
+  if (tab === 'results') { $('app').innerHTML = resultsHTML(); return; }
+  if (snap && !ended) { deskView(); } else if (snap && ended) { tab = 'results'; document.querySelector('[data-tab=results]').click(); } else setupView();
+}
+
+// ---------------- before class ----------------
+function baselineOf(s) { try { return s && s.baseline ? JSON.parse(s.baseline) : null; } catch { return null; } }
+function scoreSummary(b) {
+  if (!b || !b.sections) return '<span class="mut">No score report loaded</span>';
+  return `<span class="scoreline">${b.total ? `<b>Total ${b.total.score}</b> <span class="mut">(${Live.ord(b.total.pct)} pct)</span>` : ''}${b.sections.map(x => `<span>${esc(x.name)} <b>${x.score}</b> <span class="mut">${Live.ord(x.pct)}</span></span>`).join('')}</span>`;
+}
+async function setupView() {
+  ended = false;
+  $('endBtn').hidden = true; $('conn').textContent = ''; $('who').textContent = 'Live class';
+  const sorted = [...students].sort((a, b) => (b.exam === 'SSAT') - (a.exam === 'SSAT') || a.name.localeCompare(b.name));
+  if (!pick.student && sorted[0]) pick.student = sorted[0].id;
+  const st = students.find(s => s.id === pick.student);
+  const L = LESSONS[pick.lesson];
+  $('app').innerHTML = `<div class="setup">
+    <section class="card stack"><h2 style="margin:0">Start a class</h2>
+      ${students.length ? '' : '<div class="empty">No students yet. <a href="/tutor/">Add her on the dashboard</a> first (choose SSAT), then come back.</div>'}
+      <div class="grid2"><label class="f">Student<select class="f" id="selStu">${sorted.map(s => `<option value="${s.id}"${s.id === pick.student ? ' selected' : ''}>${esc(s.name)} (${esc(s.exam)})</option>`).join('')}</select></label>
+      <label class="f">Lesson<select class="f" id="selLes">${Object.values(LESSONS).map(l => `<option value="${l.id}"${l.id === pick.lesson ? ' selected' : ''}>${esc(l.title)}</option>`).join('')}</select></label></div>
+      <p class="mut" style="margin:0">${esc(L.summary)} <a href="#" id="seePlan">See the lesson plan</a></p>
+      <div id="openNote"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="btn pri" type="button" id="startBtn"${st ? '' : ' disabled'}>Start class</button><span id="startMsg" class="err"></span></div>
+      <div class="panel small">She opens <b>${esc(location.host)}/live</b> and signs in${st ? ` as <b>${esc(st.username)}</b>` : ''}. The class appears on her screen as soon as you start it. <button class="btn" type="button" id="copyLink" style="min-height:34px;padding:4px 12px;margin-left:6px">Copy link</button></div>
+    </section>
+    <section class="card stack scorebox"><h2 style="margin:0">Score report</h2>
+      <p class="mut" style="margin:0">The score slides in the lesson read this. Only you and ${st ? esc(st.name.split(' ')[0]) : 'the student'} can see it.</p>
+      <div id="scoreNow">${scoreSummary(baselineOf(st))}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label class="btn" style="cursor:pointer">Load from a file (.json)<input type="file" id="bFile" accept=".json,application/json" hidden></label>
+        <button class="btn" type="button" id="bPasteBtn">Paste it instead</button>${baselineOf(st) ? '<button class="btn danger" type="button" id="bDel">Remove</button>' : ''}<span id="bMsg" class="small"></span></div>
+      <div id="bPaste" hidden><textarea class="f" id="bText" style="width:100%" placeholder='{"sections":[…]}'></textarea><button class="btn pri" type="button" id="bSave" style="margin-top:8px">Save score report</button></div>
+    </section>
+    <section class="card stack"><h2 style="margin:0">Past classes</h2><div id="past" class="mut">Loading…</div></section></div>`;
+  $('selStu').onchange = e => { pick.student = +e.target.value; setupView(); };
+  $('selLes').onchange = e => { pick.lesson = e.target.value; setupView(); };
+  $('seePlan').onclick = e => { e.preventDefault(); document.querySelector('[data-tab=plan]').click(); };
+  $('copyLink').onclick = async () => { const t = `${location.origin}/live/`; try { await navigator.clipboard.writeText(t); $('copyLink').textContent = 'Copied'; } catch { prompt('Copy this:', t); } };
+  $('startBtn').onclick = () => start(false);
+  $('bPasteBtn').onclick = () => { $('bPaste').hidden = !$('bPaste').hidden; };
+  $('bFile').onchange = async e => { const f = e.target.files[0]; if (f) saveBaseline(await f.text()); e.target.value = ''; };
+  $('bSave').onclick = () => saveBaseline($('bText').value);
+  if ($('bDel')) $('bDel').onclick = async () => { if (!confirm('Remove the score report?')) return; await Study.api(`/students/${st.id}`, { method: 'POST', body: { baseline: '' } }); st.baseline = ''; setupView(); };
+  if (!st) { $('past').textContent = ''; return; }
+  const { classes } = await Study.api(`/live?student=${st.id}`);
+  const open = classes.find(c => !c.ended && c.lesson === pick.lesson);
+  if (open) {
+    $('openNote').innerHTML = `<div class="panel"><b>A class of this lesson is still open</b> (started ${fmtDate(open.created)}, ${open.nresp} answers so far). <button class="btn pri" type="button" id="resume" style="margin-left:6px">Resume it</button> <button class="btn" type="button" id="fresh">Start over</button></div>`;
+    $('startBtn').hidden = true;
+    $('resume').onclick = () => start(false);
+    $('fresh').onclick = () => { if (confirm('Close the open class and start a new one? Her answers from the open class stay saved.')) start(true); };
+  }
+  $('past').innerHTML = classes.length ? `<table class="t"><thead><tr><th>When</th><th>Lesson</th><th class="n">Answers</th><th></th></tr></thead><tbody>${classes.map(c => `<tr><td>${fmtDate(c.created)}${c.ended ? '' : ' <span class="pill">open</span>'}</td><td>${esc((LESSONS[c.lesson] || {}).title || c.title)}</td><td class="n">${c.nresp}</td><td><a class="btn" href="?class=${c.id}">${c.ended ? 'Results' : 'Open'}</a></td></tr>`).join('')}</tbody></table>` : '<p class="mut" style="margin:0">No classes yet.</p>';
+}
+async function saveBaseline(text) {
+  const st = students.find(s => s.id === pick.student);
+  const msg = $('bMsg');
+  let b;
+  try { b = JSON.parse(text); } catch { msg.className = 'small err'; msg.textContent = 'That isn\'t valid JSON.'; return; }
+  if (!b || !Array.isArray(b.sections) || !b.sections.every(x => x.key && x.score != null)) { msg.className = 'small err'; msg.textContent = 'That doesn\'t look like a score report (it needs a "sections" list).'; return; }
+  try {
+    await Study.api(`/students/${st.id}`, { method: 'POST', body: { baseline: b } });
+    st.baseline = JSON.stringify(b);
+    if (snap && snap.live.student.id === st.id) { snap.baseline = b; renderAll(); }
+    if (!snap) setupView(); else { msg.className = 'small ok'; msg.textContent = 'Saved'; }
+  } catch (x) { msg.className = 'small err'; msg.textContent = x.message; }
+}
+async function start(fresh) {
+  const L = LESSONS[pick.lesson];
+  try { openClass(await Study.api('/live', { method: 'POST', body: { student: pick.student, lesson: L.id, title: L.title, exam: L.exam, fresh } })); }
+  catch (x) { $('startMsg').textContent = x.message; }
+}
+
+// ---------------- in class ----------------
+function openClass(d) {
+  snap = d; lesson = LESSONS[d.live.lesson]; ended = !!d.live.ended;
+  pick.student = d.live.student.id; pick.lesson = d.live.lesson;
+  history.replaceState(null, '', `?class=${d.live.id}`);
+  $('who').innerHTML = `<span class="dot" id="herDot"></span>${esc(d.live.student.name)}`;
+  if (!lesson) { $('app').innerHTML = `<p class="err" style="padding:20px">This class uses a lesson that isn't on the site anymore (${esc(d.live.lesson)}).</p>`; return; }
+  if (ended) { tab = 'results'; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.tab === 'results'))); show(); return; }
+  $('endBtn').hidden = false;
+  $('endBtn').onclick = endClass;
+  conn = new Live.Conn(d.live.id, {
+    snapshot: x => { snap = x; if (ink) ink.load(x.ink); renderAll(); },
+    msg: onMsg,
+    ended: x => { ended = true; if (x) snap = x; $('endBtn').hidden = true; if (conn) conn.stop(); Study.api(`/live/${snap.live.id}`).then(y => { snap = y; tab = 'results'; document.querySelector('[data-tab=results]').click(); }).catch(() => {}); },
+    status: s => { $('conn').innerHTML = `<span class="dot ${s}"></span> ${{ live: 'Live', polling: 'Live (slow mode)', reconnecting: 'Reconnecting…', connecting: 'Connecting…', ended: 'Ended' }[s] || s}`; },
+    error: m => toast(m)
+  });
+  deskView();
+  conn.start();
+  setInterval(() => { if (snap && tab === 'class' && !ended) { tickClock(); statusBox(); } }, 500);
+}
+function toast(m) { const el = $('toastMsg'); if (el) { el.textContent = m; setTimeout(() => { if (el.textContent === m) el.textContent = ''; }, 5000); } }
+async function endClass() {
+  if (!confirm('End the class? Her screen will say the class is over, and her answers go to her progress page.')) return;
+  try { await Study.api(`/live/${snap.live.id}/end`, { method: 'POST' }); } catch (x) { alert(x.message); }
+}
+const S = () => snap.live.state;
+const send = m => conn && conn.send(m);
+const setState = patch => { Object.assign(S(), patch, patch.reveal ? { reveal: { ...S().reveal, ...patch.reveal } } : {}); if (patch.reveal) for (const [k, v] of Object.entries(patch.reveal)) if (!v) delete S().reveal[k]; send({ t: 'state', patch }); renderAll(); };
+
+function deskView() {
+  $('app').innerHTML = `<div class="desk"><nav class="list" id="list" aria-label="Slides"></nav>
+    <section class="center"><div class="toolrow"><span class="lbl">Her screen <span class="small mut" id="viewNote"></span></span>
+      <button type="button" class="b" data-tool="pen" aria-pressed="false">✎ Pen</button><button type="button" class="b hi" data-tool="hi" aria-pressed="false">Highlight</button>
+      <button type="button" class="b" id="undo">Undo</button><button type="button" class="b" id="clrMine">Clear mine</button><button type="button" class="b" id="clrAll">Clear all</button></div>
+      <div class="stagewrap"><div id="stageBox"></div></div>
+      <div class="navrow"><button type="button" class="b big" id="prev">← Back</button><button type="button" class="b big pri" id="next">Next →</button>
+        <button type="button" class="b" id="lock" title="Locked: she sees your slide. Unlocked: she can move around on her own.">🔒 Following you</button>
+        <button type="button" class="b warn" id="pause" aria-pressed="false">Pause her screen</button>
+        <button type="button" class="b" id="wb" aria-pressed="false">Whiteboard</button>
+        <button type="button" class="b" id="qcBtn" aria-pressed="false">Quick check</button>
+        <span class="pop" id="timerPop"><span class="small mut">Timer</span><input type="number" id="tMin" min="0.5" max="90" step="0.5" value="5" aria-label="Minutes"><button type="button" class="b" id="tGo">Start</button><button type="button" class="b" id="tPause" hidden>Pause</button><button type="button" class="b" id="tClr" hidden>Clear</button><span class="clock" id="tClock"></span></span>
+      </div>
+      <div class="pop" id="qcPop" hidden><input id="qcPrompt" style="flex:1;min-width:220px" placeholder="e.g. What did you put for number 14?"><select id="qcKind"><option value="abcde">A–E buttons</option><option value="text">Typed answer</option></select><button type="button" class="b pri" id="qcGo">Send to her</button></div>
+      <span class="small err" id="toastMsg"></span></section>
+    <aside class="side" id="side"></aside></div>`;
+  const wrap = document.querySelector('.stagewrap');
+  const fitBox = () => { if (!$('stageBox') || !wrap.isConnected) return; const w = wrap.clientWidth, h = Math.max(wrap.clientHeight, 300); $('stageBox').style.width = Math.max(240, Math.min(w, h * 1.6)) + 'px'; };
+  new ResizeObserver(fitBox).observe(wrap); fitBox();
+  stg = Live.stage($('stageBox'));
+  ink = new Live.Ink(stg.canvas, 'T', send);
+  ink.load(snap.ink);
+  document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    document.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', String(on)); ink.setTool(on ? b.dataset.tool : null);
+  });
+  $('undo').onclick = () => ink.undo();
+  $('clrMine').onclick = () => ink.clear(false);
+  $('clrAll').onclick = () => ink.clear(true);
+  $('prev').onclick = () => go(S().slide - 1);
+  $('next').onclick = () => go(S().slide + 1);
+  $('lock').onclick = () => setState({ lock: !S().lock });
+  $('pause').onclick = () => setState({ paused: !S().paused });
+  $('wb').onclick = () => setState({ board: !S().board });
+  $('qcBtn').onclick = () => { if (S().quick) setState({ quick: null }); else { $('qcPop').hidden = !$('qcPop').hidden; if (!$('qcPop').hidden) $('qcPrompt').focus(); } };
+  $('qcGo').onclick = () => { setState({ quick: { id: Math.random().toString(36).slice(2, 8), prompt: $('qcPrompt').value.trim() || 'Your answer?', kind: $('qcKind').value } }); $('qcPop').hidden = true; $('qcPrompt').value = ''; };
+  $('tGo').onclick = () => { const secs = Math.round(60 * (+$('tMin').value || 5)); const t = S().timer; if (t && t.paused) setState({ timer: { ...t, ends: conn.now() + t.paused, paused: 0 } }); else setState({ timer: { ends: conn.now() + secs * 1000, secs, label: '', paused: 0 } }); };
+  $('tPause').onclick = () => { const t = S().timer; if (t && !t.paused) setState({ timer: { ...t, paused: Math.max(1000, t.ends - conn.now()) } }); };
+  $('tClr').onclick = () => setState({ timer: null });
+  $('list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i, true); });
+  $('side').addEventListener('click', onSide);
+  renderAll();
+}
+function go(i, relock) {
+  i = Math.max(0, Math.min(lesson.slides.length - 1, i));
+  const patch = { slide: i };
+  if (relock && !S().lock) patch.lock = true;
+  if (S().board) patch.board = false;
+  const s = lesson.slides[i];
+  if (s.type === 'set' && s.minutes) $('tMin').value = s.minutes;
+  setState(patch);
+}
+document.addEventListener('keydown', e => {
+  if (tab !== 'class' || !snap || ended || e.target.closest('input,textarea,select')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(S().slide + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(S().slide - 1); }
+});
+
+function onMsg(m) {
+  if (m.t === 'state') snap.live.state = m.state;
+  else if (m.t === 'resp') { if (m.data === null) delete snap.resp[m.slide]; else snap.resp[m.slide] = m.data; }
+  else if (m.t === 'presence') snap.live.presence = m.presence;
+  else if (m.t === 'ink') { ink && ink.add(m); return; }
+  else if (m.t === 'inkLive') { ink && ink.liveStroke(m); return; }
+  else if (m.t === 'inkDel') { ink && ink.del(m.cids); return; }
+  if (tab === 'class') renderAll(); else if (tab === 'results') show();
+}
+
+// what she is looking at (the mirror always shows her screen)
+function herView() {
+  const st = S(), pr = snap.live.presence || {};
+  if (st.paused) return { kind: 'pause', key: 'pause' };
+  if (st.quick) return { kind: 'quick', key: 'quick:' + st.quick.id, q: st.quick };
+  if (st.board) return { kind: 'slide', slide: Live.special.wb, key: 'wb' };
+  let i = st.slide;
+  if (!st.lock) { const j = lesson.slides.findIndex(s => s.id === pr.slide); if (j >= 0) i = j; }
+  const s = lesson.slides[i];
+  return { kind: 'slide', slide: s, i, n: i + 1, key: s.id };
+}
+function setCurOf(s) { const pr = snap.live.presence || {}; const r = snap.resp[s.id] || {}; return pr.slide === s.id && pr.q != null ? pr.q : r.cur || 0; }
+let lastHTML = '';
+function renderAll() {
+  if (!snap || !lesson || !$('stageBox')) return;
+  const st = S(), v = herView();
+  let html, inkSlide = v.key;
+  if (v.kind === 'pause') html = Live.special.pause('You');
+  else if (v.kind === 'quick') html = Live.special.quick(v.q, { role: 'tutor' }, snap.resp[v.key] || {});
+  else {
+    const cur = v.slide.type === 'set' ? setCurOf(v.slide) : 0;
+    if (v.slide.type === 'set') inkSlide = Live.inkKey(v.slide, cur);
+    html = Live.render(v.slide, { role: 'tutor', resp: snap.resp[v.slide.id] || {}, revealed: !!(st.reveal || {})[v.slide.id], baseline: snap.baseline, lesson, n: v.n, cur });
+  }
+  if (html !== lastHTML) { stg.slot.innerHTML = html; lastHTML = html; }
+  ink.show(inkSlide);
+  stg.el.classList.add('ro');
+  $('viewNote').textContent = st.paused ? '· paused' : st.quick ? '· quick check' : st.board ? '· whiteboard' : !st.lock ? '· she can move around' : '';
+  $('prev').disabled = st.slide <= 0; $('next').disabled = st.slide >= lesson.slides.length - 1;
+  $('lock').textContent = st.lock ? '🔒 Following you' : '🔓 Free to move';
+  $('lock').setAttribute('aria-pressed', String(!st.lock));
+  $('pause').setAttribute('aria-pressed', String(!!st.paused));
+  $('wb').setAttribute('aria-pressed', String(!!st.board));
+  $('qcBtn').setAttribute('aria-pressed', String(!!st.quick)); $('qcBtn').textContent = st.quick ? 'Close quick check' : 'Quick check';
+  listView(); sideView(); tickClock();
+}
+function slideStatus(s) {
+  const r = snap.resp[s.id];
+  if (!r) return '';
+  if (s.type === 'mc') return r.submitted ? (r.skip || r.choice == null ? '<span class="s w">blank</span>' : r.choice === s.a ? '<span class="s y">✓ ' + LET[r.choice] + '</span>' : '<span class="s x">✗ ' + LET[r.choice] + '</span>') : '<span class="s w">…</span>';
+  if (s.type === 'set') { if (!r.submitted) return '<span class="s w">working</span>'; const c = s.qs.filter((q, i) => (r.answers || {})[i] === q.a).length; return `<span class="s ${c >= s.qs.length - 1 ? 'y' : 'w'}">${c}/${s.qs.length}</span>`; }
+  return r.submitted ? '<span class="s y">sent</span>' : '<span class="s w">…</span>';
+}
+function listView() {
+  const st = S(), pr = snap.live.presence || {};
+  let t = 0;
+  $('list').innerHTML = lesson.slides.map((s, i) => { const at = t; t += s.min || 0; return `<button type="button" data-i="${i}" class="${i === st.slide ? 'cur' : ''}${s.opt ? ' opt' : ''}${!st.lock && pr.slide === s.id ? ' her' : ''}" title="${Math.round(at)} min in"><span class="n">${i + 1}</span><span class="ttl">${esc(s.title || s.type)}</span>${slideStatus(s)}</button>`; }).join('');
+  const cur = $('list').querySelector('.cur'); if (cur && !cur.dataset.seen) { cur.scrollIntoView({ block: 'nearest' }); }
+}
+function presenceHTML() {
+  const pr = snap.live.presence || {}, st = S();
+  const online = pr.online && (pr.polling ? Date.now() - pr.seen < 15000 : true);
+  const dot = $('herDot'); if (dot) dot.className = 'dot ' + (online ? 'on' : 'off');
+  if (!pr.seen) return `<div class="em"><span class="dot off"></span> Not here yet</div><div class="small mut">She joins at <b>${esc(location.host)}/live</b>, signed in as <b>${esc(snap.live.student.username)}</b>.</div>`;
+  const j = lesson.slides.findIndex(s => s.id === pr.slide);
+  const where = pr.slide === 'pause' ? 'the pause screen' : pr.slide === 'wb' ? 'the whiteboard' : String(pr.slide || '').startsWith('quick:') ? 'the quick check' : j >= 0 ? `slide ${j + 1} · ${esc(lesson.slides[j].title || '')}` : '—';
+  return `<div class="em"><span class="dot ${online ? 'on' : 'off'}"></span> ${online ? 'Here' : `Left ${ago(pr.seen)}`}</div>
+    ${online ? `<div class="small">${pr.focus ? 'This tab is in front' : '<span class="warnline">⚠ She switched to another tab or window</span>'}</div><div class="small mut">Looking at ${where}${st.lock || j !== st.slide ? '' : ''}</div>` : ''}`;
+}
+function sideView() {
+  const st = S(), v = herView();
+  const s = v.slide, mine = lesson.slides[st.slide];
+  let ctl = '';
+  if (v.kind === 'quick') {
+    const r = snap.resp[v.key] || {};
+    ctl = `<div class="box"><h3>Quick check</h3><div><b>${esc(v.q.prompt)}</b></div><div class="em">${v.q.kind === 'text' ? `<div class="herText">${esc(r.text || '…')}</div>` : r.choice != null ? `${LET[r.choice]}${r.submitted ? ' (sent)' : ' (not sent yet)'}` : 'No answer yet'}</div><div class="row"><button class="btn" data-x="qclose">Close it</button></div></div>`;
+  } else if (s && v.kind === 'slide' && s.id !== 'wb') {
+    const r = snap.resp[s.id] || {}, rev = !!(st.reveal || {})[s.id];
+    if (s.type === 'mc' || s.type === 'set') {
+      ctl = `<div class="box"><h3>Answer</h3><div class="row"><button class="btn ${rev ? '' : 'pri'}" data-x="reveal">${rev ? 'Hide the answer' : 'Reveal the answer'}</button>${r.submitted ? '<button class="btn" data-x="retry">Let her try again</button>' : ''}</div>`;
+      if (s.type === 'mc') ctl += `<div class="small">Key: <b>${LET[s.a]}</b> · ${r.submitted ? `she answered <b>${r.skip || r.choice == null ? 'blank' : LET[r.choice]}</b> in ${Math.round((r.ms || 0) / 1000)} s` : r.choice != null ? `picking <b>${LET[r.choice]}</b>…` : 'no pick yet'}</div>`;
+      if (s.type === 'set') {
+        const a = r.answers || {}, tm = r.times || {};
+        ctl += `<table class="mini"><thead><tr><th>#</th><th>Her</th><th>Key</th><th>Time</th></tr></thead><tbody>${s.qs.map((q, i) => `<tr><td>${i + 1}</td><td>${a[i] == null ? '—' : a[i] === -1 ? 'blank' : LET[a[i]] + (a[i] === q.a ? ' ✓' : ' ✗')}</td><td>${LET[q.a]}</td><td>${tm[i] ? Math.round(tm[i] / 1000) + ' s' : ''}</td></tr>`).join('')}</tbody></table>
+          <div class="small mut">${r.submitted ? 'Submitted.' : r.started ? 'Still working.' : 'Not started.'} Start the timer below the screen (set to ${s.minutes || 5}:00).</div>`;
+      }
+      ctl += '</div>';
+    } else if (s.type === 'poll') {
+      const p = r.picks || [];
+      ctl = `<div class="box"><h3>Her picks${r.submitted ? '' : ' (not sent yet)'}</h3>${s.ch.map((c, i) => `<div${p.includes(i) ? ' class="em"' : ' class="mut"'}>${p.includes(i) ? '● ' : '○ '}${c}</div>`).join('')}${r.submitted ? '<div class="row"><button class="btn" data-x="retry">Clear her answer</button></div>' : ''}</div>`;
+    } else if (s.type === 'text') {
+      ctl = `<div class="box"><h3>Her answer${r.submitted ? '' : ' (typing)'}</h3><div class="herText">${esc(r.text || '')}</div></div>`;
+    } else if ((s.type === 'scores' || s.type === 'breakdown') && !snap.baseline) {
+      ctl = `<div class="box"><h3>Score report</h3><p class="small" style="margin:0">Not loaded yet, so this slide is empty on her screen.</p><div class="row"><label class="btn" style="cursor:pointer">Load .json<input type="file" accept=".json" hidden data-bfile></label></div><span id="bMsg" class="small"></span></div>`;
+    }
+  }
+  const notesSlide = v.kind === 'slide' && s && s.id !== 'wb' ? s : mine;
+  const next = lesson.slides[st.slide + 1];
+  $('side').innerHTML = `<div class="box"><h3>${esc(snap.live.student.name.split(' ')[0])}</h3>${presenceHTML()}</div>${ctl}
+    <div class="box"><h3>Notes · slide ${lesson.slides.indexOf(notesSlide) + 1}${notesSlide.min ? ` · ${notesSlide.min} min` : ''}${notesSlide.opt ? ' · optional' : ''}</h3><div class="notes">${notesSlide.notes || '<span class="mut">No notes.</span>'}</div>
+    ${next ? `<div class="small mut">Next: ${next.n || st.slide + 2}. ${esc(next.title || next.type)}</div>` : ''}</div>
+    <div class="box"><h3>Elapsed</h3><div class="small">Planned to here: <b>${Math.round(lesson.slides.slice(0, st.slide).reduce((a, x) => a + (x.min || 0), 0))} min</b> · class running <b>${Math.round((Date.now() - snap.live.created) / 60000)} min</b></div></div>`;
+  const bf = $('side').querySelector('[data-bfile]');
+  if (bf) bf.onchange = async e => { const f = e.target.files[0]; if (f) saveBaseline(await f.text()); };
+}
+let sideSig = '';
+function statusBox() { const el = $('side'); if (!el || document.activeElement && el.contains(document.activeElement)) return; const sig = JSON.stringify(snap.live.presence) + Math.round(Date.now() / 30000); if (sig !== sideSig) { sideSig = sig; sideView(); } }
+function onSide(e) {
+  const b = e.target.closest('[data-x]'); if (!b) return;
+  const v = herView(), s = v.slide;
+  if (b.dataset.x === 'reveal') setState({ reveal: { [s.id]: !(S().reveal || {})[s.id] } });
+  if (b.dataset.x === 'retry') { send({ t: 'clearResp', slide: s.id }); delete snap.resp[s.id]; renderAll(); }
+  if (b.dataset.x === 'qclose') setState({ quick: null });
+}
+function tickClock() {
+  const t = S().timer, el = $('tClock'); if (!el) return;
+  $('tPause').hidden = !t || !!t.paused; $('tClr').hidden = !t;
+  $('tGo').textContent = t && t.paused ? 'Resume' : t ? 'Restart' : 'Start';
+  if (!t) { el.textContent = ''; return; }
+  const left = t.paused ? t.paused : t.ends - conn.now();
+  el.textContent = left <= 0 ? 'Time!' : Live.clock(left);
+  el.style.color = left <= 0 ? 'var(--red)' : left < 60000 ? '#b26b00' : '';
+}
+
+// ---------------- lesson plan ----------------
+function planHTML(L) {
+  if (!L) return '<p class="mut" style="padding:20px">Pick a lesson first.</p>';
+  let t = 0;
+  const total = L.slides.reduce((a, s) => a + (s.min || 0), 0), opt = L.slides.reduce((a, s) => a + (s.opt ? s.min || 0 : 0), 0);
+  const TY = { title: 'Title', content: 'Teach', mc: 'Question', poll: 'Poll', text: 'She writes', scores: 'Scores', breakdown: 'Scores', set: 'Timed set', board: 'Whiteboard' };
+  return `<div class="plan"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:start"><div><h1 style="font-size:34px">${esc(L.title)}</h1><p class="mut" style="max-width:75ch">${esc(L.summary)}</p>
+    <p><b>About ${Math.round(total - opt)} minutes</b> for the core lesson, ${Math.round(total)} with the optional block. ${L.slides.filter(s => s.type === 'mc').length + L.slides.filter(s => s.type === 'set').reduce((a, s) => a + s.qs.length, 0)} questions.</p></div>
+    <button class="btn noprint" type="button" onclick="print()">Print</button></div>
+    <table><thead><tr><th>Clock</th><th>#</th><th>Slide</th><th>What to do</th></tr></thead><tbody>${L.slides.map((s, i) => { const at = t; t += s.min || 0; return `<tr class="${s.opt ? 'opt' : ''}"><td class="t">${Math.round(at)}′–${Math.round(t)}′</td><td>${i + 1}</td>
+      <td style="min-width:220px"><div class="ty">${TY[s.type] || s.type}${s.opt ? ' · optional' : ''}</div><b>${esc(s.title || '')}</b>${s.stem ? `<div class="small mut">${s.stem}</div>` : ''}${s.type === 'mc' ? `<div class="small">Answer: <b>${LET[s.a]}</b></div>` : ''}${s.type === 'set' ? `<div class="small">${s.qs.length} questions · ${s.minutes} min · key ${s.qs.map(q => LET[q.a]).join(' ')}</div>` : ''}</td>
+      <td class="notes">${s.notes || ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+
+// ---------------- results ----------------
+function resultsHTML() {
+  if (!snap || !lesson) return '<p class="mut" style="padding:20px">Start or open a class to see results.</p>';
+  const rows = [];
+  let right = 0, total = 0, blank = 0, nd = 0;
+  lesson.slides.forEach((s, i) => {
+    const r = snap.resp[s.id];
+    if (s.type === 'mc') {
+      total++; const ok = r && r.submitted && r.choice === s.a; if (ok) right++; if (!r || !r.submitted) nd++; else if (r.skip || r.choice == null) blank++;
+      rows.push(`<tr><td>${i + 1}</td><td>${esc(s.title)}<div class="small mut">${esc(s.topic || '')}</div></td><td>${!r || !r.submitted ? '<span class="mut">—</span>' : r.skip || r.choice == null ? 'blank' : LET[r.choice]}</td><td>${LET[s.a]}</td><td>${r && r.submitted ? (ok ? '<span class="st good">right</span>' : r.skip || r.choice == null ? '<span class="st warn">blank</span>' : '<span class="st crit">wrong</span>') : ''}</td><td class="n">${r && r.ms ? Math.round(r.ms / 1000) + ' s' : ''}</td></tr>`);
+    } else if (s.type === 'set') {
+      s.qs.forEach((q, j) => {
+        total++; const a = r && (r.answers || {})[j]; const ok = r && r.submitted && a === q.a; if (ok) right++; if (!r || !r.submitted) nd++; else if (a == null || a === -1) blank++;
+        rows.push(`<tr><td>${i + 1}.${j + 1}</td><td>${esc(s.title.split(':')[0])} · Q${j + 1}<div class="small mut">${esc(q.topic || '')}</div></td><td>${a == null ? '<span class="mut">—</span>' : a === -1 ? 'blank' : LET[a]}</td><td>${LET[q.a]}</td><td>${r && r.submitted ? (ok ? '<span class="st good">right</span>' : a == null || a === -1 ? '<span class="st warn">blank</span>' : '<span class="st crit">wrong</span>') : ''}</td><td class="n">${r && r.times && r.times[j] ? Math.round(r.times[j] / 1000) + ' s' : ''}</td></tr>`);
+      });
+    }
+  });
+  const said = lesson.slides.filter(s => (s.type === 'text' || s.type === 'poll') && snap.resp[s.id]).map(s => {
+    const r = snap.resp[s.id];
+    return `<div class="box"><h3>${esc(s.title)}</h3><div class="small mut">${s.stem}</div><div class="herText">${s.type === 'text' ? esc(r.text || '') : (r.picks || []).map(i => s.ch[i]).join(' · ')}</div></div>`;
+  }).join('');
+  return `<div class="plan"><h1 style="font-size:34px">${esc(snap.live.student.name)} · ${esc(lesson.title)}</h1>
+    <p class="mut">${fmtDate(snap.live.created)}${snap.live.ended ? ` · ended ${fmtDate(snap.live.ended)}` : ' · still open'}. Graded answers also count on <a href="/progress/?student=${snap.live.student.id}">her progress page</a>.</p>
+    <p class="em">${right} of ${total - nd} right${blank ? ` · ${blank} left blank` : ''}${nd ? ` · ${nd} not done in class` : ''}</p>
+    <div class="grid2" style="align-items:start"><table class="t"><thead><tr><th>#</th><th>Question</th><th>Her</th><th>Key</th><th></th><th class="n">Time</th></tr></thead><tbody>${rows.join('')}</tbody></table><div class="stack" style="gap:12px">${said || '<p class="mut">No written answers.</p>'}</div></div>
+    <p class="noprint" style="margin-top:20px"><a class="btn" href="/tutor/live/">Back to start</a> <button class="btn" type="button" onclick="print()">Print</button></p></div>`;
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
