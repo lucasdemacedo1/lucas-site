@@ -15,7 +15,10 @@
    COLOUR cool mist backdrop, white sheet, graphite tools, signal blue for her progress
    TYPE Geist on the sheet and tools, Figtree in the shared ACT bar
    LAYOUT laptop: sheet as large as the window allows; phone: same sheet scaled down, dock scrolls sideways */
-:root{color-scheme:light;--mist:#edeff4;--ink:#14161c;--mut:#6a7184;--line:#d6dbf0;--blue:#2340ff;--bg:#fff}
+:root{color-scheme:light dark;--mist:light-dark(#edeff4,#0c0e14);--ink:light-dark(#14161c,#eceef4);--mut:light-dark(#6a7184,#9aa1b5);--line:light-dark(#d6dbf0,#2b3148);--blue:light-dark(#2340ff,#7d92ff);--bg:light-dark(#fff,#0e1017);--card:light-dark(#fff,#161a24);--cardline:light-dark(#e1e4ec,#262b38);--track:light-dark(#e4e7ee,#2a3040);--seg:light-dark(#d5d9e2,#2a3040);--segdone:light-dark(#9aa3b6,#5b6378)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+.stage{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{background:var(--mist);color:var(--ink);font:16px/1.5 Geist,Figtree,system-ui,sans-serif}
@@ -27,14 +30,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .list{max-width:980px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 64px}
 .list h1{font-size:clamp(36px,5vw,56px);font-weight:600;letter-spacing:-.04em;line-height:1;margin:0 0 14px}
 .list .lede{font-size:18px;color:var(--mut);max-width:60ch;margin:0 0 34px}
-.lec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 28px;align-items:center;background:#fff;border-radius:22px;padding:26px 30px;margin-bottom:14px;text-decoration:none;color:inherit;box-shadow:0 0 0 1px #e1e4ec}
+.lec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 28px;align-items:center;background:var(--card);border-radius:22px;padding:26px 30px;margin-bottom:14px;text-decoration:none;color:inherit;box-shadow:0 0 0 1px var(--cardline)}
 .lec:hover{box-shadow:0 0 0 2px var(--signal)}
 .lec h2{margin:0;font-size:26px;font-weight:600;letter-spacing:-.025em}
 .lec h2 span{color:var(--mut);font-weight:500}
 .lec p{margin:0;color:var(--mut);grid-column:1;max-width:66ch}
-.lec .go{grid-row:1/span 3;grid-column:2;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--graphite);color:#fff;font-weight:500;white-space:nowrap}
+.lec .go{grid-row:1/span 3;grid-column:2;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:light-dark(#15171d,#eceef4);color:light-dark(#fff,#0c0e14);font-weight:500;white-space:nowrap}
 .lec .meter{grid-column:1;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);margin-top:6px}
-.lec .meter i{display:block;width:160px;height:5px;border-radius:999px;background:#e4e7ee;overflow:hidden}
+.lec .meter i{display:block;width:160px;height:5px;border-radius:999px;background:var(--track);overflow:hidden}
 .lec .meter i b{display:block;height:100%;background:var(--signal)}
 .list .foot{font-size:14px;color:var(--mut);margin-top:26px;max-width:70ch}
 
@@ -46,8 +49,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .topbar .t a:hover{color:var(--signal)}
 .topbar .t span{color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prog{display:flex;gap:3px;height:4px}
-.prog i{flex:1;border-radius:999px;background:#d5d9e2}
-.prog i.done{background:#9aa3b6}.prog i.now{background:var(--signal)}
+.prog i{flex:1;border-radius:999px;background:var(--seg)}
+.prog i.done{background:var(--segdone)}.prog i.now{background:var(--signal)}
 .prog i.ok{background:#16b364}.prog i.no{background:var(--rose)}
 .topbar .right{display:flex;justify-content:flex-end;align-items:center;gap:12px;font-size:14px;color:var(--slate);white-space:nowrap}
 .topbar .right b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
@@ -60,7 +63,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media(max-width:760px){.topbar{grid-template-columns:1fr auto}.prog{grid-column:1/-1;order:3}.dock button span{display:none}.lec{grid-template-columns:1fr}.lec .go{grid-row:auto;grid-column:1;justify-self:start;margin-top:8px}}
 </style>
 <script>window.STUDY_PAGE = { exam: 'ACT', section: 'Math', kind: 'lecture', title: 'ACT Math lectures' };</script>
-<script src="/act-nav.js" defer></script>
+<link rel="stylesheet" href="/prep/nav.css">
+<script src="/act-nav.js" defer blocking="render"></script>
 <script src="/study.js"></script>
 <script src="/live/live.js"></script>
 <script src="/live/lessons.js"></script>
