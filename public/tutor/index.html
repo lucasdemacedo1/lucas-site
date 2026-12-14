@@ -71,12 +71,23 @@ async function boot() {
         <label class="f">Current password<input class="f" name="old" type="password" autocomplete="current-password" required></label>
         <label class="f">New password <span class="small mut" style="font-weight:400">10+ characters</span><input class="f" name="pw" type="password" autocomplete="new-password" minlength="10" required></label>
         <div><button class="btn" type="submit">Change password</button> <span id="pwMsg"></span></div></form></section>
+      <section class="card"><h2>Email</h2><form class="form" id="mailForm">
+        <p class="mut" style="margin:0">Homework emails and due-date reminders go out through Resend. Send yourself a test to check it's working.</p>
+        <label class="f">Send a test to<input class="f" name="to" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <div><button class="btn" type="submit">Send test email</button> <span id="mailMsg"></span></div></form></section>
     </div>
     <section class="card"><h2>Official practice tests</h2>
       <p class="mut" style="margin-top:-6px">Students take a real practice test on paper or from the PDF, then bubble their answers on the site. Enter each test's answer key once here; students never see it. Add each question's reporting category (it's printed next to the key in ACT's scoring tables) and the results break down by skill.</p>
       <div id="tests"></div><p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="btn pri" type="button" id="newTest">Add a test</button><label class="btn" style="cursor:pointer">Import a test pack (.json)<input type="file" id="packFile" accept=".json,application/json" hidden></label><span id="packMsg" class="small"></span></p><div id="editor"></div></section>`;
   await Promise.all([loadStudents(), loadTests()]);
   wire();
+  $('mailForm').onsubmit = async e => {
+    e.preventDefault();
+    const m = $('mailMsg'); m.className = 'small mut'; m.textContent = 'Sending…';
+    const r = await Study.api('/mail-test', { method: 'POST', body: { to: e.target.to.value } }).catch(x => ({ error: x.message }));
+    m.className = 'small ' + (r.ok ? 'ok' : 'err');
+    m.textContent = r.ok ? `Sent to ${r.to[0]}. Check that inbox (and spam).` : r.ready === false ? 'Email isn\'t set up yet: add the RESEND_API_KEY secret in Cloudflare.' : `Not sent: ${r.error}`;
+  };
 }
 
 function authScreen() {

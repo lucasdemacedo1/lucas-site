@@ -472,6 +472,14 @@ export class StudyDB extends DurableObject {
 
     // ---------- homework, email, family page ----------
     if (p === '/internal/cron') return json(await this.cron());
+    if (p === '/api/mail-test' && M === 'POST') { // tutor: send a test email to any address, to check the email setup end to end
+      const me = await this.auth(req);
+      if (me.role !== 'tutor') fail(403, 'Tutor only');
+      const to = str(body.to, 200).trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) fail(400, 'That doesn\'t look like an email address');
+      return json({ ready: this.mailReady(), ...await this.mail(null, [to], `Test email from ${me.name.split(' ')[0]}'s tutoring site`,
+        `<p style="font-family:sans-serif">It works. Homework emails and reminders will come from ${esc(this.env.MAIL_FROM || '')}.</p>`, 'It works. Homework emails and reminders will come from this address.') });
+    }
     if (p.startsWith('/api/homework') || p === '/api/family' || /^\/api\/students\/\d+\/(test-email|emails)$/.test(p)) return this.hwRoute(req, url, p, M, body);
 
     fail(404, 'Not found');
