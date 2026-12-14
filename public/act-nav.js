@@ -106,7 +106,7 @@
     // the exam tab is current on every page of that exam ("page" on its home page, "true" inside it)
     const examLinks = exams.map(x => `<a class="pn-ex" href="${EXAMS[x].home}"${x === exam ? ` aria-current="${here === EXAMS[x].home.toLowerCase() ? 'page' : 'true'}"` : ''}><span style="--vt:pn-t-${x}">${x}</span>${x === exam ? pill : ''}</a>`).join('');
     const chip = document.getElementById('studyChip'); if (chip) chip.remove(); // survives the rebuild below
-    bar.innerHTML = `<div class="pn-row"><a class="pn-brand" href="${brandHref}"><b>LdM</b><span>Test Prep</span></a>
+    bar.innerHTML = `<div class="pn-row"><a class="pn-brand" href="${brandHref}">Test Prep</a>
       <nav class="pn-main" aria-label="Test prep">${examLinks}${exams.length && links.length ? '<span class="pn-sep" aria-hidden="true"></span>' : ''}<i class="pn-ghost" aria-hidden="true"></i></nav>
       <div class="pn-right"><button class="pn-theme" type="button">${MOON}${SUN}</button></div></div>
       ${X ? `<div class="pn-row"><div class="pn-sub"><nav class="pn-secs" aria-label="${exam} sections">${X.sections.map(s => sub(s)).join('')}<i class="pn-ghost" aria-hidden="true"></i></nav>
@@ -153,7 +153,7 @@
   function mount() {
     if (bar) return;
     bar = document.createElement('header');
-    bar.className = 'pn';
+    bar.className = 'pnav';
     // links from the page's old top bar, kept as the same elements so their ids still work
     for (const old of document.querySelectorAll('body > .top, body .topm')) {
       adopted.push(...old.querySelectorAll(':scope a.h, :scope .wrap > a.h'));

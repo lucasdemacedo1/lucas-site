@@ -3,26 +3,24 @@
         when you move, even across pages (cross-document view transitions); a lighter tab follows the pointer
    COLOUR the drills' white paper and editor's blue, with a dark mode that follows the system or the toggle
    TYPE Figtree, semibold, sentence case */
-.pn{--pn-bg:light-dark(rgba(255,255,255,.84),rgba(14,16,23,.84));--pn-ink:light-dark(#121420,#eef0f7);--pn-mut:light-dark(#555c75,#a0a7c0);
+.pnav{--pn-bg:light-dark(rgba(255,255,255,.84),rgba(14,16,23,.84));--pn-ink:light-dark(#121420,#eef0f7);--pn-mut:light-dark(#555c75,#a0a7c0);
   --pn-blue:light-dark(#2340ff,#7d92ff);--pn-on:light-dark(#fff,#0b0d14);--pn-line:light-dark(#d6dbf0,#2b3148);--pn-ghost:light-dark(#eceffd,#1e2438);
   --pn-ease:cubic-bezier(.2,.8,.2,1);
   position:sticky;top:0;z-index:40;background:var(--pn-bg);-webkit-backdrop-filter:saturate(1.5) blur(14px);backdrop-filter:saturate(1.5) blur(14px);
   border-bottom:1px solid var(--pn-line);color:var(--pn-ink);font:600 15px/1.2 Figtree,system-ui,sans-serif;view-transition-name:prepnav;
   transition:box-shadow .3s var(--pn-ease),background-color .3s}
-.pn.pn-up{box-shadow:0 10px 30px -18px rgba(18,20,40,.45)}
-.pn *{box-sizing:border-box}
-.pn [hidden]{display:none!important}
-.pn a{color:inherit;text-decoration:none}
-.pn :focus-visible{outline:3px solid var(--pn-blue);outline-offset:2px;border-radius:999px}
-.pn nav{position:relative;display:flex;align-items:center;gap:2px;border:0;background:none;padding:0;margin:0;top:auto}
+.pnav.pn-up{box-shadow:0 10px 30px -18px rgba(18,20,40,.45)}
+.pnav *{box-sizing:border-box}
+.pnav [hidden]{display:none!important}
+.pnav a{color:inherit;text-decoration:none}
+.pnav :focus-visible{outline:3px solid var(--pn-blue);outline-offset:2px;border-radius:999px}
+.pnav nav{position:relative;display:flex;align-items:center;gap:2px;border:0;background:none;padding:0;margin:0;top:auto}
 .pn-row{max-width:calc(1240px + 10vw);margin:0 auto;padding:8px max(5vw,16px);display:flex;align-items:center;gap:10px 18px}
 .pn-row + .pn-row{padding-top:0;padding-bottom:0}
 
 /* brand */
-.pn-brand{display:inline-flex;align-items:center;gap:9px;flex:none;padding:4px 6px 4px 0}
-.pn-brand b{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--pn-ink);color:light-dark(#fff,#0e1017);font:800 12px/1 Figtree,system-ui,sans-serif;letter-spacing:-.02em;transition:transform .35s var(--pn-ease)}
-.pn-brand:hover b{transform:rotate(-8deg) scale(1.05)}
-.pn-brand span{font-weight:800;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
+.pn-brand{flex:none;padding:4px 8px 4px 0;font-weight:800;font-size:17px;letter-spacing:-.015em;white-space:nowrap;transition:color .2s}
+.pn-brand:hover{color:var(--pn-blue)}
 
 /* top-level tabs: exams, then the pages for the signed-in person */
 .pn-main{flex:1;overflow-x:auto;scrollbar-width:none;padding:3px}
@@ -53,12 +51,12 @@
 :root[data-pn-dark] .pn-theme .sun{display:block}
 :root[data-pn-dark] .pn-theme .moon{display:none}
 .pn-theme:hover svg{transform:rotate(-25deg)}
-.pn .st-chip{gap:6px}
-.pn .st-chip a,.pn .st-chip button{min-height:38px;padding:6px 14px;border:1.5px solid var(--pn-line);color:var(--pn-ink);font:600 15px/1.2 Figtree,system-ui,sans-serif;transition:border-color .2s,background-color .2s}
-.pn .st-chip a:hover,.pn .st-chip button:hover{border-color:var(--pn-blue)}
-.pn .st-chip .st-in{background:var(--pn-blue);border-color:var(--pn-blue);color:var(--pn-on)}
-.pn .st-chip .st-n{background:var(--pn-blue);color:var(--pn-on)}
-.pn.pn-has-dash .st-chip a[href="/tutor/"]{display:none}
+.pnav .st-chip{gap:6px}
+.pnav .st-chip a,.pnav .st-chip button{min-height:38px;padding:6px 14px;border:1.5px solid var(--pn-line);color:var(--pn-ink);font:600 15px/1.2 Figtree,system-ui,sans-serif;transition:border-color .2s,background-color .2s}
+.pnav .st-chip a:hover,.pnav .st-chip button:hover{border-color:var(--pn-blue)}
+.pnav .st-chip .st-in{background:var(--pn-blue);border-color:var(--pn-blue);color:var(--pn-on)}
+.pnav .st-chip .st-n{background:var(--pn-blue);color:var(--pn-on)}
+.pnav.pn-has-dash .st-chip a[href="/tutor/"]{display:none}
 
 /* second row: the exam's sections and tests, and the level switch */
 .pn-sub{flex:1;display:flex;align-items:center;gap:4px 18px;overflow-x:auto;scrollbar-width:none}
@@ -93,7 +91,7 @@
 /* each tab label is its own layer, so the sliding marker passes under the words instead of over them */
 .pn-main a > span,.pn-sub nav a > span{view-transition-name:var(--vt)}
 ::view-transition-group(*){animation-timing-function:var(--pn-ease,cubic-bezier(.2,.8,.2,1))}
-:root.pn-switching .pn,:root.pn-switching .pn *{view-transition-name:none!important}
+:root.pn-switching .pnav,:root.pn-switching .pnav *{view-transition-name:none!important}
 @media (prefers-reduced-motion:reduce){
   @view-transition{navigation:none}
   .pn-ghost{transition:none}
@@ -112,8 +110,29 @@ body > nav{top:var(--pn-h,0px)!important}
   .pn-row:first-child{flex-wrap:wrap;gap:6px 10px}
   .pn-main{order:3;flex-basis:100%;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
   .pn-right{margin-left:auto}
-  .pn-brand span{font-size:15px}
-  .pn .st-sub{display:none}
+  .pn-brand{font-size:16px}
+  .pnav .st-sub{display:none}
   .pn-sub{-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent)}
 }
-@media print{.pn{display:none}}
+@media print{.pnav{display:none}}
+
+/* Page header under the bar: plain paper instead of a solid blue block. Pages still define their own header styles;
+   these rules win on purpose (one place to change the look of every prep page). */
+header.band{--hd-ink:light-dark(#121420,#eef0f7);--hd-mut:light-dark(#555c75,#a0a7c0);--hd-blue:light-dark(#2340ff,#8196ff);--hd-line:light-dark(#d6dbf0,#2b3148);--hd-red:light-dark(#d4261f,#ff7a70);
+  background:transparent!important;color:var(--hd-ink)!important;border-bottom:1px solid var(--hd-line)}
+header.band a{color:inherit}
+header.band h1{color:var(--hd-ink)}
+header.band .sub{opacity:1;color:var(--hd-mut)}
+header.band .tools a,header.band .tools button,header.band .btn{background:transparent;border:1.5px solid var(--hd-line);color:var(--hd-ink)}
+header.band .tools a:hover,header.band .tools button:hover,header.band .btn:hover{background:transparent;border-color:var(--hd-blue)}
+header.band .tools a.calc{background:var(--hd-blue);border-color:var(--hd-blue);color:light-dark(#fff,#0e1017)}
+header.band .score b{color:var(--hd-blue)}
+header.band .score span,header.band .grp small{opacity:1;color:var(--hd-mut)}
+header.band .cell{border-color:var(--hd-line);color:var(--hd-ink);background:transparent}
+header.band .cell:hover{border-color:var(--hd-blue)}
+header.band .cell.ok{background:var(--hd-blue);border-color:var(--hd-blue);color:light-dark(#fff,#0e1017)}
+header.band .cell.no{background:var(--hd-red);border-color:var(--hd-red);color:#fff}
+header.band .cell.cur{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px var(--hd-blue)}
+header.band .headrow .tabs button{border-color:var(--hd-line);color:var(--hd-ink);background:transparent}
+header.band .headrow .tabs button[aria-selected=true]{background:var(--hd-blue);border-color:var(--hd-blue);color:light-dark(#fff,#0e1017)}
+header.band .runs li{background:light-dark(#f3f5ff,#161a28)}
