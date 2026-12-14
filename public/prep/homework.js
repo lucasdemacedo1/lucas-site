@@ -15,6 +15,11 @@ window.HW = (() => {
         { kind: 'writing', exam: 'SSAT', path: '/SSAT/writing/', title: 'Writing sample' }
       ] }
     ],
+    SAT: [
+      { group: 'Reading and Writing', items: drills('SAT', 'Reading and Writing', '/SAT_RW/', ['Words in context', 'Structure & purpose', 'Central ideas & evidence', 'Inferences', 'Boundaries', 'Form, structure & sense', 'Transitions', 'Notes questions', 'Timed set']) },
+      { group: 'Math', items: drills('SAT', 'Math', '/SAT_MATH/', ['Algebra', 'Advanced math', 'Problem-solving & data', 'Geometry & trig', 'Type-in answers', 'Timed set']) },
+      { group: 'Tests', items: [{ kind: 'test', exam: 'SAT', path: '/SAT/diagnostic/', title: 'SAT diagnostic test' }] }
+    ],
     ACT: [
       { group: 'Math lectures', items: [ // tab = the lesson id in /live/lessons.js; checks off when every practice question is answered
         { kind: 'drill', exam: 'ACT', section: 'Math', path: '/ACT_MATH/lectures/', tab: 'act-math-1', label: 'Lecture 1: matrices, logs, sequences', title: 'Math lecture 1: matrices, logs and sequences' },
@@ -24,8 +29,10 @@ window.HW = (() => {
     ]
   };
   const HOME = { SSAT: [['Quantitative', '/SSAT_QUANT/'], ['Verbal', '/SSAT_VERBAL/'], ['Reading', '/SSAT_READ/'], ['Writing', '/SSAT/writing/']],
+    SAT: [['Reading and Writing', '/SAT_RW/'], ['Math', '/SAT_MATH/'], ['Test-day tips', '/SAT/tips/']],
     ACT: [['English', '/ACT_ENG/'], ['Math', '/ACT_MATH/'], ['Reading', '/ACT_READ/'], ['Speed reading', '/ACT_SPEED/']] };
-  const DRILL_PATH = { '/ssat_quant/': '/SSAT_QUANT/', '/ssat_verbal/': '/SSAT_VERBAL/', '/ssat_read/': '/SSAT_READ/', '/ssat/diagnostic/': '/SSAT/diagnostic/', '/ssat/writing/': '/SSAT/writing/', '/act/diagnostic/': '/ACT/diagnostic/', '/act_math/lectures/': '/ACT_MATH/lectures/' };
+  const DRILL_PATH = { '/ssat_quant/': '/SSAT_QUANT/', '/ssat_verbal/': '/SSAT_VERBAL/', '/ssat_read/': '/SSAT_READ/', '/ssat/diagnostic/': '/SSAT/diagnostic/', '/ssat/writing/': '/SSAT/writing/', '/act/diagnostic/': '/ACT/diagnostic/', '/act_math/lectures/': '/ACT_MATH/lectures/',
+    '/sat_rw/': '/SAT_RW/', '/sat_math/': '/SAT_MATH/', '/sat/diagnostic/': '/SAT/diagnostic/' };
 
   function link(h) {
     const base = DRILL_PATH[h.path] || h.path || '';

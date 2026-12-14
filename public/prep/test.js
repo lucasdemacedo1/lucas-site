@@ -1,4 +1,5 @@
-// Timed diagnostic runner shared by /ACT/diagnostic/ and /SSAT/diagnostic/.
+// Timed diagnostic runner shared by /ACT/diagnostic/, /SAT/diagnostic/ and /SSAT/diagnostic/.
+// A question with spr: ['7/2', ...] is an SAT type-in question (checked by /prep/spr.js) instead of multiple choice.
 // Questions come from window.TEST (see questions.js beside each page): sections -> questions, each tagged with a
 // reporting category (cat) and a skill (topic). Answers are hidden until the end, like the real test.
 // Every answered question is saved to the signed-in student's account through Study.answer, with the time spent on it.
@@ -8,7 +9,9 @@ const $ = id => document.getElementById(id);
 const esc = s => window.Study ? Study.esc(s) : String(s);
 const KEY = 'diag.' + T.id;
 const app = $('app');
-const LET = (exam, n, k) => exam === 'SSAT' ? 'ABCDE'.slice(0, k).split('') : (n % 2 ? 'ABCDE' : 'FGHJK').slice(0, k).split('');
+const LET = (exam, n, k) => exam === 'ACT' ? (n % 2 ? 'ABCDE' : 'FGHJK').slice(0, k).split('') : 'ABCDE'.slice(0, k).split('');
+const isRight = (q, a) => a != null && (q.spr ? SPR.check(a, q.spr) : a === q.a);
+const shown = (q, a, L) => (a == null ? '' : q.spr ? String(a) : L[a]);
 let S = load() || fresh();
 let tick = null, shownAt = 0;
 
@@ -25,6 +28,13 @@ function actEst(p) {
   const pts = [[0, 1], [.1, 9], [.2, 12], [.3, 15], [.4, 17], [.5, 19], [.6, 21], [.7, 24], [.8, 27], [.9, 31], [.95, 33], [1, 36]];
   for (let i = 1; i < pts.length; i++) if (p <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return Math.round(y0 + (y1 - y0) * (p - x0) / (x1 - x0)); }
   return 36;
+}
+
+// rough SAT section estimate (200–800) from percent correct; the real test is adaptive, so this is only a ballpark
+function satEst(p) {
+  const pts = [[0, 200], [.2, 330], [.4, 450], [.6, 560], [.8, 680], [.9, 740], [1, 800]];
+  for (let i = 1; i < pts.length; i++) if (p <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return Math.round((y0 + (y1 - y0) * (p - x0) / (x1 - x0)) / 10) * 10; }
+  return 800;
 }
 
 function render() {
@@ -55,7 +65,7 @@ function secIntro() {
 
 function run() {
   const s = sec(), qi = S.q, q = s.qs[qi], id = qid(S.sec, qi), n = num(S.sec, qi);
-  const L = LET(T.exam, n, q.ch.length), got = S.ans[id];
+  const L = q.spr ? [] : LET(T.exam, n, q.ch.length), got = S.ans[id];
   const left = s.minutes * 60 - (S.used[S.sec] || 0) / 1000;
   const pal = s.qs.map((x, i) => { const k = qid(S.sec, i); return `<button type="button" class="pq${S.ans[k] != null ? ' a' : ''}${S.flag[k] ? ' f' : ''}${i === qi ? ' cur' : ''}" data-go="${i}" aria-label="Question ${num(S.sec, i)}${S.ans[k] != null ? ', answered' : ''}${S.flag[k] ? ', flagged' : ''}">${num(S.sec, i)}</button>`; }).join('');
   const passage = q.p ? s.passages[q.p] : '';
@@ -65,11 +75,21 @@ function run() {
     <div class="dg-pal">${pal}</div>
     <div class="dg-work${passage ? ' two' : ''}">${passage ? `<div class="dg-pass" id="pass">${passage}</div>` : ''}
       <div class="dg-q"><div class="small mut">Question ${n}</div>${q.ctx ? `<div class="dg-ctx">${q.ctx}</div>` : ''}<p class="dg-stem">${q.stem}</p>
-        <div class="dg-ch">${q.ch.map((c, i) => `<button type="button" class="ch${got === i ? ' on' : ''}" data-c="${i}" aria-pressed="${got === i}"><span class="l">${L[i]}</span><span>${c}</span></button>`).join('')}</div>
+        ${q.spr ? `<div class="dg-spr"><label for="sprIn">Your answer</label><input id="sprIn" autocomplete="off" spellcheck="false" maxlength="7" value="${got == null ? '' : esc(got)}"><small id="sprMsg" class="mut">A number, decimal or fraction like 7/2. Up to 5 characters, 6 if negative.</small></div>`
+          : `<div class="dg-ch">${q.ch.map((c, i) => `<button type="button" class="ch${got === i ? ' on' : ''}" data-c="${i}" aria-pressed="${got === i}"><span class="l">${L[i]}</span><span>${c}</span></button>`).join('')}</div>`}
         <div class="dg-nav"><button class="btn" type="button" id="prev"${qi === 0 ? ' disabled' : ''}>← Previous</button>
           <button class="btn${S.flag[id] ? ' flagged' : ''}" type="button" id="flag" aria-pressed="${!!S.flag[id]}">${S.flag[id] ? '⚑ Flagged' : '⚐ Flag for review'}</button>
           ${qi === s.qs.length - 1 ? '<button class="btn pri" type="button" id="finishSec2">Finish section</button>' : '<button class="btn pri" type="button" id="next">Next →</button>'}</div></div></div>`;
   if (passage && q.u) { const el = document.querySelector(`#pass [data-u="${q.u}"]`); if (el) { el.classList.add('on'); el.scrollIntoView({ block: 'nearest' }); } }
+  const inp = $('sprIn');
+  if (inp) inp.addEventListener('input', () => { // a type-in answer saves as she types, like the real answer box
+    const p = SPR.parse(inp.value), m = $('sprMsg');
+    m.textContent = p.err || (p.v != null ? 'Saved.' : 'A number, decimal or fraction like 7/2. Up to 5 characters, 6 if negative.');
+    m.className = p.err ? 'err' : 'mut';
+    if (p.v != null) S.ans[id] = p.s; else delete S.ans[id];
+    save();
+    const b = document.querySelector(`.pq[data-go="${qi}"]`); if (b) b.classList.toggle('a', S.ans[id] != null);
+  });
   shownAt = performance.now();
   startClock();
 }
@@ -105,7 +125,7 @@ function finishSection() {
     s.qs.forEach((q, i) => {
       const id = qid(si, i);
       if (S.ans[id] == null) return; // blank = pacing, not evidence about the skill
-      Study.answer({ section: s.name, category: q.cat, topic: q.topic, q: id, chosen: LET(T.exam, num(si, i), q.ch.length)[S.ans[id]], correct: S.ans[id] === q.a, ms: Math.round(S.ms[id] || 0) });
+      Study.answer({ section: s.name, category: q.cat, topic: q.topic, q: id, chosen: shown(q, S.ans[id], q.spr ? [] : LET(T.exam, num(si, i), q.ch.length)), correct: isRight(q, S.ans[id]), ms: Math.round(S.ms[id] || 0) });
     });
   }
   if (si < T.sections.length - 1) { S.sec++; S.q = 0; S.phase = 'secintro'; }
@@ -120,10 +140,11 @@ function useSid() {
 function score() {
   return T.sections.map((s, si) => {
     let right = 0, wrong = 0, omitted = 0;
-    s.qs.forEach((q, i) => { const a = S.ans[qid(si, i)]; if (a == null) omitted++; else if (a === q.a) right++; else wrong++; });
+    s.qs.forEach((q, i) => { const a = S.ans[qid(si, i)]; if (a == null) omitted++; else if (isRight(q, a)) right++; else wrong++; });
     const total = s.qs.length, used = Math.round((S.used[si] || 0) / 1000);
     const out = { name: s.name, right, wrong, omitted, total, used, allowed: s.minutes * 60 };
     if (T.exam === 'ACT') out.est = actEst(right / total);
+    else if (T.exam === 'SAT') out.est = satEst(right / total);
     else out.raw = right - wrong / 4;
     return out;
   });
@@ -132,6 +153,7 @@ async function finishAll() {
   const sc = score();
   const meta = { sections: sc };
   if (T.exam === 'ACT') { const core = sc.filter(x => x.est); meta.composite = Math.round(core.reduce((a, x) => a + x.est, 0) / core.length); }
+  else if (T.exam === 'SAT') meta.composite = sc.reduce((a, x) => a + x.est, 0), meta.right = sc.reduce((a, x) => a + x.right, 0), meta.total = sc.reduce((a, x) => a + x.total, 0);
   else meta.right = sc.reduce((a, x) => a + x.right, 0), meta.total = sc.reduce((a, x) => a + x.total, 0);
   S.meta = meta; save();
   if (window.Study && S.sid) { useSid(); try { await Study.finish(meta, { kind: 'diagnostic', title: T.title }); } catch {} }
@@ -144,7 +166,7 @@ function results() {
   T.sections.forEach((s, si) => s.qs.forEach((q, i) => {
     const k = `${s.name}|${q.cat}|${q.topic}`, a = S.ans[qid(si, i)];
     const c = cats[k] ||= { sec: s.name, cat: q.cat, topic: q.topic, n: 0, c: 0, blank: 0 };
-    c.n++; if (a === q.a) c.c++; if (a == null) c.blank++;
+    c.n++; if (isRight(q, a)) c.c++; if (a == null) c.blank++;
   }));
   const list = Object.values(cats);
   const verdict = c => { const p = c.c / c.n; return c.n < 2 ? '' : p >= .8 ? '<span class="st good">Strong</span>' : p >= .5 ? '<span class="st warn">Building</span>' : '<span class="st crit">Needs work</span>'; };
@@ -152,19 +174,19 @@ function results() {
   app.innerHTML = `<div class="stack">
     <section class="card"><h2>Your results</h2>
       <div class="grid3">${sc.map(x => `<div class="panel"><span class="small mut">${esc(x.name)}</span><div style="font-size:34px;font-weight:800;line-height:1.1">${x.right}/${x.total}</div>
-        <div class="small">${T.exam === 'ACT' ? `Rough estimate <b>~${x.est}</b> on the 1–36 scale` : `Raw score <b>${x.raw}</b> (¼ off per wrong)`}</div>
+        <div class="small">${T.exam === 'ACT' ? `Rough estimate <b>~${x.est}</b> on the 1–36 scale` : T.exam === 'SAT' ? `Rough estimate <b>~${x.est}</b> on the 200–800 scale` : `Raw score <b>${x.raw}</b> (¼ off per wrong)`}</div>
         <div class="small mut">${x.omitted ? x.omitted + ' left blank · ' : ''}${fmt(x.used)} of ${fmt(x.allowed)}${x.used > x.allowed ? ' <span class="err">over time</span>' : ''}</div></div>`).join('')}</div>
-      ${T.exam === 'ACT' && S.meta && S.meta.composite ? `<p style="margin:14px 0 0">Rough composite estimate: <b>~${S.meta.composite}</b>. This is a short diagnostic, so treat the scale scores as ±2. Its real job is the skill breakdown below.</p>` : `<p style="margin:14px 0 0" class="mut">This is a short diagnostic. Its real job is the skill breakdown below, not a scaled score.</p>`}
+      ${T.exam === 'ACT' && S.meta && S.meta.composite ? `<p style="margin:14px 0 0">Rough composite estimate: <b>~${S.meta.composite}</b>. This is a short diagnostic, so treat the scale scores as ±2. Its real job is the skill breakdown below.</p>` : T.exam === 'SAT' ? `<p style="margin:14px 0 0">Rough total: <b>~${sc.reduce((a, x) => a + x.est, 0)}</b> out of 1600. The real SAT adapts its second module to how you did on the first, so treat this as a ballpark, give or take about 80 points. Its real job is the skill breakdown below.</p>` : `<p style="margin:14px 0 0" class="mut">This is a short diagnostic. Its real job is the skill breakdown below, not a scaled score.</p>`}
     </section>
     ${focus.length ? `<section class="card"><h2>Start here</h2><div class="grid2">${focus.map(c => `<div class="panel"><span class="small mut">${esc(c.sec)} · ${esc(c.cat)}</span><b style="display:block;font-size:19px">${esc(c.topic)}</b><span>${c.c} of ${c.n} right</span></div>`).join('')}</div></section>` : ''}
     <section class="card"><h2>Every skill</h2><div style="overflow-x:auto"><table class="t"><thead><tr><th>Section</th><th>Skill</th><th class="n">Right</th><th>Verdict</th></tr></thead><tbody>
       ${list.map(c => `<tr><td>${esc(c.sec)}<div class="small mut">${esc(c.cat)}</div></td><td><b>${esc(c.topic)}</b></td><td class="n">${c.c}/${c.n}${c.blank ? `<div class="small mut">${c.blank} blank</div>` : ''}</td><td>${verdict(c)}</td></tr>`).join('')}
     </tbody></table></div></section>
     <section class="card"><h2>Review every question</h2>${T.sections.map((s, si) => `<details class="rv-sec"${si === 0 ? ' open' : ''}><summary><b>${esc(s.name)}</b> · ${sc[si].right}/${sc[si].total}</summary>${s.qs.map((q, i) => {
-        const a = S.ans[qid(si, i)], n = num(si, i), L = LET(T.exam, n, q.ch.length), ok = a === q.a;
+        const a = S.ans[qid(si, i)], n = num(si, i), L = q.spr ? [] : LET(T.exam, n, q.ch.length), ok = isRight(q, a);
         return `<details class="rv ${ok ? 'y' : 'n'}"><summary><i>${ok ? '✓' : a == null ? '–' : '✗'}</i> <span><b>${n}.</b> ${esc(q.topic)}</span></summary>
           ${q.p ? `<div class="dg-pass small" style="max-height:260px">${s.passages[q.p]}</div>` : ''}${q.ctx ? `<div class="dg-ctx">${q.ctx}</div>` : ''}<p class="dg-stem">${q.stem}</p>
-          <ol class="rv-ch">${q.ch.map((c, j) => `<li class="${j === q.a ? 'k' : j === a ? 'x' : ''}"><b>${L[j]}</b> ${c}${j === q.a ? ' <span class="ok">← answer</span>' : j === a ? ' <span class="err">← you</span>' : ''}</li>`).join('')}</ol>
+          ${q.spr ? `<p class="dg-stem">Your answer: <b>${a == null ? 'blank' : esc(a)}</b> · Correct: <b>${q.spr.map(SPR.show).join(' or ')}</b></p>` : `<ol class="rv-ch">${q.ch.map((c, j) => `<li class="${j === q.a ? 'k' : j === a ? 'x' : ''}"><b>${L[j]}</b> ${c}${j === q.a ? ' <span class="ok">← answer</span>' : j === a ? ' <span class="err">← you</span>' : ''}</li>`).join('')}</ol>`}
           <p class="why">${q.why.replace(/\{(\d)\}/g, (m, k) => L[+k])}</p></details>`;
       }).join('')}</details>`).join('')}</section>
     <div style="display:flex;flex-wrap:wrap;gap:10px">${window.Study && Study.user && Study.user.role === 'student' ? '<a class="btn pri" href="/progress/">See my progress</a>' : ''}<a class="btn" href="/${T.exam}/">${T.exam} drills</a><button class="btn" type="button" id="restart">Take it again</button></div></div>`;
@@ -192,7 +214,7 @@ app.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (S.phase !== 'run' || e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
-  const q = sec().qs[S.q], L = LET(T.exam, num(S.sec, S.q), q.ch.length), i = L.indexOf(e.key.toUpperCase());
+  const q = sec().qs[S.q], L = q.spr ? [] : LET(T.exam, num(S.sec, S.q), q.ch.length), i = L.indexOf(e.key.toUpperCase());
   if (i >= 0) { account(); S.ans[qid(S.sec, S.q)] = i; save(); render(); }
   else if (e.key === 'ArrowRight' && S.q < sec().qs.length - 1) { account(); S.q++; save(); render(); }
   else if (e.key === 'ArrowLeft' && S.q > 0) { account(); S.q--; save(); render(); }

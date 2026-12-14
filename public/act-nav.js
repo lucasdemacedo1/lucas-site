@@ -15,6 +15,14 @@
       ],
       tests: [{ name: 'Diagnostic', path: '/ACT/diagnostic/' }, { name: 'Official test', path: '/ACT/official/' }, { name: 'Test-day tips', path: '/ACT/tips/' }]
     },
+    SAT: {
+      home: '/SAT/',
+      sections: [
+        { name: 'Reading and Writing', path: '/SAT_RW/', levels: false },
+        { name: 'Math', path: '/SAT_MATH/', levels: false }
+      ],
+      tests: [{ name: 'Diagnostic', path: '/SAT/diagnostic/' }, { name: 'Test-day tips', path: '/SAT/tips/' }]
+    },
     SSAT: {
       home: '/SSAT/',
       sections: [
@@ -27,7 +35,7 @@
     }
   };
   const here = location.pathname.toLowerCase();
-  const exam = here.startsWith('/ssat') ? 'SSAT' : 'ACT';
+  const exam = here.startsWith('/ssat') ? 'SSAT' : here.startsWith('/sat') ? 'SAT' : 'ACT';
   const X = EXAMS[exam];
   const all = [...X.sections, ...X.tests];
   const cur = all.find(s => s.path && here.startsWith(s.path.toLowerCase()));

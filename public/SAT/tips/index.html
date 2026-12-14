@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT Test-Day Tips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/prep/prep.css">
+<style>
+/* VOICE a calm coach the night before: short, sure, no new material
+   IDEA the index card you'd hand a student on the way out of the last class
+   PICTURE a timing strip with checkpoints, a packing checklist, four section cards of rules, a flip-card warm-up
+   COLOUR the drills' white paper + editor's blue; amber only for "watch out" notes
+   TYPE Figtree
+   LAYOUT laptop: timing + checklist side by side, section cards in a 2x2 grid; phone: everything stacks */
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.flip .a b{font-weight:700}
+.seg{border-radius:14px;padding:14px 16px;background:var(--paper);display:grid;gap:3px;align-content:start}
+.seg.brk{background:transparent;border:1.5px dashed var(--line)}
+.seg.opt{background:transparent;border:1.5px solid var(--line)}
+.seg b{font-size:19px}
+.seg .big{font:800 26px/1.1 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.seg small{color:var(--mut);font-size:13px}
+.seg .cp{margin-top:6px;font-size:14px;border-top:1px solid var(--line);padding-top:6px}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:9px 10px;border-radius:10px;cursor:pointer}
+.check label:hover{background:var(--paper)}
+.check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--blue);flex:none}
+.check input:checked + span{color:var(--mut);text-decoration:line-through}
+.check small{display:block;color:var(--mut);font-size:13px;text-decoration:none}
+.secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sec h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec h2 span{font-size:15px;font-weight:600;color:var(--mut)}
+.sec ol{margin:0;padding-left:22px;display:grid;gap:10px}
+
+.watch{margin-top:14px;padding:10px 14px;border-radius:10px;border-left:4px solid #fbb315;background:color-mix(in srgb,#fbb315 12%,transparent);font-size:15px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:720px;margin:0 auto}
+.flip{min-height:220px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);padding:26px;display:grid;align-content:center;justify-items:center;text-align:center;gap:12px;cursor:pointer;font:inherit;color:inherit;width:100%}
+.flip:hover{border-color:var(--blue)}
+.flip .tag{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)}
+.flip .q{font-size:clamp(22px,3vw,28px);font-weight:800;line-height:1.25}
+.flip .a{font-size:18px;line-height:1.55;max-width:56ch}
+.flip.on{background:var(--paper);border-color:var(--blue)}
+.cardnav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.cardnav .count{min-width:6em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.last{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:1000px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.secs,.last{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.strip{grid-template-columns:minmax(0,1fr)}}
+@media print{.actbar,#studyChip,.noprint{display:none!important}header.band{background:none;color:#000}.card,.seg{break-inside:avoid}}
+</style>
+<script src="/act-nav.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap"><h1>SAT test-day tips</h1><p class="sub">The last class before the test: no new material, just how the morning runs, what to pack for a test you take on your own device, and the rules worth refreshing.</p></div></header>
+<main class="band"><div class="wrap stack" style="gap:28px">
+
+<section class="card"><h2>How the morning runs</h2>
+  <div class="strip">
+    <div class="seg"><b>Reading and Writing · 1</b><span class="big">32 min</span><small>27 questions · about 71 s each</small><div class="cp">Checkpoint: question 14 with 16 minutes left</div></div>
+    <div class="seg"><b>Reading and Writing · 2</b><span class="big">32 min</span><small>27 questions · harder or easier, based on module 1</small><div class="cp">Same pace. A harder module 2 is good news.</div></div>
+    <div class="seg brk"><b>Break</b><span class="big">10 min</span><small>Leave your device open on the desk. Keep your ID with you.</small><div class="cp">Water and a snack now. There's no other scheduled break.</div></div>
+    <div class="seg"><b>Math · 1</b><span class="big">35 min</span><small>22 questions · about 95 s each</small><div class="cp">Checkpoint: question 11 with 17 minutes left</div></div>
+    <div class="seg"><b>Math · 2</b><span class="big">35 min</span><small>22 questions · harder or easier, based on module 1</small><div class="cp">Done around 10:45–11 a.m. with standard time.</div></div>
+  </div>
+  <p class="small mut" style="margin:14px 0 0">Each module has 2 unscored pretest questions, and you can't tell which. Inside a module you can jump around and change answers until time runs out; once you leave a module, you can't go back to it. Module 1 decides how hard module 2 is, so module 1 is where careful work pays off most.</p>
+</section>
+
+<div class="grid2">
+<section class="card"><h2>Pack it tonight</h2>
+  <ul class="check" id="pack">
+    <li><label><input type="checkbox" data-k="device"><span>Your device, fully charged, with Bluebook installed<small>Exam setup has to be finished in Bluebook before test day. The test runs about 3 hours, and an outlet isn't guaranteed.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="ticket"><span>Admission ticket from Bluebook, printed<small>It shows up 5 days before the test, after exam setup. Check the reporting time and address on it now.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="id"><span>Acceptable photo ID, the physical card<small>Phone photos and digital IDs aren't accepted. The name has to match your registration.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="login"><span>Your College Board username and password<small>You may need them to sign in to Bluebook.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="pencils"><span>Pencils or pens<small>Scratch paper is handed out at the test; bring something to write with.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="calc"><span>Your own calculator, if you like one<small>Optional. Desmos is built into Bluebook, so practice with whichever you'll use.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="charger"><span>Charger or portable battery<small>Optional, but cheap insurance.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="snack"><span>Water and a snack for the break<small>Optional. A plain watch with no alarm is fine too.</small></span></label></li>
+  </ul>
+  <p class="small mut noprint" style="margin:10px 0 0">Ticks are saved on this device. <button class="btn" type="button" id="unpack" style="min-height:34px;padding:4px 12px;font-size:14px">Clear</button></p>
+</section>
+<section class="card"><h2>Tonight and tomorrow morning</h2>
+  <ol style="margin:0;padding-left:22px;display:grid;gap:10px">
+    <li><b>Open Bluebook tonight</b> and make sure it says your exam setup is complete. Update the app if it asks.</li>
+    <li><b>No new material.</b> A quick flip through these cards is plenty. Cramming new rules mostly adds doubt.</li>
+    <li><b>Sleep beats one more practice set.</b> Lights out at a normal time, device on the charger.</li>
+    <li><b>Eat a real breakfast.</b> You test until about 11 a.m. with only one 10-minute break.</li>
+    <li><b>Check-in starts at 7:45 a.m. and doors close at 8:00</b> unless your ticket says otherwise. Late means you can't test.</li>
+    <li><b>Warm up in the car:</b> read a page of anything, or do 3 easy math problems in your head.</li>
+  </ol>
+</section>
+</div>
+
+<section><h2>Warm-up: flip cards</h2>
+  <p class="mut" style="margin-top:-6px">Say the answer out loud before you tap. Aim to get every card in under 5 seconds.</p>
+  <div class="cards">
+    <div class="tabs noprint" id="deckTabs" role="tablist" style="justify-content:center"></div>
+    <button class="flip" type="button" id="flip" aria-live="polite"></button>
+    <div class="cardnav noprint"><button class="btn" type="button" id="prev">← Back</button><span class="count" id="count"></span><button class="btn pri" type="button" id="next">Next →</button><button class="btn" type="button" id="shuffle">Shuffle</button></div>
+  </div>
+</section>
+
+<div class="secs">
+<section class="card sec"><h2>Reading and Writing <span>64 min · 54 Qs</span></h2><ol>
+  <li><b>Every question has its own short text.</b> Read the question first so you know what you're reading for.</li>
+  <li><b>Grammar questions are the fast ones.</b> They come grouped together in the second half of each module; 30 seconds each buys time for the reading.</li>
+  <li><b>Words in context:</b> cover the choices, put your own word in the blank, then match it.</li>
+  <li><b>Two complete sentences</b> need a period, a semicolon, or a comma plus and/but/so. Never a comma alone.</li>
+  <li><b>Transitions:</b> name the relationship (contrast, cause, example, addition, time) before reading the choices.</li>
+  <li><b>Notes questions:</b> read the goal in the question first; the right choice does exactly that job with facts from the notes.</li>
+  <li><b>Evidence questions:</b> restate the claim in your own words, then find the choice that proves exactly that.</li>
+</ol><div class="watch"><b>Trap to watch:</b> a choice that's true but answers a different question. On the SAT that's the most common wrong answer.</div></section>
+
+<section class="card sec"><h2>Math <span>70 min · 44 Qs</span></h2><ol>
+  <li><b>Calculator on every question.</b> Desmos is built in: graph both sides of an equation and read off where they cross.</li>
+  <li><b>The reference sheet is in Bluebook:</b> area, volume, special right triangles. Open it instead of second-guessing a formula.</li>
+  <li><b>About a quarter of the questions are type-in.</b> Up to 5 characters (6 with a minus sign). Fractions are fine; no mixed numbers, %, $ or commas.</li>
+  <li><b>A decimal that doesn't end has to fill the box:</b> for 2/3, type 2/3, .6667 or 0.667, never .67.</li>
+  <li><b>Read the last line twice.</b> Most misses answer a different question: x instead of x + 5, the radius instead of the area.</li>
+  <li><b>Plug in:</b> when the choices are numbers, try them; when they have variables, pick easy numbers for the variables.</li>
+  <li><b>Percent change = change ÷ original.</b> A 4% increase multiplies by 1.04.</li>
+</ol><div class="watch"><b>Desmos trap:</b> type exactly what's on the screen, with parentheses around negatives and fractions. A typo graphs the wrong problem confidently.</div></section>
+
+<section class="card sec"><h2>Bluebook tools <span>use them in practice first</span></h2><ol>
+  <li><b>Mark for review:</b> flag anything you guess on, then use the question list at the bottom to jump back.</li>
+  <li><b>Cross out:</b> strike the choices you've ruled out so you don't reread them.</li>
+  <li><b>Annotate:</b> highlight and leave notes on the Reading and Writing texts.</li>
+  <li><b>Timer:</b> it counts down each module. If watching it makes you anxious, you can hide it and check it now and then.</li>
+  <li><b>Zoom:</b> keyboard shortcuts on a laptop, pinch on a tablet, for small graphs and tables.</li>
+</ol><div class="watch">Take at least one full practice test in Bluebook before test day so none of these are new.</div></section>
+
+<section class="card sec"><h2>The adaptive part <span>what it means for you</span></h2><ol>
+  <li><b>Module 1 is a mix of easy, medium and hard questions,</b> and how you do on it sets the difficulty of module 2.</li>
+  <li><b>A hard module 2 feels hard on purpose.</b> It's the route to the top scores, so a tough second module is a good sign.</li>
+  <li><b>Every question in a module is worth trying.</b> There's no penalty for a wrong answer, so never leave one blank.</li>
+  <li><b>Check your work in module 1</b> before leaving it. You can't come back.</li>
+</ol><div class="watch">Each section is scored 200–800, for a total of 400–1600.</div></section>
+</div>
+
+<section><h2>When things go sideways</h2><div class="last">
+  <div class="panel"><h3>Last 2 minutes of a module</h3><p style="margin:0">Open the question list and make sure nothing is blank. A guess has a 1-in-4 chance on a multiple-choice question; a blank has none.</p></div>
+  <div class="panel"><h3>Device trouble?</h3><p style="margin:0">Raise your hand. Bluebook saves your answers as you go, and the proctor can help you continue, on a backup device if needed.</p></div>
+  <div class="panel"><h3>Nerves kick in?</h3><p style="margin:0">Hands off the keyboard, three slow breaths, and reread just the question line. Ten seconds to reset costs less than five rushed answers.</p></div>
+</div></section>
+
+<p class="small mut">Want one more round before tomorrow? The <a href="/SAT_RW/">Reading and Writing</a> and <a href="/SAT_MATH/">Math</a> drills each end with a short timed set at real pace. Facts on this page follow College Board's test-day guidance as of December 2026; your admission ticket has the final word on times.</p>
+</div></main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+// packing checklist, remembered on this device
+const PK = 'sat.tips.pack';
+let packed = {}; try { packed = JSON.parse(localStorage.getItem(PK) || '{}'); } catch {}
+const boxes = [...document.querySelectorAll('#pack input')];
+for (const b of boxes) { b.checked = !!packed[b.dataset.k]; b.onchange = () => { packed[b.dataset.k] = b.checked; try { localStorage.setItem(PK, JSON.stringify(packed)); } catch {} }; }
+$('unpack').onclick = () => { packed = {}; boxes.forEach(b => (b.checked = false)); try { localStorage.removeItem(PK); } catch {} };
+
+// flip cards
+const DECKS = {
+  'Reading and Writing': [
+    ['Comma splice', 'Two complete sentences joined by just a comma. Fix it with a period, a semicolon, or a comma + and/but/so.'],
+    ['When can you use a semicolon?', 'Only when both sides are complete sentences, the same test as a period.'],
+    ['What goes before a colon?', 'A complete sentence. After it: a list, an explanation, or an example.'],
+    ['An interrupting phrase starts with a comma. How does it end?', 'With a comma. Commas and dashes come in matching pairs.'],
+    ['Comma between a subject and its verb?', 'Never. "The panels installed on the roof generate…" has no comma.'],
+    ['its vs. it\'s', 'its = belonging to it. it\'s = it is. A team, a company or an orchestra is an "it."'],
+    ['Find the real subject', 'Skip the "of the…" phrase. "The collection of letters is online."'],
+    ['"Each" or "every": singular or plural?', 'Singular. "Each of the proposals includes…"'],
+    ['Transitions, step one', 'Name the relationship first: contrast, cause, example, addition or time.'],
+    ['Words in context', 'Cover the choices, say your own word, then match it. The most common meaning is often the trap.'],
+    ['Notes questions, step one', 'Read the goal in the question before the notes.'],
+    ['"Which finding would support…"', 'Restate the claim in your own words, then find the result that proves exactly that.']
+  ],
+  Math: [
+    ['Type-in answer: how long?', '5 characters, or 6 with a minus sign. Fractions are fine.'],
+    ['2/3 as a typed decimal', '.6666, .6667, 0.666 or 0.667. Not .67, which doesn\'t fill the box.'],
+    ['Mixed numbers in the answer box?', 'No. 3½ is 7/2 or 3.5.'],
+    ['Slope from two points', '(y₂ − y₁) ÷ (x₂ − x₁)'],
+    ['No solution to a system of two lines', 'Same slope, different y-intercepts (parallel lines).'],
+    ['Infinitely many solutions', 'Same slope and same y-intercept: it\'s the same line.'],
+    ['Vertex form', 'y = a(x − h)² + k has its vertex at (h, k).'],
+    ['One real solution of ax² + bx + c = 0', 'b² − 4ac = 0'],
+    ['Grows 6% a year', 'Multiply by 1.06 each year: a(1.06)ᵗ'],
+    ['Circle: (x − h)² + (y − k)² = r²', 'Center (h, k), radius r. Complete the square if it isn\'t in this form.'],
+    ['sin of one acute angle equals…', 'the cos of the other acute angle in the same right triangle.'],
+    ['"Of the students who…"', 'That group is the denominator, not the grand total.']
+  ],
+  Bluebook: [
+    ['Can you go back to module 1?', 'No. Inside a module you can move freely; once you leave it, it\'s locked.'],
+    ['Is there a penalty for guessing?', 'No. Never leave a question blank.'],
+    ['How long is the break?', '10 minutes, between Reading and Writing and Math.'],
+    ['Where\'s the calculator?', 'Desmos is built into every math question. Your own approved calculator is allowed too.'],
+    ['Where are the formulas?', 'The reference sheet button in the math section.'],
+    ['What does a hard module 2 mean?', 'You did well on module 1. It\'s the path to the top scores.']
+  ]
+};
+let deck = 'Reading and Writing', i = 0, order = DECKS[deck].map((_, k) => k), shown = false;
+function tabs() { $('deckTabs').innerHTML = Object.keys(DECKS).map(d => `<button type="button" role="tab" aria-selected="${d === deck}" data-d="${d}">${d}</button>`).join(''); }
+function draw() {
+  const [q, a] = DECKS[deck][order[i]];
+  $('flip').className = 'flip' + (shown ? ' on' : '');
+  $('flip').innerHTML = `<span class="tag">${deck}${shown ? ' · answer' : ' · tap to flip'}</span><span class="q">${q}</span>${shown ? `<span class="a">${a}</span>` : ''}`;
+  $('count').textContent = `${i + 1} / ${order.length}`;
+}
+$('deckTabs').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; deck = b.dataset.d; order = DECKS[deck].map((_, k) => k); i = 0; shown = false; tabs(); draw(); };
+$('flip').onclick = () => { shown = !shown; draw(); };
+$('next').onclick = () => { i = (i + 1) % order.length; shown = false; draw(); };
+$('prev').onclick = () => { i = (i - 1 + order.length) % order.length; shown = false; draw(); };
+$('shuffle').onclick = () => { for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; } i = 0; shown = false; draw(); };
+document.addEventListener('keydown', e => {
+  if (/input|textarea/i.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') $('next').click(); else if (e.key === 'ArrowLeft') $('prev').click(); else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('flip').click(); }
+});
+tabs(); draw();
+})();
+</script>
+</body>
+</html>

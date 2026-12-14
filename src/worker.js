@@ -48,7 +48,7 @@ const newPassword = () => `${pick(WORDS)}-${pick(WORDS)}-${10 + crypto.getRandom
 
 const str = (v, max = 200) => (v == null ? '' : String(v)).slice(0, max);
 const int = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
-const EXAMS = ['ACT', 'SSAT'];
+const EXAMS = ['ACT', 'SAT', 'SSAT'];
 const exam = v => (EXAMS.includes(String(v).toUpperCase()) ? String(v).toUpperCase() : 'ACT');
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }

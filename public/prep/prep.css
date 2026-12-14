@@ -117,3 +117,16 @@ details.rv.y summary i{background:var(--green)}
 .xq.y .xn{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
 .xq .xs{font-size:14px;font-weight:600}
 .xq p{margin:8px 0 0;max-width:80ch;line-height:1.6}
+/* SAT type-in answer box in the diagnostic */
+.dg-spr{display:grid;gap:8px;max-width:360px}
+.dg-spr label{font-weight:600}
+.dg-spr input{font:700 24px/1 Figtree,system-ui,sans-serif;width:9ch;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.dg-spr input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.dg-spr small{font-size:14px}
+.dg-ctx .dt{border-collapse:collapse;margin:6px 0;font-variant-numeric:tabular-nums}
+.dg-ctx .dt th,.dg-ctx .dt td{border:1px solid var(--line);padding:5px 10px;text-align:right}
+.dg-ctx .dt th:first-child,.dg-ctx .dt td:first-child{text-align:left}
+.dg-ctx .notes{margin:0;padding-left:1.2em}
+.blank{display:inline-block;min-width:4.5em;border-bottom:2px solid currentColor;vertical-align:-2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}

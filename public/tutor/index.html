@@ -58,7 +58,7 @@ async function boot() {
     <div class="grid2">
       <section class="card"><h2>Add a student</h2><form class="form" id="addForm">
         <label class="f">Name<input class="f" name="name" required placeholder="e.g. Maya Chen"></label>
-        <div class="row2"><label class="f">Preparing for<select class="f" name="exam"><option>ACT</option><option>SSAT</option></select></label>
+        <div class="row2"><label class="f">Preparing for<select class="f" name="exam"><option>ACT</option><option>SAT</option><option>SSAT</option></select></label>
         <label class="f">Username <span class="small mut" style="font-weight:400">optional</span><input class="f" name="username" autocapitalize="none" spellcheck="false" placeholder="made from the name"></label></div>
         <label class="f">Password <span class="small mut" style="font-weight:400">optional, 6+ characters</span><input class="f" name="password" autocapitalize="none" spellcheck="false" autocomplete="off" minlength="6" placeholder="leave blank to generate one"></label>
         <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="showKeys" style="width:20px;height:20px;accent-color:var(--blue)"> Let them see full answer keys and explanations before submitting</label>
@@ -160,7 +160,7 @@ function wire() {
     }
     if (b.dataset.edit && s) {
       const name = prompt('Name', s.name); if (name == null) return;
-      const exam = prompt('Preparing for (ACT or SSAT)', s.exam); if (exam == null) return;
+      const exam = prompt('Preparing for (ACT, SAT or SSAT)', s.exam); if (exam == null) return;
       const notes = prompt('Private note (only you see it)', s.notes || ''); if (notes == null) return;
       await Study.api(`/students/${s.id}`, { method: 'POST', body: { name, exam, notes } });
       loadStudents();

@@ -62,11 +62,12 @@
   // ---------- which page is this ----------
   const PAGES = [
     ['/act_eng/', 'ACT', 'English'], ['/act_math/', 'ACT', 'Math'], ['/act_read/', 'ACT', 'Reading'], ['/act_speed/', 'ACT', 'Reading'],
-    ['/ssat_quant/', 'SSAT', 'Quantitative'], ['/ssat_verbal/', 'SSAT', 'Verbal'], ['/ssat_read/', 'SSAT', 'Reading']
+    ['/ssat_quant/', 'SSAT', 'Quantitative'], ['/ssat_verbal/', 'SSAT', 'Verbal'], ['/ssat_read/', 'SSAT', 'Reading'],
+    ['/sat_rw/', 'SAT', 'Reading and Writing'], ['/sat_math/', 'SAT', 'Math']
   ];
   const path = location.pathname.toLowerCase();
   const hit = PAGES.find(p => path.startsWith(p[0]));
-  const examGuess = path.startsWith('/ssat') ? 'SSAT' : 'ACT';
+  const examGuess = path.startsWith('/ssat') ? 'SSAT' : path.startsWith('/sat') ? 'SAT' : 'ACT';
   const level = path.includes('/advanced') ? 'Advanced' : 'Level 1';
   const page = Object.assign({
     exam: hit ? hit[1] : examGuess,

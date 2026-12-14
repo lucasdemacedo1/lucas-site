@@ -7,6 +7,9 @@
 /act /ACT/ 301
 /act_speed /ACT_SPEED/ 301
 /ssat /SSAT/ 301
+/sat /SAT/ 301
+/sat_rw /SAT_RW/ 301
+/sat_math /SAT_MATH/ 301
 /ssat_quant /SSAT_QUANT/ 301
 /ssat_verbal /SSAT_VERBAL/ 301
 /ssat_read /SSAT_READ/ 301

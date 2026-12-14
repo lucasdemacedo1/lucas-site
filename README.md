@@ -16,6 +16,7 @@ Everything that gets published lives in `public/`:
 - `public/ACT_SPEED/`: speed reading trainer: text flashes at a chosen words-per-minute and words-per-flash, then ACT-style questions; passages and questions live in `passages.js`
 - `public/ACT/diagnostic/`, `public/SSAT/diagnostic/`: timed diagnostics (62 and 48 original questions, each tagged by skill); questions live in `questions.js`, the runner is `public/prep/test.js`
 - `public/ACT/official/`, `public/SSAT/official/`: bubble sheet for official practice tests; graded on the server against keys entered on `/tutor/` (runner `public/prep/official.js`). Keys can also be loaded from a test-pack JSON (Import on `/tutor/`); a pack can carry ACT scale tables, field-test flags and per-question explanations, which unlock for a student only after they submit that section. Packs are kept out of this public repo on purpose
+- `public/SAT/`: digital SAT home, `tips/` (test-day page) and `diagnostic/` (18 Reading and Writing + 14 Math, with type-in math questions and a rough 400–1600 estimate); `public/SAT_RW/` and `public/SAT_MATH/` drills. The SAT drill pages hold only their questions (`window.DRILL`); the engine is `public/prep/drill.js` with `drill.css`, and type-in answers are checked by `public/prep/spr.js` using College Board's entry rules
 - `public/SSAT/`: Upper Level SSAT home; `public/SSAT_QUANT/`, `public/SSAT_VERBAL/`, `public/SSAT_READ/` drills (same format as the ACT drills, A–E choices); `public/SSAT/writing/` timed writing-sample practice
 - `public/progress/`: a student's progress report (accuracy by section, week and skill; tests; misses). The tutor opens any student's with `?student=ID`
 - `public/tutor/`: tutor dashboard: first-time setup, add students and reset passwords, enter official test answer keys
@@ -34,7 +35,7 @@ Everything that gets published lives in `public/`:
 - `public/ACT_MATH/lectures/`: ACT Math lectures a student clicks through alone (answers reveal on submit). Any lesson in `lessons.js` with
   `selfStudy: true` and `exam: 'ACT'` shows up there, and the same lesson can be run live from the tutor console. Assigned as homework, a lecture checks itself off when every question is answered
 - `public/study.js`: sign-in chip and answer logging used by every prep page; `public/prep/prep.css`: shared styles for the new prep pages
-- `public/act-nav.js`: shared bar on every ACT and SSAT page for switching section, level and tests, with the sign-in chip; it loads `study.js`. Add a section's path there
+- `public/act-nav.js`: shared bar on every ACT, SAT and SSAT page for switching section, level and tests, with the sign-in chip; it loads `study.js`. Add a section's path there
 - `public/apps/`: offline demos of JARVIS and the Remaining Spend dashboard (sample data, no API calls)
 - `public/img/`: screenshots and kitchen photos (location data stripped)
 - `public/404.html`: shown for any missing page

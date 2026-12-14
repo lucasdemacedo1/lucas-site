@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT Math Drills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<!-- VOICE everyday learning tool, used live in a tutoring session
+     IDEA the same blue-pencil workbook page as the ACT and SSAT drills, with the SAT's type-in answer box
+     PICTURE the drill itself, plus a score strip in the header that fills in blue/red as she answers
+     COLOUR white paper, editor's blue band, correction red for misses
+     TYPE Figtree for the interface, Source Serif 4 for word problems
+     LAYOUT laptop: blue header with title left and score strip right; tabs; strategy card left, question right. phone: stacked -->
+<link rel="stylesheet" href="/prep/drill.css">
+<script src="/act-nav.js" defer></script>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>SAT Math Drills</h1>
+    <p class="sub">The four SAT math domains (algebra, advanced math, problem-solving and data, geometry and trig), a set of type-in questions, and a timed set at real SAT pace. 32 original questions with worked solutions.</p>
+    <div class="tools"><a class="calc" href="https://www.desmos.com/testing" target="_blank" rel="noopener">Desmos calculator</a><button id="bigBtn" type="button">Larger text</button><button id="resetAll" type="button">Reset all answers</button></div>
+  </div>
+  <div>
+    <div class="score"><b id="score">0/32</b><span id="scoreLbl">correct so far</span></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main class="band"><div class="wrap">
+  <aside class="move" id="move"></aside>
+  <section id="work"></section>
+</div>
+<p class="note wrap">Original practice questions written in the style of the digital SAT math section (four answer choices or a typed answer, calculator allowed). They are not official SAT items. The Desmos button opens Desmos's testing page; pick College Board there for the same calculator the SAT uses. Keys: A–D to answer, Enter to check a typed answer, ← → to move.</p>
+</main>
+<script>
+{
+const F = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const ALG = 'Algebra', ADV = 'Advanced Math', PSD = 'Problem-Solving and Data Analysis', GEO = 'Geometry and Trigonometry';
+window.DRILL = { id: 'sat-math', exam: 'SAT', letters: 'ABCD', timedSeconds: 570, secs: [
+{ tab: 'Algebra', kind: ALG, title: 'Solve it, then check it', rule: 'Most algebra questions are one linear equation or a system of two. Solve, then plug your answer back in. In a word problem, the slope is the rate (per hour, per item) and the y-intercept is the starting amount.', trap: 'Answering the wrong question: finding x when the question asks for x + y or 2x.', qs: [
+  { n: 1, ctx: '<p>4(x + 3) − 2x = 20</p>', stem: 'What value of x is the solution to the equation above?', ch: ['2', '4', '8', '16'], a: 1, why: 'Distribute: 4x + 12 − 2x = 20, so 2x + 12 = 20, 2x = 8 and x = 4. Choice {2} (8) is the value of 2x, one step short.' },
+  { n: 2, ctx: '<p>A tutor charges a one-time fee of $40 plus $55 for each hour of tutoring.</p>', stem: 'Which equation gives the total cost C, in dollars, for h hours of tutoring?', ch: ['C = 40h + 55', 'C = 55h + 40', 'C = 95h', 'C = 55(h + 40)'], a: 1, at: 3, why: 'The rate ($55 per hour) multiplies h, and the one-time fee ($40) is added once. Choice {0} swaps the rate and the fee.' },
+  { n: 3, ctx: '<p>3x + 2y = 16<br>x − 2y = 0</p>', stem: 'If (x, y) is the solution to the system of equations above, what is the value of x + y?', spr: ['6'], why: 'Add the equations to cancel y: 4x = 16, so x = 4. Then 4 − 2y = 0 gives y = 2, and x + y = 6. Elimination is faster than substitution here because the y terms are already opposites.' },
+  { n: 4, ctx: '<p>Maya has $60 to spend on notebooks that cost $3.50 each. She also has to pay a flat $4 shipping fee.</p>', stem: 'What is the greatest number of notebooks Maya can buy?', ch: ['15', '16', '17', '18'], a: 1, why: '3.50n + 4 ≤ 60, so 3.50n ≤ 56 and n ≤ 16. Choice {2} (17) ignores the shipping fee: 60 ÷ 3.50 ≈ 17.1.' },
+  { n: 5, ctx: '<table class="dt"><tr><th>x</th><th>0</th><th>2</th><th>4</th></tr><tr><td>f(x)</td><td>7</td><td>13</td><td>19</td></tr></table><p>The table shows three values of the linear function f.</p>', stem: 'Which equation defines f?', ch: ['f(x) = 3x + 7', 'f(x) = 6x + 7', 'f(x) = 7x + 3', 'f(x) = 2x + 7'], a: 0, at: 3, why: `f(0) = 7 is the y-intercept. The slope is ${F('13 − 7', '2 − 0')} = 3. Choice {1} uses the change in f (6) without dividing by the change in x (2).` },
+  { n: 6, ctx: '<p>6x − 3y = 9<br>kx − y = 5</p><p>In the system of equations above, k is a constant.</p>', stem: 'For what value of k does the system have no solution?', spr: ['2'], why: 'Solve both for y: y = 2x − 3 and y = kx − 5. No solution means the lines are parallel: same slope, different intercepts. So k = 2 (the intercepts, −3 and −5, are already different).' }
+] },
+{ tab: 'Advanced math', short: 'Advanced', kind: ADV, title: 'Know the forms', rule: 'A quadratic shows different things in different forms. Standard ax² + bx + c shows the y-intercept c. Factored a(x − r)(x − s) shows the x-intercepts r and s. Vertex form a(x − h)² + k shows the vertex (h, k). In an exponential a·bˣ, a is the starting amount and b is what it\'s multiplied by each step.', trap: 'A 4% increase multiplies by 1.04, not 0.04. A 4% decrease multiplies by 0.96.', qs: [
+  { n: 7, ctx: '<p>x² − 5x − 14 = 0</p>', stem: 'What is the positive solution to the equation above?', spr: ['7'], why: 'Factor: find two numbers that multiply to −14 and add to −5, which are −7 and 2. So (x − 7)(x + 2) = 0 and x = 7 or x = −2. The positive one is 7.' },
+  { n: 8, ctx: '<p>f(x) = 2(x − 3)² + 5</p>', stem: 'What is the minimum value of f?', ch: ['−3', '2', '3', '5'], a: 3, why: 'In vertex form, the vertex is (3, 5). Since 2 is positive the parabola opens up, so the minimum value is the y-value of the vertex, 5. Choice {2} is where the minimum happens (x = 3), not its value.' },
+  { n: 9, ctx: '<p>The population of a town was 12,000 in 2020 and has increased by 4% each year since.</p>', stem: 'Which function gives the population P of the town t years after 2020?', ch: ['P = 12,000(0.04)<sup>t</sup>', 'P = 12,000(1.4)<sup>t</sup>', 'P = 12,000(1.04)<sup>t</sup>', 'P = 12,000 + 1.04t'], a: 2, why: 'Growing by 4% means keeping 100% and adding 4%, so each year multiplies by 1.04. Choice {0} would shrink the town to almost nothing, and {1} is a 40% increase.' },
+  { n: 10, ctx: '<p>(3x + 2)(x − 4)</p>', stem: 'Which expression is equivalent to the expression above?', ch: ['3x² − 10x − 8', '3x² − 14x − 8', '3x² + 10x − 8', '3x² − 8'], a: 0, at: 3, why: 'FOIL: 3x² − 12x + 2x − 8 = 3x² − 10x − 8. Choice {3} skips the middle terms. You can also check with Desmos: graph both and see if they match.' },
+  { n: 11, ctx: '<p>x² + 6x + c = 0</p><p>In the equation above, c is a constant.</p>', stem: 'For what value of c does the equation have exactly one real solution?', spr: ['9'], why: 'One real solution means the discriminant b² − 4ac is 0: 36 − 4c = 0, so c = 9. Check: x² + 6x + 9 = (x + 3)², which is 0 only when x = −3.' },
+  { n: 12, ctx: '<p>y = x² − 4<br>y = 3x</p>', stem: 'The system of equations above has a solution (a, b), where a > 0. What is the value of b?', ch: ['4', '8', '12', '16'], a: 2, why: 'Set them equal: x² − 4 = 3x, so x² − 3x − 4 = 0, (x − 4)(x + 1) = 0, and x = 4 or −1. With a > 0, a = 4, so b = 3(4) = 12. Choice {0} gives a, not b.' }
+] },
+{ tab: 'Problem-solving & data', short: 'Data', kind: PSD, title: 'Units and totals', rule: 'Write units on every number and let them cancel. Percent change = (new − old) ÷ old. In a two-way table, find the row or column the question is about before you divide.', trap: 'Using the whole table\'s total when the question says "of the students who…". That phrase picks the denominator.', qs: [
+  { n: 13, ctx: '<p>A printer prints 45 pages in 3 minutes.</p>', stem: 'At this rate, how many pages does the printer print in 20 minutes?', spr: ['300'], why: '45 pages ÷ 3 minutes = 15 pages per minute, and 15 × 20 = 300.' },
+  { n: 14, ctx: '<p>The price of a jacket rose from $80 to $92.</p>', stem: 'By what percent did the price increase?', ch: ['12%', '13%', '15%', '87%'], a: 2, why: `The change is $12, and it's measured from the old price: ${F(12, 80)} = 0.15 = 15%. Choice {1} divides by the new price instead.` },
+  { n: 15, ctx: '<table class="dt"><caption>How 200 students get to school</caption><tr><th></th><th>Bikes</th><th>Doesn\'t bike</th><th>Total</th></tr><tr><td>Grade 10</td><td>24</td><td>76</td><td>100</td></tr><tr><td>Grade 11</td><td>36</td><td>64</td><td>100</td></tr><tr><td>Total</td><td>60</td><td>140</td><td>200</td></tr></table>', stem: 'One of the students who bikes to school will be chosen at random. What is the probability that the student is in grade 11?', ch: ['0.18', '0.36', '0.6', '0.64'], a: 2, why: `"Of the students who bike" means the denominator is the 60 bikers, not all 200. ${F(36, 60)} = 0.6. Choice {0} is 36 out of 200, and {1} is 36 out of 100.` },
+  { n: 16, ctx: '<p>A data set contains the values 12, 15, 15, 18 and 20. The value 90 is added to the data set.</p>', stem: 'Which statement about the new data set is true?', ch: ['The mean increases more than the median does.', 'The median increases more than the mean does.', 'The mean and the median stay the same.', 'The mean stays the same and the median increases.'], a: 0, why: 'Before: mean 16, median 15. After: mean 170 ÷ 6 ≈ 28.3, median (15 + 18) ÷ 2 = 16.5. An outlier pulls the mean a lot and barely moves the median.' },
+  { n: 17, ctx: '<p>A car uses 3 gallons of gas for every 100 miles it drives. Gas costs $3.60 per gallon.</p>', stem: 'What is the cost of gas, in dollars, for a 250-mile trip?', spr: ['27'], why: '250 miles × (3 gallons ÷ 100 miles) = 7.5 gallons, and 7.5 gallons × $3.60 per gallon = $27. Let the units cancel: miles cancel miles, gallons cancel gallons.' }
+] },
+{ tab: 'Geometry & trig', short: 'Geometry', kind: GEO, title: 'Use the reference sheet', rule: 'The test gives you the area and volume formulas, the special right triangles, and the fact that a circle is 360° (2π radians). What it doesn\'t give you: similar triangles have proportional sides, and in a right triangle, the sine of one acute angle equals the cosine of the other.', trap: 'Using the diameter where a formula wants the radius.', qs: [
+  { n: 18, ctx: '<p>Triangles ABC and DEF are similar, with A corresponding to D and B corresponding to E. AB = 6, BC = 9 and DE = 10.</p>', stem: 'What is the length of EF?', spr: ['15'], why: `Corresponding sides are in the same ratio: ${F('EF', 'BC')} = ${F('DE', 'AB')}, so ${F('EF', 9)} = ${F(10, 6)} and EF = 15.` },
+  { n: 19, ctx: `<p>In right triangle PQR, angle R is the right angle and sin P = ${F(5, 13)}.</p>`, stem: 'What is the value of cos Q?', ch: [F(5, 13), F(12, 13), F(5, 12), F(13, 5)], a: 0, why: `The side opposite P is the side adjacent to Q, so sin P = cos Q = ${F(5, 13)}. No calculation needed. Choice {1} is cos P.` },
+  { n: 20, ctx: '<p>x² + y² − 6x + 4y = 12</p>', stem: 'The equation above defines a circle in the xy-plane. What is the radius of the circle?', ch: ['5', '12', '25', '√12'], a: 0, why: 'Complete the square: (x² − 6x + 9) + (y² + 4y + 4) = 12 + 9 + 4, so (x − 3)² + (y + 2)² = 25. The radius is √25 = 5. Choice {2} is r², and {3} forgets to complete the square.' },
+  { n: 21, ctx: '<p>A right circular cylinder has a radius of 3 and a volume of 72π.</p>', stem: 'What is the height of the cylinder?', spr: ['8'], why: 'V = πr²h, so 72π = π(9)h, and h = 8. If you used the diameter (6) you\'d get 2.' },
+  { n: 22, ctx: '<p>A circle has a radius of 6. A central angle of 60° cuts off an arc of the circle.</p>', stem: 'What is the length of the arc?', ch: ['π', '2π', '6π', '12π'], a: 1, why: `60° is ${F(60, 360)} = ${F(1, 6)} of the circle. The circumference is 2π(6) = 12π, and ${F(1, 6)} of that is 2π. Choice {3} is the whole circumference.` }
+] },
+{ tab: 'Type-in answers', short: 'Type-in', kind: 'Student-produced response', title: 'Enter it the way the box wants', rule: 'About a quarter of SAT math questions have no choices: you type the answer. Use a whole number, a decimal or a fraction. The box holds 5 characters, or 6 with a minus sign. If a fraction doesn\'t fit, type it as a decimal that fills the box. No mixed numbers, %, $ or commas. If there\'s more than one right answer, enter just one.', trap: 'Typing .67 for 2/3. It doesn\'t fill the box, so it\'s marked wrong. Type 2/3, .6667 or 0.667.', qs: [
+  { n: 23, ctx: `<p>${F(3, 4)} of a number is 18.</p>`, stem: `What is ${F(1, 3)} of the number?`, spr: ['8'], why: `The number is 18 ÷ ${F(3, 4)} = 24, and ${F(1, 3)} of 24 is 8. Typing 24 answers the wrong question.` },
+  { n: 24, ctx: `<p>${F('2x', 3)} + 1 = 2</p>`, stem: 'What value of x is the solution to the equation above?', spr: ['3/2'], why: `${F('2x', 3)} = 1, so 2x = 3 and x = ${F(3, 2)}. Both 3/2 and 1.5 are accepted. A mixed number like "1 1/2" is not: it would be read as 11/2.` },
+  { n: 25, ctx: '<p>7x = 2</p>', stem: 'What value of x is the solution to the equation above?', spr: ['2/7'], why: 'x = 2/7. Typed as a decimal it must fill the box: .2857 or 0.286 both count (2 ÷ 7 = 0.285714…), but .29 doesn\'t. When in doubt, type the fraction.' },
+  { n: 26, ctx: '<p>A line in the xy-plane passes through the points (2, 5) and (6, −3).</p>', stem: 'What is the slope of the line?', spr: ['-2'], why: `${F('−3 − 5', '6 − 2')} = ${F('−8', 4)} = −2. Start the minus sign with the hyphen key. A negative answer can use 6 characters.` }
+] },
+{ tab: 'Timed set', short: 'Timed', kind: 'Mixed review', title: 'Real SAT pace', timed: true, rule: 'Six mixed questions in 9 minutes 30 seconds, about 95 seconds each: the real SAT math pace (44 questions in 70 minutes). Check one question per minute against the clock.', trap: 'Start the timer and work straight through. Mark anything that stalls you, guess, and come back. There\'s no penalty for a wrong answer.', qs: [
+  { n: 27, ctx: '<p>5 − 2x > 11</p>', stem: 'Which of the following values of x satisfies the inequality above?', ch: ['−4', '−3', '0', '3'], a: 0, why: '−2x > 6, and dividing by a negative flips the sign: x < −3. Only −4 is less than −3. Choice {1} makes the two sides equal, which isn\'t "greater than".', topic: 'Algebra' },
+  { n: 28, ctx: '<p>g(x) = x² − 3x</p>', stem: 'What is the value of g(−2)?', spr: ['10'], why: '(−2)² − 3(−2) = 4 + 6 = 10. Keep the parentheses around −2 so the square comes out positive.', topic: 'Advanced math' },
+  { n: 29, ctx: '<p>A rectangle has a length of 12 and a width of 5.</p>', stem: 'What is the length of the rectangle\'s diagonal?', ch: ['13', '17', '√119', '60'], a: 0, why: 'The diagonal is the hypotenuse of a 5-12-13 right triangle: √(25 + 144) = 13. Choice {2} subtracts the squares, and {3} is the area.', topic: 'Geometry & trig' },
+  { n: 30, ctx: '<p>The equation y = 2.5x + 30 models the height y, in centimeters, of a plant x days after it was first measured.</p>', stem: 'What is the best interpretation of 2.5 in this context?', ch: ['The plant\'s height, in centimeters, when it was first measured', 'The plant grows about 2.5 centimeters each day', 'The plant becomes 2.5 times as tall each day', 'The plant was measured 2.5 days after it sprouted'], a: 1, at: 3, why: 'The coefficient of x is the rate: centimeters per day. The starting height is 30, the constant (choice {0}). "Times as tall" ({2}) would be an exponential model.', topic: 'Algebra' },
+  { n: 31, ctx: '<p>2<sup>x + 1</sup> = 32</p>', stem: 'What is the value of x?', ch: ['3', '4', '5', '16'], a: 1, why: '32 = 2⁵, so x + 1 = 5 and x = 4. Choice {2} forgets to subtract the 1, and {3} halves 32.', topic: 'Advanced math' },
+  { n: 32, ctx: '<p>In a class of 40 students, 15 take Spanish, 10 take French and 4 take both.</p>', stem: 'How many students in the class take neither Spanish nor French?', spr: ['19'], why: 'Students taking at least one: 15 + 10 − 4 = 21 (subtract the 4 who were counted twice). Neither: 40 − 21 = 19. Forgetting the overlap gives 15.', topic: 'Problem-solving & data' }
+] }
+] };
+}
+</script>
+<script src="/prep/spr.js"></script>
+<script src="/prep/drill.js"></script>
+</body>
+</html>

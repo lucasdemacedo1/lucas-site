@@ -84,7 +84,7 @@ details.w pre{white-space:pre-wrap;font:inherit;margin:10px 0}
 <script src="/study.js"></script>
 </head>
 <body>
-<div class="top"><div class="wrap"><a class="h" id="meLink" href="/me/" hidden>My work</a><a class="h" id="actLink" href="/ACT/">ACT home</a><a class="h" id="ssatLink" href="/SSAT/">SSAT home</a><a class="h" id="tutorLink" href="/tutor/" hidden>← All students</a><div id="studyChip"></div></div></div>
+<div class="top"><div class="wrap"><a class="h" id="meLink" href="/me/" hidden>My work</a><a class="h" id="actLink" href="/ACT/">ACT home</a><a class="h" id="satLink" href="/SAT/">SAT home</a><a class="h" id="ssatLink" href="/SSAT/">SSAT home</a><a class="h" id="tutorLink" href="/tutor/" hidden>← All students</a><div id="studyChip"></div></div></div>
 <header class="band"><div class="wrap headrow">
   <div><h1 id="title">My progress</h1><p class="sub" id="lede">Every question you answer on the drills, diagnostics and practice tests lands here, broken down by skill.</p></div>
   <div class="tabs" id="examTabs" role="tablist" aria-label="Exam"></div>
@@ -96,9 +96,9 @@ details.w pre{white-space:pre-wrap;font:inherit;margin:10px 0}
 (() => {
 const $ = id => document.getElementById(id);
 const esc = s => Study.esc(s);
-const ORDER = { ACT: ['English', 'Math', 'Reading'], SSAT: ['Quantitative', 'Verbal', 'Reading'] };
-const PACE = { ACT: { English: 42, Math: 67, Reading: 67 }, SSAT: { Quantitative: 72, Verbal: 30, Reading: 60 } };
-const DRILL = { ACT: { English: '/ACT_ENG/', Math: '/ACT_MATH/', Reading: '/ACT_READ/' }, SSAT: { Quantitative: '/SSAT_QUANT/', Verbal: '/SSAT_VERBAL/', Reading: '/SSAT_READ/' } };
+const ORDER = { ACT: ['English', 'Math', 'Reading'], SAT: ['Reading and Writing', 'Math'], SSAT: ['Quantitative', 'Verbal', 'Reading'] };
+const PACE = { ACT: { English: 42, Math: 67, Reading: 67 }, SAT: { 'Reading and Writing': 71, Math: 95 }, SSAT: { Quantitative: 72, Verbal: 30, Reading: 60 } };
+const DRILL = { ACT: { English: '/ACT_ENG/', Math: '/ACT_MATH/', Reading: '/ACT_READ/' }, SAT: { 'Reading and Writing': '/SAT_RW/', Math: '/SAT_MATH/' }, SSAT: { Quantitative: '/SSAT_QUANT/', Verbal: '/SSAT_VERBAL/', Reading: '/SSAT_READ/' } };
 const DAY = 864e5, WK = 7 * DAY;
 const params = new URLSearchParams(location.search);
 const studentId = params.get('student');
@@ -121,7 +121,7 @@ function sectionsOf(ex) {
 }
 
 async function loadFamily() {
-  for (const id of ['actLink', 'ssatLink', 'studyChip']) { const el = $(id); if (el) el.hidden = true; }
+  for (const id of ['actLink', 'satLink', 'ssatLink', 'studyChip']) { const el = $(id); if (el) el.hidden = true; }
   try { data = await fetch(`/api/family?k=${encodeURIComponent(famKey)}&tz=${new Date().getTimezoneOffset()}`).then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.error || 'This link does not work.'); return d; }); }
   catch (e) { $('title').textContent = 'Progress'; $('lede').textContent = ''; $('main').innerHTML = `<div class="empty"><h2>This link doesn't work</h2><p>${esc(e.message)}</p></div>`; return; }
   writing = [];
@@ -162,6 +162,7 @@ async function load() {
     $('meLink').hidden = false;
     $('actLink').hidden = data.student.exam !== 'ACT' && !withData.includes('ACT');
     $('ssatLink').hidden = data.student.exam !== 'SSAT' && !withData.includes('SSAT');
+    $('satLink').hidden = data.student.exam !== 'SAT' && !withData.includes('SAT');
   }
   document.title = `${$('title').textContent} · Test Prep`;
   render();
@@ -350,12 +351,12 @@ function mastery(T) {
 }
 
 function testHistory(tests) {
-  if (!tests.length) return `<section class="card"><h2>Tests</h2><p class="mut">No full tests yet. <a href="/${exam}/diagnostic/">Take the diagnostic</a> or <a href="/${exam}/official/">score an official practice test</a>.</p></section>`;
+  if (!tests.length) return `<section class="card"><h2>Tests</h2><p class="mut">No full tests yet. <a href="/${exam}/diagnostic/">Take the diagnostic</a>${exam === 'SAT' ? '' : ` or <a href="/${exam}/official/">score an official practice test</a>`}.</p></section>`;
   const rows = tests.map(s => {
     const m = s.meta || {};
     if (s.kind === 'diagnostic') {
       const secs = (m.sections || []).map(x => `<span class="pill">${esc(x.name)} ${x.right}/${x.total}${x.est ? ` · ~${x.est}` : ''}</span>`).join(' ');
-      return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)}</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${secs}</div></div><div class="n">${m.composite ? `~${m.composite}<div class="small mut">est. composite</div>` : (m.right != null ? `${m.right}/${m.total}` : '')}</div></div>`;
+      return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)}</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${secs}</div></div><div class="n">${m.composite ? `~${m.composite}<div class="small mut">${exam === 'SAT' ? 'est. total' : 'est. composite'}</div>` : (m.right != null ? `${m.right}/${m.total}` : '')}</div></div>`;
     }
     const rv = m.testId != null ? `/${exam}/official/?review=${m.testId}&section=${m.sectionIndex ?? 0}${studentId ? '&student=' + encodeURIComponent(studentId) : ''}` : '';
     return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)} · official test, ${m.omitted || 0} left blank</small>${m.missed && m.missed.length ? `<div class="small mut">Missed: ${m.missed.slice(0, 40).join(', ')}${m.missed.length > 40 ? '…' : ''}</div>` : ''}${rv && m.sectionIndex != null ? `<div class="small"><a href="${rv}">Review with explanations →</a></div>` : ''}</div><div class="n">${m.right}/${m.total}${m.scale ? `<div class="small mut">scale ${m.scale}</div>` : ''}${exam === 'SSAT' ? `<div class="small mut">raw ${m.raw}</div>` : ''}</div></div>`;
