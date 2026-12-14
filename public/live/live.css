@@ -188,3 +188,7 @@
 .nest>div>div>div>div>div{background:#c9d9ff}
 .nest span{color:var(--s-mut);font-size:.9em}
 .nest .irr{background:#fff1f6}
+/* a short reading passage on a question slide */
+.lv-pass{font-size:18px;line-height:1.5;background:var(--s-soft);border-radius:14px;padding:14px 18px;margin-bottom:4px}
+.lv-pass p{margin:0}
+.lv-pass u{text-decoration-color:var(--signal);text-decoration-thickness:2px;text-underline-offset:4px}

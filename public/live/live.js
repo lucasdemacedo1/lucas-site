@@ -63,7 +63,7 @@ window.Live = (() => {
       return `<div class="sl">${head(s, esc(s.category || ''))}<div class="qgrid"><div class="qcol">
         ${s.ctx ? `<div class="ctx">${s.ctx}</div>` : ''}<p class="stem">${s.stem}</p>${choices(s, o, r, r.skip ? null : r.choice, { revealed: rev, locked, struck: r.strike })}
         <div class="qact">${act}</div></div>
-        <div class="lv-side">${rev ? `<div class="why">${verdict(s, r.choice, r.skip || !r.submitted)}${s.why}</div>` : ''}<div class="work"><span>Scratch work</span></div></div></div></div>`;
+        <div class="lv-side">${s.pass ? `<div class="lv-pass">${s.pass}</div>` : ''}${rev ? `<div class="why">${verdict(s, r.choice, r.skip || !r.submitted)}${s.why}</div>` : ''}<div class="work"><span>Scratch work</span></div></div></div></div>`;
     },
 
     poll: (s, o, r) => {

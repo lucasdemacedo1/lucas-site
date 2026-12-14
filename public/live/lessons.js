@@ -8,7 +8,8 @@
 // Types:
 //   title    { title, sub }
 //   content  { title, html }
-//   mc       { title, ctx?, stem, ch: [5 choices], a: index of the answer, why, section, category, topic }
+//   mc       { title, ctx?, stem, ch: [5 choices], a: index of the answer, why, section, category, topic, pass? }
+//            pass: a reading passage, shown beside the question above the scratch area
 //   poll     { title, stem, ch, multi? }           no right answer; the tutor sees what she picks
 //   text     { title, stem, placeholder? }          she types, the tutor sees it as she types
 //   scores   { title }                              her three section scores from the score report
@@ -16,6 +17,7 @@
 //   set      { title, minutes, qs: [mc questions] } a timed mini-section; she can skip, the tutor sees each pick live
 //   board    { title, prompt? }                     a blank whiteboard (both can draw)
 // Every slide has a drawing layer on top, so the tutor can circle things on her screen and see her scratch work.
+// Each class after the first starts with a review block: the previous class's main topics, with new questions on the same skills.
 (() => {
 const F = (a, b) => `<span class="fr"><sup>${a}</sup>⁄<sub>${b}</sub></span>`;
 const W = w => `<span class="vw">${w}</span>`;
@@ -280,6 +282,181 @@ const ssat1 = {
         <div class="lv-card tall"><h3>Remember</h3><p class="lv-rule">Cross out one → <b>guess</b>.<br>Can't cross out any → <b>blank</b>.<br>Read <b>every</b> question.</p>
           <p class="mut">Stay signed in: your answers on the drills show up on your progress page, so we can see what to work on next.</p></div></div>`,
       notes: `End the class from the controls when you're done (it saves her answers to her progress page). Check her drills before next session on her progress page.` }
+  ]
+};
+
+// ---------- SSAT 2 ----------
+// Every class after the first opens with a short review of the last class's main topics: new questions on the same skills
+// (never the same questions), so she has to recall the method, not the answer. Then it picks up where the last class stopped.
+const from1 = (id, extra = {}) => ({ ...ssat1.slides.find(s => s.id === id), ...extra });
+const ssat2 = {
+  id: 'ssat-2',
+  exam: 'SSAT',
+  title: 'SSAT 2 · Review, then finish the math and start reading',
+  homework: [
+    { kind: 'drill', path: '/SSAT_QUANT/', tab: 'Fractions & percents' }, { kind: 'drill', path: '/SSAT_QUANT/', tab: 'Data & word problems' },
+    { kind: 'drill', path: '/SSAT_VERBAL/', tab: 'Synonyms: roots' }, { kind: 'drill', path: '/SSAT_READ/', tab: 'Main idea' }
+  ],
+  homeworkNote: 'Synonyms: split each word into its root before looking at the choices. Reading: write a few words on what each paragraph is about.',
+  summary: 'Opens with a review of SSAT 1 (the guessing rule, two passes, crossing out, and plug-in / pick-a-number), picks up at question 18 where SSAT 1 stopped, finishes the geometry, data and timed set, then adds fractions and percents, synonyms with roots, and a first reading passage.',
+  slides: [
+    { id: 'welcome2', type: 'title', min: 1,
+      title: 'Picking up where we left off',
+      sub: 'SSAT session 2 · First, a quick review of last time. Then we finish the math from session 1 and start synonyms and reading.',
+      notes: `Before class, open her progress page and look at the homework from SSAT 1 (Algebra, Geometry, Analogies, Timed set). Ask how it went while she settles in.` },
+
+    // review of SSAT 1: new questions, same skills
+    { id: 'r-rule', type: 'text', min: 1.5,
+      title: 'Review: from memory',
+      stem: 'Without looking back: when should you guess on the SSAT, and when should you leave a question blank?',
+      placeholder: 'Type the rule in your own words…',
+      notes: `<b>Review block (about 8 minutes): SSAT 1's main topics with new questions.</b> Compare with her exit ticket from last class (open SSAT 1 under Past classes on the setup screen). Looking for: cross out at least one → guess; can't cross out any → blank.` },
+    { id: 'r-guess', type: 'mc', min: 1, section: Q, category: NUM, topic: 'Guessing strategy',
+      title: 'Review: the guessing rule',
+      stem: 'On a hard question, you can cross out two of the five choices but can\'t narrow it down further. What should you do?',
+      ch: ['Leave it blank, because a wrong answer costs ¼ point', 'Guess randomly among all five choices', 'Keep working on it until you solve it, however long it takes', 'Guess among the three that are left', 'Come back only if there\'s time at the very end; otherwise leave it blank'], a: 3,
+      why: `With three left, a guess is worth +${F(1, 6)} point on average, so guess. Guessing among all five throws away the work you did crossing out two.`,
+      notes: `Should be quick. If she picks "leave it blank", go back to the table on the rule slide from SSAT 1.` },
+    { id: 'r-pace', type: 'mc', min: 1, section: Q, category: NUM, topic: 'Pacing',
+      title: 'Review: two passes',
+      stem: 'You\'re on question 9 of a math section. You\'ve spent about 70 seconds and still can\'t see how to start. Using the two-pass plan, what do you do?',
+      ch: ['Keep going: you\'ve already put in 70 seconds', 'Leave it blank and never come back to it', 'Circle it, cross out what you can, and move on; come back in pass 2', 'Skip the next few questions too, since they\'ll be harder', 'Go back and recheck questions 1 to 8'], a: 2,
+      why: 'Past a minute, move on. Circle it so you can find it in pass 2, and cross out anything impossible now so a guess later is worth points. Every later question is worth the same as this one.',
+      notes: `Ask: "How many seconds per question on SSAT math?" (about 72). If her timed-set homework shows questions she never reached, spend an extra minute here.` },
+    { id: 'r-elim', type: 'mc', min: 1.5, section: Q, category: NUM, topic: 'Estimation',
+      title: 'Review: estimate, then cross out',
+      stem: 'What is 52% of 798?',
+      ch: ['41.496', '149.6', '414.96', '520.0', '4,149.6'], a: 2,
+      why: '52% is just over half, and half of 800 is 400, so the answer is a little over 400. Only 414.96 is close. No multiplying needed.',
+      notes: `Same skill as "38% of 512" last time. Give her 15 seconds and have her use <b>Cross out</b> on the impossible ones first.` },
+    { id: 'r-plug', type: 'mc', min: 1.5, section: Q, category: ALG, topic: 'Word problems',
+      title: 'Review: translate or plug in',
+      stem: 'Four less than three times a number is 20. What is the number?',
+      ch: ['5', '6', '8', '16', '24'], a: 2,
+      why: '3x − 4 = 20, so 3x = 24 and x = 8. Or plug in the middle choice: 3(8) − 4 = 20. ✔ 24 is the trap: that\'s 3x, not x.',
+      notes: `Same idea as the board problem last time. If she picks 24, ask "what does 24 equal?", which also sets up question 18 (what did they ask for?).` },
+    { id: 'r-pick', type: 'mc', min: 1.5, section: Q, category: ALG, topic: 'Number properties',
+      title: 'Review: pick a number',
+      stem: 'If k is an even integer, which of the following must be odd?',
+      ch: ['k + 2', '3k', 'k²', 'k + 1', '2k'], a: 3,
+      why: 'Try k = 2: 2 + 2 = 4, 3(2) = 6, 2² = 4, 2 + 1 = 3, and 2(2) = 4. Only k + 1 is odd. An even number plus 1 is always odd.',
+      notes: `Last time she tested n = 3 on "must be even". This flips it. The method is the same: pick k = 2 and test every choice.` },
+
+    // picks up at question 18 of SSAT 1, where the first class stopped
+    from1('alg5', { title: 'Picking up: what did they ask for?', notes: `<b>This is where SSAT 1 stopped (its slide 18).</b> If she picks 11, don't say anything; hit Reveal and let her find it. Then make it a habit: underline the thing they ask for before solving.` }),
+    from1('geo', { opt: false, notes: `Geometry and data are the part of SSAT 1 we didn't get to. Check her Geometry homework on the progress page first; if she got most of it right, move faster through the next three.` }),
+    from1('geo1', { opt: false }), from1('geo2', { opt: false }), from1('geo3', { opt: false }), from1('dat1', { opt: false }), from1('dat2', { opt: false }),
+
+    { id: 'frac', type: 'content', min: 2, opt: true,
+      title: 'Fractions and percents without a calculator',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Percents</h3><ul>
+          <li><b>10%</b> = move the decimal one place. Build from there: 35% = 10% + 10% + 10% + 5%.</li>
+          <li><b>Percent change</b> = change ÷ <u>original</u></li>
+          <li>Up 20%, then down 20%: × 1.2 × 0.8 = × 0.96, so <b>not</b> back to the start</li></ul></div>
+        <div class="lv-card tall"><h3>Fractions</h3><ul>
+          <li>"<b>of</b>" means multiply: ${F(2, 3)} of 24 = 16</li>
+          <li>Dividing by a fraction: <b>flip the second one and multiply</b></li>
+          <li>Ratio 3 : 5 means 3 parts and 5 parts, so <b>8 parts</b> in all</li></ul></div></div>`,
+      notes: `<b>Optional block (this slide and the next three).</b> Fractions came up in the timed set last class; do this before the timed set if there's time, otherwise assign the Fractions &amp; percents tab.` },
+    { id: 'frac1', type: 'mc', min: 2, opt: true, section: Q, category: NUM, topic: 'Percents',
+      title: 'Percents',
+      stem: 'A shirt\'s price goes up 20%. Later, the new price goes down 20%. Compared with the original price, the final price is',
+      ch: ['20% lower', '4% lower', 'the same', '4% higher', '20% higher'], a: 1,
+      why: 'Pick $100: up 20% is $120, and 20% of $120 is $24, so it ends at $96. That\'s 4% lower. "The same" is the trap: the second 20% is taken from a bigger number.',
+      notes: `If she picks "the same", say "try it with $100".` },
+    { id: 'frac2', type: 'mc', min: 2, opt: true, section: Q, category: NUM, topic: 'Fractions',
+      title: 'Fractions',
+      stem: `What is ${F(3, 5)} ÷ ${F(9, 10)}?`,
+      ch: [F(27, 50), F(1, 2), F(2, 3), F(3, 2), F(5, 6)], a: 2,
+      why: `Flip the second fraction and multiply: ${F(3, 5)} × ${F(10, 9)} = ${F(30, 45)} = ${F(2, 3)}. ${F(27, 50)} multiplies without flipping, and ${F(3, 2)} divides in the wrong order.`,
+      notes: `Elimination check: 3/5 is smaller than 9/10, so the answer has to be less than 1. That rules out 3/2.` },
+    { id: 'frac3', type: 'mc', min: 2, opt: true, section: Q, category: NUM, topic: 'Ratios',
+      title: 'Ratios',
+      stem: 'In a class of 32 students, the ratio of girls to boys is 3 : 5. How many girls are in the class?',
+      ch: ['6', '12', '15', '19', '20'], a: 1,
+      why: '3 + 5 = 8 parts, so each part is 32 ÷ 8 = 4 students. Girls are 3 parts: 12. 20 is the number of boys.',
+      notes: `The key move is "add the parts." If she does 3/5 of 32, show her that 3 : 5 compares girls to boys, not girls to the whole class.` },
+
+    from1('timed'),
+    from1('ana'), from1('ana1'), from1('ana2'), from1('ana3'),
+
+    { id: 'roots', type: 'content', min: 2,
+      title: 'Synonyms: let the root do the work',
+      html: `<div class="lv-cols"><div><table class="lv-table big"><tr><th>Root</th><th>Means</th><th>Example</th></tr>
+          <tr><td>bene</td><td>good</td><td>benefit</td></tr><tr><td>mal</td><td>bad</td><td>malfunction</td></tr>
+          <tr><td>chron</td><td>time</td><td>chronological</td></tr><tr><td>loqu, locu</td><td>speak</td><td>eloquent</td></tr>
+          <tr><td>circum</td><td>around</td><td>circumference</td></tr><tr><td>spect</td><td>look</td><td>inspect</td></tr>
+          <tr><td>ject</td><td>throw</td><td>project</td></tr></table></div>
+        <div class="lv-card tall"><h3>When you don't know the word</h3><ol>
+          <li>Split it: <b>circum + spect</b> = looking around.</li><li>Is it positive or negative? <b>mal</b> words are bad, <b>bene</b> words are good. Cross out the wrong feeling.</li>
+          <li>Crossed out one or more? The guessing rule says <b>guess</b>.</li></ol>
+          <p class="mut">Synonyms move fast on the SSAT: about 30 seconds each.</p></div></div>`,
+      notes: `Verbal is already a strength, so this is about speed and turning near-misses into points. Connect it to the guessing rule: roots let her cross out choices even on words she's never seen.` },
+    { id: 'syn', type: 'set', min: 5, minutes: 3,
+      title: 'Speed round: 6 synonyms, 3 minutes',
+      notes: `Start the timer at 3:00. That's 30 seconds each, real SSAT synonym pace. Watch the times per question in the set table: anything over 40 seconds is a word to add to her list.`,
+      qs: [
+        { stem: `${W('BENEFACTOR')}`, ch: ['enemy', 'person who gives help or money', 'factory owner', 'beginner', 'judge'], a: 1, section: V, category: 'Synonyms', topic: 'Synonyms: roots',
+          why: '"Bene" means good: a benefactor does good for someone, usually by giving money or help.' },
+        { stem: `${W('MALADY')}`, ch: ['melody', 'cure', 'illness', 'mistake', 'journey'], a: 2, section: V, category: 'Synonyms', topic: 'Synonyms: roots',
+          why: '"Mal" means bad: a malady is an illness. "Melody" only sounds similar, and "cure" is the opposite.' },
+        { stem: `${W('LOQUACIOUS')}`, ch: ['quiet', 'wise', 'clumsy', 'talkative', 'local'], a: 3, section: V, category: 'Synonyms', topic: 'Synonyms: roots',
+          why: '"Loqu" means speak: a loquacious person talks a lot. "Quiet" is the opposite, and "local" only looks similar.' },
+        { stem: `${W('CIRCUMSPECT')}`, ch: ['careless', 'round', 'cautious', 'famous', 'expected'], a: 2, section: V, category: 'Synonyms', topic: 'Synonyms: roots',
+          why: '"Circum" (around) + "spect" (look): looking around before acting, so cautious. "Round" grabs only half the root.' },
+        { stem: `${W('EJECT')}`, ch: ['throw out', 'insert', 'protest', 'examine', 'delay'], a: 0, section: V, category: 'Synonyms', topic: 'Synonyms: roots',
+          why: '"E" (out) + "ject" (throw): throw out. "Insert" is the opposite.' },
+        { stem: `${W('CHRONICLE')}`, ch: ['disease', 'clock', 'argument', 'map', 'record of events in order'], a: 4, section: V, category: 'Synonyms', topic: 'Synonyms: roots',
+          why: '"Chron" means time: a chronicle records events in the order they happened. "Disease" is the trap, from "chronic illness."' }
+      ] },
+
+    { id: 'reading', type: 'content', min: 2,
+      title: 'Reading: know the question types',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Read like this</h3><ol>
+          <li>Read the whole passage once, at a steady pace.</li><li>After each paragraph, jot <b>3 to 5 words</b> on what it's about.</li>
+          <li>Then the questions. Go back to the passage for every one.</li></ol></div>
+        <div class="lv-card tall"><h3>The questions</h3><ul>
+          <li><b>Main idea:</b> covers the whole passage, not one detail</li><li><b>Detail:</b> the answer is in a sentence you can point to</li>
+          <li><b>Inference:</b> must be true based on the passage, not just could be</li><li><b>Vocabulary:</b> the meaning in <i>this</i> sentence</li></ul>
+          <p class="mut">Wrong answers are usually too extreme, true but off-topic, or never mentioned.</p></div></div>`,
+      notes: `Reading was her middle section. The passage on the next three slides is short; the habit we want is going back to the text for every question, not answering from memory.` },
+    { id: 'read1', type: 'mc', min: 2, section: 'Reading', category: 'Reading comprehension', topic: 'Main idea',
+      title: 'Reading',
+      pass: `<p>Every autumn, monarch butterflies in eastern North America begin a journey of thousands of kilometers to the mountain forests of central Mexico. No single butterfly makes the round trip. The monarchs that fly south in the fall hatched only weeks earlier, yet they find the same forests that their great-grandparents left the spring before. Scientists have learned that the butterflies use the position of the sun, adjusted by an internal clock, to hold their course. How they find the exact patch of forest, however, is still a mystery.</p>`,
+      stem: 'The passage is mainly about',
+      ch: ['how monarch butterflies hatch', 'the monarchs\' long migration and what is still unknown about it', 'why monarchs prefer Mexico to Canada', 'the dangers butterflies face in winter', 'how scientists track butterflies with radio tags'], a: 1,
+      why: 'The passage describes the journey, how the butterflies navigate, and the open question at the end. Hatching is one detail, and radio tags and dangers are never mentioned.',
+      notes: `Have her jot a few words for the passage before she looks at the choices. If she picks a detail, ask "is that the whole passage or one sentence?"` },
+    { id: 'read2', type: 'mc', min: 2, section: 'Reading', category: 'Reading comprehension', topic: 'Details & inference',
+      title: 'Reading',
+      pass: `<p>Every autumn, monarch butterflies in eastern North America begin a journey of thousands of kilometers to the mountain forests of central Mexico. No single butterfly makes the round trip. The monarchs that fly south in the fall hatched only weeks earlier, yet they find the same forests that their great-grandparents left the spring before. Scientists have learned that the butterflies use the position of the sun, adjusted by an internal clock, to hold their course. How they find the exact patch of forest, however, is still a mystery.</p>`,
+      stem: 'It can be inferred from the passage that the butterflies arriving in Mexico each fall',
+      ch: ['have never been to those forests before', 'have made the trip at least once before', 'follow older butterflies that know the way', 'fly back north the following week', 'are the same butterflies that left in the spring'], a: 0,
+      why: 'They hatched only weeks earlier and no single butterfly makes the round trip, so they can\'t have been there before. "Follow older butterflies" isn\'t in the passage; the sun and an internal clock are.',
+      notes: `Ask her to point (with the pen) to the two sentences that prove it: "No single butterfly makes the round trip" and "hatched only weeks earlier."` },
+    { id: 'read3', type: 'mc', min: 2, section: 'Reading', category: 'Reading comprehension', topic: 'Vocabulary & tone',
+      title: 'Reading',
+      pass: `<p>Every autumn, monarch butterflies in eastern North America begin a journey of thousands of kilometers to the mountain forests of central Mexico. No single butterfly makes the round trip. The monarchs that fly south in the fall hatched only weeks earlier, yet they find the same forests that their great-grandparents left the spring before. Scientists have learned that the butterflies use the position of the sun, adjusted by an internal clock, to <u>hold</u> their course. How they find the exact patch of forest, however, is still a mystery.</p>`,
+      stem: 'As it is used in the passage, the word "hold" most nearly means',
+      ch: ['grip', 'own', 'contain', 'keep', 'delay'], a: 3,
+      why: 'To hold a course is to keep going in the same direction. "Grip" is the most common meaning of hold, which is exactly why it\'s the trap.',
+      notes: `Same method as words in context: cover the choices, put in her own word ("keep", "stay on"), then match.` },
+
+    { id: 'exit2', type: 'text', min: 2,
+      title: 'Exit ticket',
+      stem: 'Name one thing you\'ll do differently on the next practice test because of today.',
+      placeholder: 'Type your answer…',
+      notes: `Anything concrete counts: underline what they ask for, add the ratio parts, split a word into its root, go back to the passage. Next class opens with a review of today's main topics.` },
+    from1('conf', { id: 'conf2', notes: `Same question as last class, so you can see if it moved. Compare with her SSAT 1 answer (Past classes on the setup screen).` }),
+    { id: 'hw2', type: 'content', min: 2,
+      title: 'Before next time',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Practice (about 45 minutes total)</h3><ol>
+          <li><a href="/SSAT_QUANT/#Fractions%20%26%20percents" target="_blank" rel="noopener">Quantitative</a>: the <b>Fractions &amp; percents</b> and <b>Data &amp; word problems</b> tabs.</li>
+          <li><a href="/SSAT_VERBAL/#Synonyms%3A%20roots" target="_blank" rel="noopener">Verbal</a>: the <b>Synonyms: roots</b> tab. Split each word before looking at the choices.</li>
+          <li><a href="/SSAT_READ/#Main%20idea" target="_blank" rel="noopener">Reading</a>: the <b>Main idea</b> tab. Jot a few words per paragraph.</li></ol></div>
+        <div class="lv-card tall"><h3>Remember</h3><p class="lv-rule">Underline <b>what they ask for</b>.<br>Ratios: <b>add the parts</b>.<br>Unknown word? <b>Use the root</b>, cross out, guess.</p>
+          <p class="mut">Your homework is on <a href="/me/" target="_blank" rel="noopener">your page</a> once Lucas assigns it.</p></div></div>`,
+      notes: `Assign it on her student page: "Homework from SSAT 2" picks these four tabs. End the class from the controls when you're done.` }
   ]
 };
 
@@ -590,5 +767,5 @@ const actMath2 = {
   ]
 };
 
-window.LESSONS = Object.assign(window.LESSONS || {}, { [ssat1.id]: ssat1, [actMath1.id]: actMath1, [actMath2.id]: actMath2 });
+window.LESSONS = Object.assign(window.LESSONS || {}, { [ssat1.id]: ssat1, [ssat2.id]: ssat2, [actMath1.id]: actMath1, [actMath2.id]: actMath2 });
 })();

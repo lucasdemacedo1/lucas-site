@@ -27,13 +27,13 @@ body{display:flex;flex-direction:column;background:var(--mist);font-family:Geist
 .prog{display:flex;gap:3px;height:4px}
 .prog i{flex:1;border-radius:999px;background:#d5d9e2}
 .prog i.done{background:#9aa3b6}.prog i.now{background:var(--signal)}
-.right{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.tright{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
 .timer{display:inline-flex;align-items:center;gap:6px;font:600 17px/1 Geist,sans-serif;font-variant-numeric:tabular-nums;padding:8px 12px;border-radius:999px;background:var(--graphite);color:#fff}
 .timer.low{background:#f5b30b;color:#15171d}.timer.out{background:var(--rose)}
 .conn{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--slate);white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:#f5b30b;flex:none}
 .dot.live,.dot.polling{background:#16b364;box-shadow:0 0 0 3px rgba(22,179,100,.18)}.dot.ended{background:var(--slate)}
-.right #studyChip a,.right #studyChip button{border:0;background:#fff;min-height:36px;font-family:Geist,sans-serif;font-weight:500;font-size:14px}
+.tright #studyChip a,.tright #studyChip button{border:0;background:#fff;min-height:36px;font-family:Geist,sans-serif;font-weight:500;font-size:14px}
 main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px max(2vw,10px) 88px;position:relative}
 #stageBox{width:100%}
 .dockwrap{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:center;pointer-events:none;z-index:20;padding:0 10px}
@@ -54,7 +54,7 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 <script src="/live/lessons.js"></script>
 </head>
 <body>
-<div class="topbar" id="bar"><div class="t"><b id="kicker">Live class</b><span id="title"></span></div><div class="prog" id="prog" aria-hidden="true"></div><div class="right" id="right"><div id="studyChip"></div></div></div>
+<div class="topbar" id="bar"><div class="t"><b id="kicker">Live class</b><span id="title"></span></div><div class="prog" id="prog" aria-hidden="true"></div><div class="tright" id="right"><div id="studyChip"></div></div></div>
 <main id="main"><p class="mut">Loading…</p></main>
 <script>
 (() => {
