@@ -298,7 +298,7 @@ const ssat2 = {
     { kind: 'drill', path: '/SSAT_VERBAL/', tab: 'Synonyms: roots' }, { kind: 'drill', path: '/SSAT_READ/', tab: 'Main idea' }
   ],
   homeworkNote: 'Synonyms: split each word into its root before looking at the choices. Reading: write a few words on what each paragraph is about.',
-  summary: 'Opens with a review of SSAT 1 (the guessing rule, two passes, crossing out, and plug-in / pick-a-number), picks up at question 18 where SSAT 1 stopped, finishes the geometry, data and timed set, then adds fractions and percents, synonyms with roots, and a first reading passage.',
+  summary: 'Planned for Friday, December 18. Opens with a review of SSAT 1 (the guessing rule, two passes, crossing out, and plug-in / pick-a-number), picks up at question 18 where SSAT 1 stopped, finishes the geometry, data and timed set, then adds fractions and percents, synonyms with roots, and a first reading passage.',
   slides: [
     { id: 'welcome2', type: 'title', min: 1,
       title: 'Picking up where we left off',
@@ -457,6 +457,647 @@ const ssat2 = {
         <div class="lv-card tall"><h3>Remember</h3><p class="lv-rule">Underline <b>what they ask for</b>.<br>Ratios: <b>add the parts</b>.<br>Unknown word? <b>Use the root</b>, cross out, guess.</p>
           <p class="mut">Your homework is on <a href="/me/" target="_blank" rel="noopener">your page</a> once Lucas assigns it.</p></div></div>`,
       notes: `Assign it on her student page: "Homework from SSAT 2" picks these four tabs. End the class from the controls when you're done.` }
+  ]
+};
+
+// ---------- SSAT 3 to 7: the rest of the course ----------
+// Plan: SSAT 3 algebra, SSAT 4 geometry + data, SSAT 5 reading + full-pace math, SSAT 6 a full practice test,
+// SSAT 7 going over the practice test and getting ready for test day. Every class opens with a review of the one before.
+const RC = 'Reading comprehension';
+const rd = (topic, o) => ({ type: 'mc', section: 'Reading', category: RC, topic, title: 'Reading', ...o });
+const q = (section, category, topic, o) => ({ type: 'mc', section, category, topic, ...o });
+const an4 = (a1, b1, o) => ({ ...o, stem: `${W(a1)} is to ${W(b1)} as`, section: V, category: ANA });
+const confPoll = id => ({ id, type: 'poll', min: 1, title: 'How do you feel?', stem: 'How confident do you feel about the math sections now?', ch: ['1 · Not at all', '2', '3 · Okay', '4', '5 · Very'],
+  notes: `Same question every class. Compare with earlier classes (open them under Past classes on the setup screen).` });
+
+// ===== SSAT 3 · Sun Dec 20 =====
+const ssat3 = {
+  id: 'ssat-3',
+  exam: 'SSAT',
+  title: 'SSAT 3 · The algebra toolkit',
+  homework: [
+    { kind: 'drill', path: '/SSAT_QUANT/', tab: 'Number sense' }, { kind: 'drill', path: '/SSAT_VERBAL/', tab: 'Harder analogies' },
+    { kind: 'drill', path: '/SSAT_READ/', tab: 'Details & inference' }
+  ],
+  homeworkNote: 'Algebra you can\'t set up? Plug in the choices or pick a number. Reading: point to the sentence that proves each answer.',
+  summary: 'Planned for Sunday, December 20. Opens with a review of SSAT 2, then the algebra the SSAT tests most: equations, inequalities, exponents, made-up symbols, rates and work, and choices with variables. Ends with a 10-minute timed algebra set and an analogies round.',
+  slides: [
+    { id: 'welcome', type: 'title', min: 1,
+      title: 'The algebra toolkit',
+      sub: 'SSAT session 3 · Quick review of last time, then the algebra that shows up most, a timed set, and analogies.',
+      notes: `Before class, check her SSAT 2 homework on the progress page (Fractions &amp; percents, Data &amp; word problems, Synonyms: roots, Main idea). Algebra is the biggest Quant topic and where blanks cost the most, so today is mostly algebra.` },
+
+    // review of SSAT 2
+    { ...q(Q, ALG, 'Equations', { id: 'r-ask', min: 1.5, title: 'Review: what did they ask for?',
+      stem: 'If 4(y + 3) = 36, what is the value of y + 3?',
+      ch: ['6', '9', '12', '24', '36'], a: 1,
+      why: 'Divide both sides by 4: y + 3 = 9. You never need y itself. 6 is y, the trap for anyone who solves before reading the question again.',
+      notes: `<b>Review block (about 8 minutes): SSAT 2's main topics with new questions.</b> This one should take 10 seconds. If she solves for y first, ask her to underline what they asked for.` }) },
+    { ...q(Q, GEO, 'Angles', { id: 'r-geo', min: 1, title: 'Review: geometry facts',
+      stem: 'What is the sum of the interior angles of a pentagon?',
+      ch: ['360°', '450°', '540°', '720°', '900°'], a: 2,
+      why: '(5 − 2) × 180° = 540°. Or split the pentagon into 3 triangles from one corner.',
+      notes: `Same fact as the hexagon question last time.` }) },
+    { ...q(Q, DAT, 'Mean, median, mode', { id: 'r-mean', min: 1.5, title: 'Review: mean → total',
+      stem: 'Lena\'s average on four tests is 85. What score does she need on the fifth test to raise her average to 87?',
+      ch: ['87', '89', '91', '95', '97'], a: 3,
+      why: 'Totals: four tests at 85 is 340. Five tests at 87 is 435. She needs 435 − 340 = 95. 89 is the trap (87 + 2): averages don\'t add like that.',
+      notes: `The habit from last time: turn every average into a total (mean × count).` }) },
+    { ...q(Q, NUM, 'Ratios', { id: 'r-ratio', min: 1.5, title: 'Review: add the parts',
+      stem: 'A shelter has only cats and dogs, in a ratio of 2 : 7. There are 63 animals in all. How many more dogs than cats are there?',
+      ch: ['14', '21', '35', '45', '49'], a: 2,
+      why: '2 + 7 = 9 parts, so each part is 63 ÷ 9 = 7 animals. Cats: 14. Dogs: 49. Difference: 35. 14 and 49 answer a different question.',
+      notes: `If she divides 63 by 2 or 7, go back to "add the parts".` }) },
+    { ...q(V, 'Synonyms', 'Synonyms: roots', { id: 'r-root', min: 1, title: 'Review: use the root',
+      ctx: `<p class="lv-an">${W('MALCONTENT')}</p>`, stem: 'Which word or phrase means most nearly the same?',
+      ch: ['close friend', 'careful planner', 'new student', 'musician', 'unhappy person'], a: 4,
+      why: '"Mal" means bad: a malcontent is someone who is unhappy or dissatisfied with things. Even without knowing the word, "mal" rules out the friendly choices.',
+      notes: `Ask her which root she spotted before she answers.` }) },
+    { id: 'r-read', type: 'text', min: 1.5,
+      title: 'Review: reading',
+      stem: 'What do you do on every reading question before you pick an answer?',
+      placeholder: 'Type your answer…',
+      notes: `Looking for: go back to the passage and find the sentence that proves it. That's the habit for the next two reading sessions.` },
+
+    // new: the algebra toolkit
+    { id: 'tools', type: 'content', min: 3,
+      title: 'The algebra toolkit',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Rules to know cold</h3><ul>
+          <li><b>Variables on both sides:</b> move them to one side first</li>
+          <li><b>Inequalities:</b> multiply or divide by a negative → <b>flip the sign</b></li>
+          <li><b>Exponents:</b> x<sup>a</sup> · x<sup>b</sup> = x<sup>a+b</sup> · (x<sup>a</sup>)<sup>b</sup> = x<sup>ab</sup> · x<sup>0</sup> = 1</li>
+          <li><b>Made-up symbols</b> (a ★ b = …): just follow the definition, plugging in carefully</li></ul></div>
+        <div class="lv-card tall"><h3>When you can't set it up</h3><ul>
+          <li>Numbers in the choices → <b>plug them in</b>, middle one first</li>
+          <li>Variables in the choices → <b>pick a number</b> for the variable, get a target, test each choice</li></ul>
+          <p class="mut">Either way, there's no algebra question you have to leave blank.</p></div></div>`,
+      notes: `Keep it moving: each rule gets a question in the next few slides. The right column is the main message for her: she always has a way in.` },
+    { ...q(Q, ALG, 'Equations', { id: 'eq1', min: 2, title: 'Variables on both sides',
+      stem: 'If 5x − 7 = 3x + 9, what is the value of 2x + 1?',
+      ch: ['8', '9', '16', '17', '33'], a: 3,
+      why: 'Move the x\'s: 2x − 7 = 9, so 2x = 16. Then 2x + 1 = 17. You never needed x = 8 (the trap), and 16 is 2x, one step short.',
+      notes: `Shortcut worth pointing out: once she has 2x = 16, she's one step from 2x + 1.` }) },
+    { ...q(Q, ALG, 'Inequalities', { id: 'ineq', min: 2, title: 'Flip the sign',
+      stem: 'Which of the following values of n makes 7 − 2n > 15 true?',
+      ch: ['−5', '−4', '0', '4', '5'], a: 0,
+      why: '−2n > 8. Dividing by −2 flips the sign: n < −4. Only −5 is less than −4. −4 itself makes both sides equal, which isn\'t "greater than". Check: 7 − 2(−5) = 17 > 15. ✔',
+      notes: `If she picks 4 or 5, she forgot to flip. Have her plug her answer back in to see it fail.` }) },
+    { ...q(Q, ALG, 'Exponents', { id: 'expo', min: 2, title: 'Exponents',
+      stem: 'What is (2³)² ÷ 2⁴?',
+      ch: ['1', '2', '4', '8', '16'], a: 2,
+      why: '(2³)² = 2⁶. Then 2⁶ ÷ 2⁴ = 2² = 4. Or the long way: 8² = 64, and 64 ÷ 16 = 4.',
+      notes: `Either method is fine on the SSAT (no calculator, but the numbers stay small).` }) },
+    { ...q(Q, ALG, 'Symbol problems', { id: 'sym', min: 2, title: 'Made-up symbols',
+      ctx: `<p class="lv-an">For all numbers a and b, a ◆ b = a² − 2b.</p>`,
+      stem: 'What is the value of 3 ◆ (−2)?',
+      ch: ['−1', '5', '9', '13', '17'], a: 3,
+      why: 'Replace a with 3 and b with −2: 3² − 2(−2) = 9 + 4 = 13. 5 comes from dropping the negative sign (9 − 4).',
+      notes: `These look scary and are usually easy points. Have her write the definition with parentheses: (3)² − 2(−2).` }) },
+
+    { id: 'rates', type: 'content', min: 2,
+      title: 'Rates and work',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Distance</h3><p class="lv-rule">distance = rate × time</p>
+          <p>Make a little table: one row per trip, columns for rate, time and distance.</p></div>
+        <div class="lv-card tall"><h3>Working together</h3><p class="lv-rule">Add the <u>rates</u>, never the times</p>
+          <p>A job in 6 hours is ${F(1, 6)} of the job per hour.</p></div></div>`,
+      notes: `The table habit fixes most rate problems. Do the next slide together on the whiteboard.` },
+    { id: 'board-rate', type: 'board', min: 4,
+      title: 'Let\'s set one up together',
+      prompt: 'Train A leaves at 2:00 going 60 miles per hour. Train B leaves the same station at 3:00 on the same track going 80 miles per hour. At what time does Train B catch up?',
+      notes: `Have her draw it. By 3:00, Train A is 60 miles ahead. Train B gains 80 − 60 = 20 miles per hour, so it needs 60 ÷ 20 = 3 hours: it catches up at <b>6:00</b>. Check: by 6:00 A has gone 4 × 60 = 240 miles and B 3 × 80 = 240. ✔` },
+    { ...q(Q, ALG, 'Rates', { id: 'rate1', min: 2, title: 'Rates',
+      stem: 'Maya walks to school at 3 miles per hour and bikes home on the same route at 12 miles per hour. The round trip takes 50 minutes in all. How many miles is it to school?',
+      ch: ['1', '1.5', '2', '2.5', '3'], a: 2,
+      why: 'Plug in the middle choice, 2 miles: walking takes 2 ÷ 3 = 40 minutes, biking takes 2 ÷ 12 = 10 minutes. 40 + 10 = 50. ✔',
+      notes: `The algebra (d/3 + d/12 = 5/6) is slow. Plugging in the middle choice is fast, and it works on the first try here.` }) },
+    { ...q(Q, ALG, 'Rates', { id: 'work', min: 2, title: 'Working together',
+      stem: 'Pump A can fill a tank in 6 hours. Pump B can fill it in 3 hours. Working together, how long do they take to fill it?',
+      ch: ['1.5 hours', '2 hours', '3 hours', '4.5 hours', '9 hours'], a: 1,
+      why: `Add the rates: ${F(1, 6)} + ${F(1, 3)} = ${F(1, 2)} of the tank per hour, so 2 hours. Elimination helps too: together they must be faster than B alone (3 hours), which rules out the last three.`,
+      notes: `4.5 (averaging the times) is the classic trap. The elimination argument is the one to remember.` }) },
+    { ...q(Q, ALG, 'Word problems', { id: 'consec', min: 1.5, title: 'Consecutive numbers',
+      stem: 'The sum of three consecutive even integers is 78. What is the largest of the three?',
+      ch: ['24', '26', '28', '30', '32'], a: 2,
+      why: 'The middle number is the average: 78 ÷ 3 = 26. So they are 24, 26 and 28, and the largest is 28. 26 is the middle, the trap.',
+      notes: `Shortcut: for evenly spaced numbers, the middle one is the average.` }) },
+    { ...q(Q, ALG, 'Word problems', { id: 'pick', min: 2, title: 'Variables in the choices: pick a number',
+      stem: 'Jen has d dollars. She spends $4, then gives half of what is left to her sister. How many dollars does Jen have now?',
+      ch: ['d − 6', '2(d − 4)', F('d', 4), `${F('d', 2)} − 4`, F('d − 4', 2)], a: 4,
+      why: 'Pick d = 10. She spends 4 and has 6, gives away half and has 3. Now test each choice with d = 10: only (d − 4) ÷ 2 gives 3.',
+      notes: `The key move of the day. Walk through it on the slide with the pen if she hesitates: pick a number, find the target, test every choice.` }) },
+
+    { id: 'timed3', type: 'set', min: 12, minutes: 10,
+      title: 'Timed set: 8 algebra questions, 10 minutes',
+      notes: `Real SSAT pace is about 72 seconds a question. Start the timer (10:00). Two passes, guessing rule. Question 8 is the hard one. After she submits: pace first, then misses.`,
+      qs: [
+        { stem: `If ${F('3x', 4)} = 18, what is x?`, ch: ['12', '13.5', '24', '54', '72'], a: 2, section: Q, category: ALG, topic: 'Equations',
+          why: 'Multiply both sides by 4: 3x = 72. Divide by 3: x = 24.' },
+        { stem: 'If x² = 49 and x < 0, what is x³?', ch: ['−343', '−49', '−7', '49', '343'], a: 0, section: Q, category: ALG, topic: 'Exponents',
+          why: 'x = −7 (the negative root), and (−7)³ = −343. An odd power of a negative number stays negative.' },
+        { stem: 'A shirt costs p dollars. On sale, the price is reduced by 25%. Which expression gives the sale price?', ch: ['p − 25', '0.25p', '0.75p', '1.25p', 'p − 0.25'], a: 2, section: Q, category: ALG, topic: 'Percents',
+          why: '25% off leaves 75% of the price: 0.75p. Pick p = 100 to check: the sale price is 75.' },
+        { stem: `For all numbers a and b, a ★ b = ${F('a + b', 'a − b')}. What is 9 ★ 3?`, ch: ['1', '2', '3', '4', '6'], a: 1, section: Q, category: ALG, topic: 'Symbol problems',
+          why: '(9 + 3) ÷ (9 − 3) = 12 ÷ 6 = 2.' },
+        { stem: 'A car travels 150 miles in 2.5 hours. At the same rate, how far does it travel in 4 hours?', ch: ['180 miles', '210 miles', '225 miles', '240 miles', '375 miles'], a: 3, section: Q, category: ALG, topic: 'Rates',
+          why: '150 ÷ 2.5 = 60 miles per hour, and 60 × 4 = 240 miles.' },
+        { stem: 'Which expression is equal to 4(2x − 3) − 2(x − 5)?', ch: ['6x − 22', '6x − 2', '6x + 2', '10x − 2', '6x − 17'], a: 1, section: Q, category: ALG, topic: 'Expressions',
+          why: '8x − 12 − 2x + 10 = 6x − 2. Watch the sign: −2 × −5 = +10.' },
+        { stem: 'The average of x, 2x and 6 is 10. What is x?', ch: ['2', '4', '6', '8', '10'], a: 3, section: Q, category: DAT, topic: 'Mean, median, mode',
+          why: 'Total = 3 × 10 = 30, so x + 2x + 6 = 30, 3x = 24 and x = 8.' },
+        { stem: 'If 2<sup>x + 2</sup> = 32, what is 3<sup>x − 1</sup>?', ch: ['3', '6', '9', '27', '81'], a: 2, section: Q, category: ALG, topic: 'Exponents',
+          why: '32 = 2⁵, so x + 2 = 5 and x = 3. Then 3<sup>3 − 1</sup> = 3² = 9.' }
+      ] },
+
+    { id: 'ana3', type: 'content', min: 1.5,
+      title: 'Analogies: three more bridges',
+      html: `<div class="lv-cols3"><div class="lv-card"><h3>Part : whole</h3><p>page : book</p></div><div class="lv-card"><h3>Cause : effect</h3><p>spark : fire</p></div><div class="lv-card"><h3>Type : category</h3><p>robin : bird</p></div></div>
+        <p class="lv-rule" style="margin-top:18px">Same method: say a specific bridge sentence, then test every choice with it.</p>`,
+      notes: `Quick. Verbal is a strength; this is upkeep.` },
+    { id: 'anaset3', type: 'set', min: 3, minutes: 2,
+      title: 'Analogy round: 4 in 2 minutes',
+      notes: `30 seconds each, real SSAT pace. Ask for her bridge sentence on any she misses.`,
+      qs: [
+        an4('Petal', 'flower', { ch: ['vase is to table', 'bloom is to garden', 'leaf is to green', 'stem is to root', 'page is to book'], a: 4, topic: 'Part & whole',
+          why: 'A petal is part of a flower; a page is part of a book.' }),
+        an4('Drought', 'famine', { ch: ['spark is to fire', 'rain is to umbrella', 'winter is to snow', 'sun is to moon', 'flood is to river'], a: 0, topic: 'Cause & effect',
+          why: 'A drought can cause a famine; a spark can cause a fire.' }),
+        an4('Spaniel', 'dog', { ch: ['robin is to bird', 'cat is to kitten', 'apple is to tree', 'oak is to acorn', 'fish is to water'], a: 0, topic: 'Type & category',
+          why: 'A spaniel is a kind of dog; a robin is a kind of bird.' }),
+        an4('Timid', 'bold', { ch: ['quiet is to silent', 'swift is to quick', 'tall is to height', 'brave is to hero', 'generous is to stingy'], a: 4, topic: 'Opposites',
+          why: 'Timid and bold are opposites; so are generous and stingy. The first two choices are synonyms.' })
+      ] },
+
+    { id: 'exit3', type: 'text', min: 2,
+      title: 'Exit ticket',
+      stem: 'Name two moves that get you into an algebra question you don\'t know how to set up.',
+      placeholder: 'Type your answer…',
+      notes: `Looking for: plug in the choices (middle first) and pick a number for the variable. Next class opens with a review of today.` },
+    confPoll('conf3'),
+    { id: 'hw3', type: 'content', min: 2,
+      title: 'Before next time',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Practice (about 40 minutes)</h3><ol>
+          <li><a href="/SSAT_QUANT/#Number%20sense" target="_blank" rel="noopener">Quantitative</a>: the <b>Number sense</b> tab.</li>
+          <li><a href="/SSAT_VERBAL/#Harder%20analogies" target="_blank" rel="noopener">Verbal</a>: the <b>Harder analogies</b> tab. Say the bridge.</li>
+          <li><a href="/SSAT_READ/#Details%20%26%20inference" target="_blank" rel="noopener">Reading</a>: the <b>Details &amp; inference</b> tab. Point to the proof for each answer.</li></ol></div>
+        <div class="lv-card tall"><h3>Remember</h3><p class="lv-rule">Numbers in the choices → <b>plug in</b>.<br>Variables in the choices → <b>pick a number</b>.<br>Negative × or ÷ → <b>flip</b>.</p></div></div>`,
+      notes: `Assign it on her student page with "Homework from SSAT 3".` }
+  ]
+};
+
+// ===== SSAT 4 · Wed Dec 23 =====
+const ssat4 = {
+  id: 'ssat-4',
+  exam: 'SSAT',
+  title: 'SSAT 4 · Geometry, data, and a story passage',
+  homework: [
+    { kind: 'test', path: '/SSAT/diagnostic/' }, { kind: 'drill', path: '/SSAT_VERBAL/', tab: 'Synonyms: vocabulary' },
+    { kind: 'drill', path: '/SSAT_READ/', tab: 'Vocabulary & tone' }
+  ],
+  homeworkNote: 'Over the break: take the diagnostic in one sitting with a timer, around December 26 or 27. Then the two drill tabs on another day.',
+  summary: 'Planned for Wednesday, December 23, the last class before the holiday break. Opens with a review of SSAT 3, then the geometry and data the SSAT tests beyond basics: circles, shaded regions, coordinates, volume, scale, charts, counting and probability. A timed mixed set, a short story passage with inference questions, a synonym round, and a plan for the break.',
+  slides: [
+    { id: 'welcome', type: 'title', min: 1,
+      title: 'Geometry, data, and a story',
+      sub: 'SSAT session 4 · Review of last time, the rest of the math topics, a timed set, a reading passage, and a plan for the break.',
+      notes: `Before class, check her SSAT 3 homework (Number sense, Harder analogies, Details &amp; inference). This is the last class before a six-day break, so leave time for the plan at the end.` },
+
+    // review of SSAT 3
+    { ...q(Q, ALG, 'Inequalities', { id: 'r-ineq', min: 1.5, title: 'Review: flip the sign',
+      stem: 'If −3x + 4 < 19, which of the following must be true?',
+      ch: ['x < −5', 'x > −5', 'x < 5', 'x > 5', 'x > −15'], a: 1,
+      why: '−3x < 15. Dividing by −3 flips the sign: x > −5.',
+      notes: `<b>Review block (about 8 minutes): SSAT 3's main topics with new questions.</b> If she picks x < −5, she forgot to flip.` }) },
+    { ...q(Q, ALG, 'Exponents', { id: 'r-expo', min: 1, title: 'Review: exponents',
+      stem: 'What is 5⁰ + 5¹ + 5²?',
+      ch: ['15', '25', '30', '31', '125'], a: 3,
+      why: '1 + 5 + 25 = 31. Anything to the power 0 is 1, not 0; 30 is the trap.' }) },
+    { ...q(Q, ALG, 'Symbol problems', { id: 'r-sym', min: 1, title: 'Review: made-up symbols',
+      ctx: `<p class="lv-an">For all numbers a and b, a ▲ b = 2a + b².</p>`,
+      stem: 'What is 4 ▲ 3?',
+      ch: ['11', '14', '17', '19', '25'], a: 2,
+      why: '2(4) + 3² = 8 + 9 = 17.' }) },
+    { ...q(Q, ALG, 'Rates', { id: 'r-rate', min: 1.5, title: 'Review: rates',
+      stem: 'A cyclist rides 18 miles in 1.5 hours. At that rate, how many minutes does she take to ride 30 miles?',
+      ch: ['90', '120', '135', '150', '200'], a: 3,
+      why: '18 ÷ 1.5 = 12 miles per hour. 30 miles takes 30 ÷ 12 = 2.5 hours = 150 minutes.',
+      notes: `Watch the units: the answer is in minutes.` }) },
+    { ...q(Q, ALG, 'Word problems', { id: 'r-pick', min: 2, title: 'Review: pick numbers',
+      stem: 'If p pencils cost c cents, how many cents do q pencils cost at the same price?',
+      ch: [F('pq', 'c'), F('qc', 'p'), F('p', 'qc'), 'pqc', F('c', 'pq')], a: 1,
+      why: 'Pick p = 2, c = 10 (5 cents each), q = 4: four pencils cost 20 cents. Only qc ÷ p gives 20.',
+      notes: `If she tries to reason it out abstractly and stalls, prompt "pick numbers".` }) },
+
+    { id: 'geo4', type: 'content', min: 3,
+      title: 'Geometry beyond the basics',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Circles and shaded regions</h3><ul>
+          <li>Area <b>πr²</b>, circumference <b>2πr</b>. Given the diameter? Halve it first.</li>
+          <li><b>Shaded region</b> = big shape − small shape</li>
+          <li>A circle inside a square touching all sides: diameter = side</li></ul>
+          <h3>Coordinates</h3><ul><li>Distance: draw the right triangle, then a² + b² = c²</li><li>Slope = rise ÷ run</li></ul></div>
+        <div class="lv-card tall"><h3>Solids and scale</h3><ul>
+          <li>Cube: surface area = 6s², volume = s³</li><li>Box: volume = l × w × h</li>
+          <li>Maps and scale drawings: set up a proportion</li></ul>
+          <p class="mut">No formula sheet on the SSAT. These are worth memorizing.</p></div></div>`,
+      notes: `Each bullet gets a question next. Ask her to say the circle formulas from memory before moving on.` },
+    { ...q(Q, GEO, 'Circles', { id: 'circle', min: 1.5, title: 'Circles',
+      stem: 'A circle has an area of 36π. What is its circumference?',
+      ch: ['6π', '12π', '18π', '36π', '72π'], a: 1,
+      why: 'πr² = 36π, so r = 6. Circumference = 2π(6) = 12π.' }) },
+    { ...q(Q, GEO, 'Area & perimeter', { id: 'shade', min: 2, title: 'Shaded region',
+      pass: `<svg viewBox="0 0 200 222" width="220" height="244" style="display:block;margin:6px auto" aria-label="A circle inside a square, touching all four sides; the corners are shaded"><rect x="10" y="10" width="180" height="180" fill="#b9c6ff" stroke="#14161c" stroke-width="3"/><circle cx="100" cy="100" r="90" fill="#fff" stroke="#14161c" stroke-width="3"/><text x="100" y="216" font-size="17" text-anchor="middle" fill="#14161c">10</text></svg>`,
+      stem: 'A circle fits inside a square with side 10, touching all four sides. What is the area of the shaded corners?',
+      ch: ['100 − 100π', '75', '100 − 10π', '25π', '100 − 25π'], a: 4,
+      why: 'Square: 10 × 10 = 100. The circle\'s diameter is 10, so its radius is 5 and its area is 25π. Shaded = 100 − 25π (about 21.5). 100 − 100π is negative, so it can\'t be an area.',
+      notes: `"100 − 100π" uses 10 as the radius. Ask whether an area can be negative.` }) },
+    { ...q(Q, GEO, 'Coordinate geometry', { id: 'dist', min: 2, title: 'Coordinates',
+      stem: 'What is the distance between the points (1, 2) and (7, 10)?',
+      ch: ['6', '8', '10', '14', '100'], a: 2,
+      why: 'Across: 7 − 1 = 6. Up: 10 − 2 = 8. The distance is the hypotenuse of a 6-8-10 right triangle: 10. 14 adds the legs; 100 forgets the square root.',
+      notes: `Have her sketch the triangle on the slide. 6-8-10 is a 3-4-5 doubled.` }) },
+    { ...q(Q, GEO, 'Volume', { id: 'cube', min: 2, title: 'Solids',
+      stem: 'A cube has a surface area of 54 square inches. What is its volume, in cubic inches?',
+      ch: ['9', '18', '27', '54', '81'], a: 2,
+      why: '6 faces share 54, so each face is 9 square inches and each side is 3 inches. Volume = 3³ = 27.' }) },
+    { ...q(Q, GEO, 'Scale', { id: 'scale', min: 1.5, title: 'Scale',
+      stem: 'On a map, 2 inches represents 15 miles. Two towns are 9 inches apart on the map. How many miles apart are they?',
+      ch: ['30', '45', '60', '67.5', '135'], a: 3,
+      why: `${F(2, 15)} = ${F(9, 'd')}, so 2d = 135 and d = 67.5. Or: 1 inch is 7.5 miles, and 9 × 7.5 = 67.5.` }) },
+
+    { id: 'data4', type: 'content', min: 2,
+      title: 'Data: charts, counting, probability',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Charts and tables</h3><ul>
+          <li>Read the title and the units before the numbers</li><li>Percent of total = part ÷ total</li>
+          <li>Percent change = change ÷ <u>original</u></li></ul></div>
+        <div class="lv-card tall"><h3>Counting and chance</h3><ul>
+          <li>Choices in a row: <b>multiply</b> (3 shirts × 4 pants = 12 outfits)</li>
+          <li>Probability = what you want ÷ everything possible</li>
+          <li>This <b>and</b> that, independent: multiply the probabilities</li></ul></div></div>` },
+    { ...q(Q, DAT, 'Charts & tables', { id: 'chart', min: 1.5, title: 'Data',
+      pass: `<table class="lv-table" style="width:100%;font-size:22px"><tr><th>Sport</th><th>Students</th></tr><tr><td>Soccer</td><td>8</td></tr><tr><td>Basketball</td><td>6</td></tr><tr><td>Swimming</td><td>4</td></tr><tr><td>Tennis</td><td>2</td></tr></table>`,
+      stem: 'The table shows the favorite sports of a class. What percent of the class chose basketball or swimming?',
+      ch: ['10%', '20%', '30%', '40%', '50%'], a: 4,
+      why: '6 + 4 = 10 students out of 8 + 6 + 4 + 2 = 20, and 10 ÷ 20 = 50%.' }) },
+    { ...q(Q, DAT, 'Counting', { id: 'count', min: 1.5, title: 'Data',
+      stem: 'A sandwich shop offers 3 kinds of bread, 4 fillings and 2 sauces. How many different sandwiches can be made with one bread, one filling and one sauce?',
+      ch: ['9', '12', '14', '24', '36'], a: 3,
+      why: '3 × 4 × 2 = 24. Adding (3 + 4 + 2 = 9) is the trap.' }) },
+    { ...q(Q, DAT, 'Probability', { id: 'prob', min: 1.5, title: 'Data',
+      stem: 'A coin is flipped and a six-sided die is rolled. What is the probability of getting heads and an even number?',
+      ch: [F(1, 12), F(1, 6), F(1, 4), F(1, 2), F(2, 3)], a: 2,
+      why: `P(heads) = ${F(1, 2)} and P(even) = ${F(3, 6)} = ${F(1, 2)}. Both: ${F(1, 2)} × ${F(1, 2)} = ${F(1, 4)}.` }) },
+    { ...q(Q, DAT, 'Percent change', { id: 'pchange', min: 1.5, title: 'Data',
+      stem: 'A store sold 40 bikes in May and 50 bikes in June. By what percent did sales increase?',
+      ch: ['10%', '20%', '25%', '50%', '125%'], a: 2,
+      why: 'The change is 10, measured from the original 40: 10 ÷ 40 = 25%. 20% divides by the new number instead.' }) },
+
+    { id: 'timed4', type: 'set', min: 12, minutes: 10,
+      title: 'Timed set: 8 mixed questions, 10 minutes',
+      notes: `Start the timer (10:00). Question 8 is the hard one; see whether she spends too long on it.`,
+      qs: [
+        { stem: 'A rectangle\'s perimeter is 36, and its length is twice its width. What is its area?', ch: ['36', '54', '72', '81', '144'], a: 2, section: Q, category: GEO, topic: 'Area & perimeter',
+          why: 'Width w, length 2w: 2(w + 2w) = 36, so 6w = 36 and w = 6. Length 12, area 72.' },
+        { stem: 'The angle at the top of an isosceles triangle measures 40°. What is the measure of each of the two equal base angles?', ch: ['40°', '50°', '70°', '80°', '140°'], a: 2, section: Q, category: GEO, topic: 'Angles',
+          why: '180° − 40° = 140°, shared equally by the two base angles: 70° each.' },
+        { stem: 'The mean of 6, 8, 10 and x is 9. What is x?', ch: ['9', '10', '11', '12', '13'], a: 3, section: Q, category: DAT, topic: 'Mean, median, mode',
+          why: 'Total = 4 × 9 = 36. 6 + 8 + 10 = 24, so x = 12.' },
+        { stem: 'One letter is picked at random from the word MATHEMATICS. What is the probability that it is a vowel?', ch: [F(3, 11), F(4, 11), F(5, 11), F(4, 7), F(7, 11)], a: 1, section: Q, category: DAT, topic: 'Probability',
+          why: 'MATHEMATICS has 11 letters, and 4 of them are vowels (A, E, A, I): 4 out of 11.' },
+        { stem: 'If the radius of a circle is doubled, its area is multiplied by:', ch: ['2', '3', '4', '6', '8'], a: 2, section: Q, category: GEO, topic: 'Circles',
+          why: 'Area is πr². Doubling r multiplies r² by 4. Pick numbers: r = 1 gives π, r = 2 gives 4π.' },
+        { stem: 'How many different three-digit numbers can be made from the digits 1, 2, 3 and 4 if no digit is used twice?', ch: ['12', '24', '27', '48', '64'], a: 1, section: Q, category: DAT, topic: 'Counting',
+          why: '4 choices for the first digit, then 3, then 2: 4 × 3 × 2 = 24.' },
+        { stem: 'If x + y = 10 and x − y = 4, what is xy?', ch: ['12', '21', '24', '28', '40'], a: 1, section: Q, category: ALG, topic: 'Equations',
+          why: 'Add the equations: 2x = 14, so x = 7 and y = 3. xy = 21.' },
+        { stem: 'A box is 4 cm by 5 cm by 6 cm, resting on its 4 cm by 5 cm side. What is the longest straight stick that can lie flat on the bottom of the box?', ch: ['5 cm', '√41 cm', '6.5 cm', '9 cm', '√77 cm'], a: 1, section: Q, category: GEO, topic: 'Right triangles',
+          why: 'The longest line on a 4 by 5 rectangle is its diagonal: √(4² + 5²) = √41, about 6.4 cm. √77 is the diagonal through the whole box, which wouldn\'t lie flat.' }
+      ] },
+
+    { id: 'story', type: 'content', min: 1.5,
+      title: 'Reading: stories',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>In a story, ask</h3><ul>
+          <li>How does the character <b>feel</b>, and how do I know?</li><li>Does that <b>change</b>? Where?</li>
+          <li>Why did the author include <b>this detail</b>?</li></ul></div>
+        <div class="lv-card tall"><h3>Inference = proof</h3><p class="lv-rule">If you can't point to the words that prove it, it's not the answer.</p></div></div>`,
+      notes: `Inference and main idea are where reading points are easiest to win back. Every answer today: she points to the proof with the pen.` },
+    rd('Details & inference', { id: 'st1', min: 2,
+      pass: `<p>Mira had practiced the solo for six weeks, but when the music teacher called her name, her hands felt like someone else's. She walked to the front of the room slowly, as if the floor might give way. Then she noticed her grandfather in the last row, his hat in his lap, nodding along to a song that had not started yet. Mira lifted the violin, found the first note, and did not look at the floor again.</p>`,
+      stem: 'At the beginning of the passage, Mira most likely feels',
+      ch: ['bored', 'angry', 'confused', 'proud', 'nervous'], a: 4,
+      why: '"Her hands felt like someone else\'s" and walking "as if the floor might give way" show nerves. She practiced for six weeks, so she isn\'t confused about the music.',
+      notes: `Ask her to circle the two phrases that prove it.` }),
+    rd('Details & inference', { id: 'st2', min: 2,
+      pass: `<p>Mira had practiced the solo for six weeks, but when the music teacher called her name, her hands felt like someone else's. She walked to the front of the room slowly, as if the floor might give way. Then she noticed her grandfather in the last row, his hat in his lap, <u>nodding along to a song that had not started yet</u>. Mira lifted the violin, found the first note, and did not look at the floor again.</p>`,
+      stem: 'The underlined detail about her grandfather mainly suggests that he',
+      ch: ['is listening to a different song', 'cannot hear well', 'wants to leave early', 'is confident in Mira and eager to hear her', 'is the music teacher'], a: 3,
+      why: 'He\'s already nodding along before she plays: he expects it to go well. Right after she sees him, she plays without looking down, so his confidence helps her.',
+      notes: `"Why did the author include this detail?" is a common SSAT question. The answer connects to what happens next.` }),
+    rd('Main idea', { id: 'st3', min: 2,
+      pass: `<p>Mira had practiced the solo for six weeks, but when the music teacher called her name, her hands felt like someone else's. She walked to the front of the room slowly, as if the floor might give way. Then she noticed her grandfather in the last row, his hat in his lap, nodding along to a song that had not started yet. Mira lifted the violin, found the first note, and did not look at the floor again.</p>`,
+      stem: 'Which best describes how Mira changes over the passage?',
+      ch: ['She goes from frightened to focused.', 'She goes from excited to disappointed.', 'She goes from confident to nervous.', 'She decides not to play.', 'She becomes angry at her grandfather.'], a: 0,
+      why: 'She starts nervous (hands, floor) and ends focused ("did not look at the floor again"). The turning point is seeing her grandfather.' }),
+
+    { id: 'syn4', type: 'set', min: 3, minutes: 2,
+      title: 'Synonym round: 4 in 2 minutes',
+      notes: `Vocabulary words, no roots to lean on this time. Any word she doesn't know goes on her list.`,
+      qs: [
+        { stem: W('TENACIOUS'), ch: ['lazy', 'thin', 'nervous', 'quiet', 'stubbornly determined'], a: 4, section: V, category: 'Synonyms', topic: 'Synonyms: vocabulary',
+          why: 'Tenacious means holding on firmly, refusing to give up.' },
+        { stem: W('CANDID'), ch: ['sweet', 'secret', 'shy', 'honest', 'bright'], a: 3, section: V, category: 'Synonyms', topic: 'Synonyms: vocabulary',
+          why: 'Candid means open and honest. "Sweet" is the trap (candy).' },
+        { stem: W('METICULOUS'), ch: ['very careful', 'messy', 'fast', 'loud', 'measured in meters'], a: 0, section: V, category: 'Synonyms', topic: 'Synonyms: vocabulary',
+          why: 'Meticulous means paying careful attention to every detail.' },
+        { stem: W('VIVID'), ch: ['dull', 'heavy', 'quick', 'brightly clear', 'alive'], a: 3, section: V, category: 'Synonyms', topic: 'Synonyms: vocabulary',
+          why: 'Vivid means bright and clear ("vivid colors", "a vivid memory"). "Alive" shares the root but isn\'t the meaning.' }
+      ] },
+
+    { id: 'break', type: 'content', min: 2,
+      title: 'The plan for the break',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Before our next class</h3><ol>
+          <li><b>Around Dec 26 or 27:</b> the <a href="/SSAT/diagnostic/" target="_blank" rel="noopener">SSAT diagnostic</a>, in one sitting with the timer.</li>
+          <li><b>Another day:</b> <a href="/SSAT_VERBAL/#Synonyms%3A%20vocabulary" target="_blank" rel="noopener">Synonyms: vocabulary</a> and <a href="/SSAT_READ/#Vocabulary%20%26%20tone" target="_blank" rel="noopener">Vocabulary &amp; tone</a>.</li>
+          <li><b>The other days:</b> rest. Enjoy the holiday.</li></ol></div>
+        <div class="lv-card tall"><h3>On the diagnostic</h3><p class="lv-rule">Two passes.<br>Cross out one → <b>guess</b>.<br>Read <b>every</b> question.</p>
+          <p class="mut">We'll go over it together on the 29th.</p></div></div>`,
+      notes: `Assign it on her student page with "Homework from SSAT 4" and set the diagnostic's due date to December 27. Tell her parents the plan too if they're on the family page.` },
+    { id: 'exit4', type: 'text', min: 2,
+      title: 'Exit ticket',
+      stem: 'What\'s the first thing you do on a shaded-region question? And on a story question about how a character feels?',
+      placeholder: 'Type your answer…',
+      notes: `Looking for: big shape minus small shape; find the words that prove the feeling.` },
+    confPoll('conf4')
+  ]
+};
+
+// ===== SSAT 5 · Tue Dec 29 =====
+const pass5 = `<p>Many people think of libraries as quiet warehouses for books. That picture is out of date. In a typical week, the library in our town lends tools and telescopes, hosts a coding club, and helps dozens of people apply for jobs. Some residents argue that the library should cut these programs and "stick to books." But a library has always been a place where anyone can get what they need in order to learn, and today that means more than books.</p>`;
+const poem = `<p><b>Who Has Seen the Wind?</b><br><i>Christina Rossetti, 1872</i></p><p>Who has seen the wind?<br>Neither I nor you:<br>But when the leaves hang trembling,<br>The wind is passing through.</p><p>Who has seen the wind?<br>Neither you nor I:<br>But when the trees bow down their heads,<br>The wind is passing by.</p>`;
+const ssat5 = {
+  id: 'ssat-5',
+  exam: 'SSAT',
+  title: 'SSAT 5 · Reading deep dive and full-pace math',
+  homework: [{ kind: 'drill', path: '/SSAT_READ/', tab: 'Poetry' }, { kind: 'drill', path: '/SSAT_VERBAL/', tab: 'Timed set' }],
+  homeworkNote: 'Light week. Poetry tab and the Verbal timed set, then rest before Saturday\'s practice test.',
+  summary: 'Planned for Tuesday, December 29. Opens with a review of SSAT 4 and a look at her diagnostic from the break. Then reading: question types, a poem and an argument passage (main idea, inference, tone, purpose). A 12-question math set at real test pace, and the plan for Saturday\'s full practice test.',
+  slides: [
+    { id: 'welcome', type: 'title', min: 1,
+      title: 'Reading deep dive',
+      sub: 'SSAT session 5 · Review, your diagnostic, reading every question type, a math set at test pace, and the plan for Saturday.',
+      notes: `Before class, open her progress page: the diagnostic from the break shows by section and topic. Pick the two or three topics with the most misses for the board slide.` },
+
+    // review of SSAT 4
+    { ...q(Q, GEO, 'Circles', { id: 'r-circle', min: 1, title: 'Review: circles',
+      stem: 'What is the area of a circle with a diameter of 10?',
+      ch: ['5π', '10π', '20π', '25π', '100π'], a: 3,
+      why: 'Radius = 5, so the area is π(5²) = 25π. 100π uses the diameter as the radius.',
+      notes: `<b>Review block (about 8 minutes): SSAT 4's main topics with new questions.</b>` }) },
+    { ...q(Q, DAT, 'Counting', { id: 'r-count', min: 1, title: 'Review: counting',
+      stem: 'Sam has 4 shirts and 3 pairs of pants. How many different outfits of one shirt and one pair of pants can he make?',
+      ch: ['7', '12', '16', '24', '64'], a: 1,
+      why: '4 × 3 = 12. Multiply, don\'t add.' }) },
+    { ...q(Q, DAT, 'Percent change', { id: 'r-pct', min: 1.5, title: 'Review: percent change',
+      stem: 'A price fell from $60 to $45. By what percent did it decrease?',
+      ch: ['15%', '20%', '25%', '33⅓%', '45%'], a: 2,
+      why: 'The change is $15, from the original $60: 15 ÷ 60 = 25%. 33⅓% divides by the new price.' }) },
+    { ...q(Q, GEO, 'Coordinate geometry', { id: 'r-dist', min: 1.5, title: 'Review: coordinates',
+      stem: 'What is the distance between (0, 0) and (5, 12)?',
+      ch: ['5', '12', '13', '17', '169'], a: 2,
+      why: 'Legs 5 and 12, so the distance is the hypotenuse of a 5-12-13 triangle: 13. 17 adds the legs; 169 forgets the square root.' }) },
+    rd('Details & inference', { id: 'r-infer', min: 1.5, title: 'Review: inference',
+      pass: `<p>When the bell rang, Theo was already standing at the door, his coat buttoned and his backpack on both shoulders.</p>`,
+      stem: 'Based on the sentence, Theo is most likely',
+      ch: ['eager to leave', 'afraid of the bell', 'new to the school', 'late for class', 'hoping to stay after school'], a: 0,
+      why: 'Ready before the bell, coat on, backpack on: he wants to go. Nothing suggests fear or that he\'s new.',
+      notes: `One sentence, one inference. Ask which words prove it.` }),
+
+    { id: 'diag', type: 'poll', min: 1.5, multi: true,
+      title: 'Your diagnostic',
+      stem: 'How did the diagnostic over the break go? Pick all that are true.',
+      ch: ['I finished every section', 'I ran out of time somewhere', 'I used the guessing rule', 'Some questions were about things we haven\'t covered', 'It felt easier than the real test'],
+      notes: `Compare with her actual results on the progress page. If she skipped it, plan to have her do the Quant part on her own before Saturday.` },
+    { id: 'diag-board', type: 'board', min: 4,
+      title: 'Your diagnostic: the misses worth fixing',
+      prompt: 'Work through the two or three topics where the diagnostic showed the most misses.',
+      notes: `Use her progress page for the list. Pick misses that are habits (what did they ask for, flip the sign, mean → total) before ones that need new content.` },
+
+    { id: 'qtypes', type: 'content', min: 3,
+      title: 'Every reading question type',
+      html: `<table class="lv-table big"><tr><th>The question says</th><th>It wants</th><th>Watch out for</th></tr>
+        <tr><td>"mainly about", "main idea"</td><td>the whole passage</td><td>one detail</td></tr>
+        <tr><td>"it can be inferred", "suggests"</td><td>what must be true</td><td>what could be true</td></tr>
+        <tr><td>"the author's attitude", "tone"</td><td>how the author feels</td><td>extreme words</td></tr>
+        <tr><td>"in order to", "mainly serves to"</td><td>why a part is there</td><td>what it says instead of why</td></tr>
+        <tr><td>"most nearly means"</td><td>the meaning in this sentence</td><td>the most common meaning</td></tr></table>`,
+      notes: `Reading on the real test is 40 questions in 40 minutes, about a minute per question including the reading. Have her read the table aloud.` },
+    rd('Poetry', { id: 'p1', min: 2,
+      pass: poem,
+      stem: 'The poem\'s main point is that',
+      ch: ['wind is dangerous to trees', 'people should stay inside on windy days', 'the speaker has seen the wind', 'leaves are afraid of storms', 'the wind can be known by what it does, even though it can\'t be seen'], a: 4,
+      why: 'Nobody has seen the wind, "but" we see the leaves tremble and the trees bow. The poem says we know it by its effects.',
+      notes: `Poems on the SSAT are short. Read it twice. The "but" in each stanza is the key.` }),
+    rd('Poetry', { id: 'p2', min: 1.5,
+      pass: poem,
+      stem: 'The phrase "the trees bow down their heads" is an example of',
+      ch: ['a simile', 'alliteration', 'a rhyme', 'personification', 'exaggeration'], a: 3,
+      why: 'Trees don\'t have heads or bow; the poem gives them human actions. That\'s personification. A simile would use "like" or "as".',
+      notes: `Quick terms check: simile (like/as), personification (human traits), alliteration (repeated first sounds).` }),
+    rd('Poetry', { id: 'p3', min: 1.5,
+      pass: poem,
+      stem: 'How is the second stanza related to the first?',
+      ch: ['It disagrees with the first stanza.', 'It answers the question with a name.', 'It describes a different season.', 'It repeats the first stanza\'s pattern with a stronger image.', 'It introduces a new speaker.'], a: 3,
+      why: 'Same question, same "Neither… nor", same "But when…". Trembling leaves become whole trees bowing: a stronger sign of the wind.' }),
+    rd('Main idea', { id: 'a1', min: 2,
+      pass: pass5,
+      stem: 'The author\'s main purpose is to',
+      ch: ['argue that a modern library offers more than books and should keep doing so', 'complain about noisy libraries', 'describe the history of libraries', 'explain how to apply for a job', 'list the books a library owns'], a: 0,
+      why: 'The author corrects an "out of date" picture and answers the residents who want to cut programs. That\'s an argument for keeping them.' }),
+    rd('Vocabulary & tone', { id: 'a2', min: 1.5,
+      pass: pass5,
+      stem: 'The author\'s attitude toward the town library is best described as',
+      ch: ['indifferent', 'supportive', 'sarcastic', 'fearful', 'disappointed'], a: 1,
+      why: 'The author defends the library\'s programs. "Disappointed" would fit the residents the author disagrees with, not the author.' }),
+    rd('Details & inference', { id: 'a3', min: 1.5,
+      pass: pass5,
+      stem: 'The author mentions tools and telescopes mainly in order to',
+      ch: ['prove that libraries are warehouses', 'show that the library needs more money', 'criticize the coding club', 'describe the author\'s hobbies', 'give examples of things the library offers besides books'], a: 4,
+      why: 'Right after "That picture is out of date," the list shows what the library does besides books.',
+      notes: `"In order to" questions ask why, not what. The sentence right before usually tells you.` }),
+
+    { id: 'timed5', type: 'set', min: 18, minutes: 15,
+      title: 'Half a math section: 12 questions, 15 minutes',
+      notes: `Real test pace (75 seconds a question). This is the last timed math before Saturday, so treat it like the real thing: two passes, guessing rule, no going back to old slides. Go over pace first, then misses.`,
+      qs: [
+        { stem: 'What is 0.25 × 48 ÷ 0.5?', ch: ['6', '12', '24', '48', '96'], a: 2, section: Q, category: NUM, topic: 'Decimals',
+          why: '0.25 × 48 = 12, and 12 ÷ 0.5 = 24. Dividing by a half doubles.' },
+        { stem: `If ${F(3, 5)} of a number is 27, what is ${F(2, 3)} of the number?`, ch: ['18', '27', '30', '36', '45'], a: 2, section: Q, category: NUM, topic: 'Fractions',
+          why: `The number is 27 ÷ ${F(3, 5)} = 45, and ${F(2, 3)} of 45 is 30.` },
+        { stem: 'If 4(x − 1) = 2(x + 5), what is x?', ch: ['3', '4.5', '6', '7', '9'], a: 3, section: Q, category: ALG, topic: 'Equations',
+          why: '4x − 4 = 2x + 10, so 2x = 14 and x = 7.' },
+        { stem: 'Which of the following is greatest?', ch: ['0.3', F(2, 7), F(5, 16), F(1, 3), '0.33'], a: 3, section: Q, category: NUM, topic: 'Comparing numbers',
+          why: `${F(1, 3)} = 0.333…, just above 0.33. ${F(5, 16)} = 0.3125 and ${F(2, 7)} ≈ 0.286.` },
+        { stem: 'A $40 item is marked up 20%, and then the new price is discounted 20%. What is the final price?', ch: ['$32.00', '$38.40', '$40.00', '$41.60', '$48.00'], a: 1, section: Q, category: NUM, topic: 'Percents',
+          why: '$40 × 1.2 = $48, then $48 × 0.8 = $38.40. Not back to $40: the discount comes off a bigger number.' },
+        { stem: 'What is the slope of the line through (0, 3) and (2, 7)?', ch: ['−2', '½', '1', '2', '4'], a: 3, section: Q, category: GEO, topic: 'Coordinate geometry',
+          why: 'Rise 7 − 3 = 4 over run 2 − 0 = 2: slope 2.' },
+        { stem: 'In a class of 30 students, 12 are boys. What percent of the class are girls?', ch: ['12%', '18%', '40%', '60%', '72%'], a: 3, section: Q, category: NUM, topic: 'Percents',
+          why: '18 girls out of 30: 18 ÷ 30 = 60%. 40% is the boys.' },
+        { stem: 'What is the measure of each interior angle of a regular octagon?', ch: ['108°', '120°', '135°', '140°', '1,080°'], a: 2, section: Q, category: GEO, topic: 'Angles',
+          why: '(8 − 2) × 180° = 1,080° in all, shared by 8 equal angles: 135° each.' },
+        { stem: `If ${F('x', 3)} + ${F('x', 6)} = 5, what is x?`, ch: ['5', '6', '9', '10', '15'], a: 3, section: Q, category: ALG, topic: 'Equations',
+          why: `${F('2x', 6)} + ${F('x', 6)} = ${F('3x', 6)} = ${F('x', 2)} = 5, so x = 10. Or plug in 10: 10/3 + 10/6 = 20/6 + 10/6 = 5. ✔` },
+        { stem: 'The average of five consecutive integers is 21. What is the largest of them?', ch: ['21', '22', '23', '24', '25'], a: 2, section: Q, category: DAT, topic: 'Mean, median, mode',
+          why: 'The middle one is the average, 21: they are 19, 20, 21, 22, 23.' },
+        { stem: 'A cylinder has a radius of 2 and a height of 5. What is its volume?', ch: ['10π', '20π', '40π', '50π', '100π'], a: 1, section: Q, category: GEO, topic: 'Volume',
+          why: 'Volume = πr²h = π(4)(5) = 20π.' },
+        { stem: 'Two numbers have a sum of 20 and a difference of 6. What is their product?', ch: ['70', '84', '91', '96', '100'], a: 2, section: Q, category: ALG, topic: 'Equations',
+          why: 'Add: twice the bigger number is 26, so the numbers are 13 and 7. 13 × 7 = 91.' }
+      ] },
+
+    { id: 'pt-plan', type: 'content', min: 2,
+      title: 'Saturday: the full practice test',
+      html: `<table class="lv-table"><tr><th>Section</th><th>Time</th><th>Questions</th></tr>
+        <tr><td>Writing sample</td><td>25 min</td><td>1 story or essay</td></tr><tr><td><i>Break</i></td><td>10 min</td><td></td></tr>
+        <tr><td>Quantitative 1</td><td>30 min</td><td>25</td></tr><tr><td>Reading</td><td>40 min</td><td>40</td></tr>
+        <tr><td><i>Break</i></td><td>10 min</td><td></td></tr><tr><td>Verbal</td><td>30 min</td><td>60</td></tr>
+        <tr><td>Quantitative 2</td><td>30 min</td><td>25</td></tr></table>
+        <p class="mut">Just like test day: no going back to an earlier section, no calculator, and the guessing rule all the way through. Get a good night's sleep Friday.</p>`,
+      notes: `The real test ends with a 15-minute unscored experimental section; we skip it on Saturday. Confirm the time with her family and have the practice test (book or PDF) ready.` },
+    { id: 'exit5', type: 'text', min: 2,
+      title: 'Exit ticket',
+      stem: 'A question asks why the author included a detail. Where in the passage do you look first?',
+      placeholder: 'Type your answer…',
+      notes: `Looking for: the sentence right before or after the detail, to see what it supports.` },
+    confPoll('conf5'),
+    { id: 'hw5', type: 'content', min: 1.5,
+      title: 'Before Saturday',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Light practice</h3><ol>
+          <li><a href="/SSAT_READ/#Poetry" target="_blank" rel="noopener">Reading</a>: the <b>Poetry</b> tab.</li>
+          <li><a href="/SSAT_VERBAL/#Timed%20set" target="_blank" rel="noopener">Verbal</a>: the <b>Timed set</b> tab.</li>
+          <li>Friday: rest.</li></ol></div>
+        <div class="lv-card tall"><h3>Saturday</h3><p class="lv-rule">Two passes.<br>Cross out one → <b>guess</b>.<br>Read <b>every</b> question.</p></div></div>`,
+      notes: `Assign it with "Homework from SSAT 5".` }
+  ]
+};
+
+// ===== SSAT 6 · Sat Jan 2: full practice test =====
+const ssat6 = {
+  id: 'ssat-6',
+  exam: 'SSAT',
+  title: 'SSAT 6 · Full practice test',
+  homework: [{ kind: 'writing', path: '/SSAT/writing/' }],
+  homeworkNote: 'If you didn\'t finish the writing sample today, write one on the site before Thursday.',
+  summary: 'Planned for Saturday, January 2. A short warm-up on SSAT 5\'s main topics, then she takes a full official practice test under real timing (about 2 hours 50 minutes with breaks). Afterwards, enter her answers on the official test page so the results are ready to go over on January 7.',
+  slides: [
+    { id: 'welcome', type: 'title', min: 1,
+      title: 'Test-day rehearsal',
+      sub: 'SSAT session 6 · A quick warm-up, then a full practice test under real timing.',
+      notes: `Have the official practice test ready (book or PDF), plus a timer, pencils and scratch paper. Make sure the test is set up on your dashboard (Official practice tests) so you can enter her answers afterwards.` },
+    { ...q(Q, NUM, 'Pacing', { id: 'r-pace', min: 1, title: 'Warm-up: your plan',
+      stem: 'You\'re 20 minutes into a 30-minute math section and you\'ve answered 18 of 25 questions, skipping a few hard ones. What now?',
+      ch: ['Start over from question 1', 'Go back to the skipped ones: solve, or cross out and guess', 'Leave the rest blank', 'Guess C on everything left', 'Spend the 10 minutes checking the easy ones'], a: 1,
+      why: 'That\'s pass 2: back to the circled questions. Solve what you can; where you can cross out at least one choice, guess. Don\'t forget the questions you never reached.',
+      notes: `<b>Warm-up (about 5 minutes) on SSAT 5's main topics and the pacing plan.</b>` }) },
+    rd('Vocabulary & tone', { id: 'r-tone', min: 1.5, title: 'Warm-up: tone',
+      pass: `<p>The new playground opened on Saturday, and the line of children waiting to try the zip line stretched all the way to the parking lot. "We had no idea," said the park director, grinning, "that we'd need a second zip line by lunchtime."</p>`,
+      stem: 'The park director\'s attitude is best described as',
+      ch: ['worried', 'delighted', 'annoyed', 'confused', 'indifferent'], a: 1,
+      why: '"Grinning" and a long line of eager kids: he\'s pleased, not worried. The joke about needing a second zip line is happy surprise.' }),
+    { ...q(Q, GEO, 'Volume', { id: 'r-vol', min: 1, title: 'Warm-up: one more',
+      stem: 'A box is 3 inches wide, 4 inches long and 5 inches tall. What is its volume?',
+      ch: ['12', '20', '47', '60', '94'], a: 3,
+      why: '3 × 4 × 5 = 60 cubic inches. 94 is the surface area.' }) },
+    { id: 'rules', type: 'content', min: 2,
+      title: 'Today runs like test day',
+      html: `<table class="lv-table"><tr><th>Section</th><th>Time</th></tr>
+        <tr><td>Writing sample</td><td>25 min</td></tr><tr><td><i>Break</i></td><td>10 min</td></tr><tr><td>Quantitative 1</td><td>30 min</td></tr>
+        <tr><td>Reading</td><td>40 min</td></tr><tr><td><i>Break</i></td><td>10 min</td></tr><tr><td>Verbal</td><td>30 min</td></tr><tr><td>Quantitative 2</td><td>30 min</td></tr></table>
+        <p class="lv-rule" style="margin-top:14px">Finished a section early? Check that section only. No going back, no calculator.</p>`,
+      notes: `Run the timer yourself. Breaks are real breaks: water, snack, stretch. Don't go over answers during breaks.` },
+    { id: 'go', type: 'content', min: 165,
+      title: 'Practice test in progress',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Remember</h3><p class="lv-rule">Two passes.<br>Cross out one → <b>guess</b>.<br>Read <b>every</b> question.</p></div>
+        <div class="lv-card tall"><h3>Reading</h3><p>Go back to the passage for every question. Point to the proof.</p><h3>Verbal</h3><p>Bridge sentences, roots, about 30 seconds each.</p></div></div>`,
+      notes: `Leave this slide up while she works. After the test, enter her answers on <a href="/SSAT/official/" target="_blank" rel="noopener">the official test page</a> (you can do it after class) so you have the results for January 7.` },
+    { id: 'after', type: 'text', min: 3,
+      title: 'How did it go?',
+      stem: 'Which section felt hardest, and where did time feel tight?',
+      placeholder: 'Type your answer…',
+      notes: `Don't score it together now: she's tired. Note what she says and compare with the results before Thursday.` },
+    confPoll('conf6')
+  ]
+};
+
+// ===== SSAT 7 · Thu Jan 7: the last class =====
+const ssat7 = {
+  id: 'ssat-7',
+  exam: 'SSAT',
+  title: 'SSAT 7 · The practice test, and ready for test day',
+  summary: 'Planned for Thursday, January 7, a day or two before the test. Reviews the main topics of the whole course, goes over the practice test misses, a short confidence-building mixed set, and test-day logistics. No new material.',
+  slides: [
+    { id: 'welcome', type: 'title', min: 1,
+      title: 'Ready for test day',
+      sub: 'SSAT session 7 · Your practice test, one review of everything, and the plan for test day. Nothing new today.',
+      notes: `Before class, enter her practice-test answers on the official test page if you haven't, and look at the results by section and category. Keep the mood confident: this class is about what she does well.` },
+    { id: 'pt-scores', type: 'content', min: 4,
+      title: 'Your practice test',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>What went well</h3><p class="mut">Lucas will show you on screen.</p></div><div class="lv-card tall"><h3>The points still on the table</h3><p class="mut">Usually habits, not new topics.</p></div></div>`,
+      notes: `Share your screen or the progress page and fill these two in out loud. Lead with what improved since the first score report (blanks, pacing, guessing). Then the two or three misses that are habits.` },
+    { id: 'pt-board', type: 'board', min: 10,
+      title: 'Practice test: the misses worth one more look',
+      prompt: 'Work through the misses that are habits: what did they ask for, flip the sign, mean → total, go back to the passage.',
+      notes: `Pick at most five. Skip anything that would need a new topic two days before the test.` },
+
+    // review of the whole course
+    { id: 'rv', type: 'set', min: 9, minutes: 7,
+      title: 'One question from every class: 6 in 7 minutes',
+      notes: `A confidence set: one question for each main topic of the course (guessing and pacing, algebra, geometry, data, reading, verbal). Everything here should feel familiar.`,
+      qs: [
+        { stem: 'If 3(x + 4) = 27, what is the value of x + 4?', ch: ['5', '9', '12', '15', '27'], a: 1, section: Q, category: ALG, topic: 'Equations',
+          why: 'Divide by 3: x + 4 = 9. They asked for x + 4, not x (5).' },
+        { stem: 'If 8 − 4n > 20, which must be true?', ch: ['n > 3', 'n < 3', 'n > −3', 'n < −3', 'n > −7'], a: 3, section: Q, category: ALG, topic: 'Inequalities',
+          why: '−4n > 12. Divide by −4 and flip: n < −3.' },
+        { stem: 'The average of three numbers is 14. Two of them are 10 and 15. What is the third?', ch: ['12', '14', '15', '17', '42'], a: 3, section: Q, category: DAT, topic: 'Mean, median, mode',
+          why: 'Total = 3 × 14 = 42. 42 − 10 − 15 = 17.' },
+        { stem: 'A circle has a circumference of 18π. What is its area?', ch: ['9π', '18π', '36π', '81π', '324π'], a: 3, section: Q, category: GEO, topic: 'Circles',
+          why: '2πr = 18π, so r = 9 and the area is 81π.' },
+        { stem: `${W('Chapter')} is to ${W('novel')} as`, ch: ['actor is to play', 'scene is to camera', 'word is to letter', 'author is to book', 'verse is to poem'], a: 4, section: V, category: ANA, topic: 'Part & whole',
+          why: 'A chapter is part of a novel; a verse is part of a poem. "Word is to letter" is backwards (the letter is part of the word).' },
+        { stem: W('BENEVOLENT'), ch: ['kind', 'loud', 'jealous', 'clever', 'weak'], a: 0, section: V, category: 'Synonyms', topic: 'Synonyms: roots',
+          why: '"Bene" means good: benevolent means kind and well-meaning.' }
+      ] },
+    rd('Details & inference', { id: 'last-read', min: 2, title: 'One more passage',
+      pass: `<p>Grandma Rosa never wrote her recipes down. "A recipe," she liked to say, "is just a story you tell with your hands." So when my brother decided to make her lemon cake for her eightieth birthday, he spent three afternoons in her kitchen, watching, asking questions, and tasting. The cake he finally baked was lopsided. She ate two slices and asked him to write the recipe down.</p>`,
+      stem: 'Grandma Rosa\'s request at the end most likely shows that she',
+      ch: ['did not like the cake', 'thought he should stop baking', 'had forgotten the recipe', 'wanted to enter the cake in a contest', 'was touched by his effort and wanted her recipe kept'], a: 4,
+      why: 'She never wrote recipes down, yet after two slices she asks him to write this one down: the cake and his effort mattered to her. The lopsided shape didn\'t bother her.',
+      notes: `Last reading habit check: point to the proof ("never wrote her recipes down" + "asked him to write the recipe down").` }),
+
+    { id: 'rules7', type: 'content', min: 3,
+      title: 'Your five rules for test day',
+      html: `<ol class="lv-rule" style="font-size:28px;line-height:1.6;padding-left:52px">
+        <li>Read <b>every</b> question. The last ones count as much as the first.</li>
+        <li>Two passes in every math section. Stuck at a minute? Circle it and move on.</li>
+        <li>Cross out one choice → <b>guess</b>. Can't cross out any → leave it blank.</li>
+        <li>Underline <b>what they ask for</b> before you solve.</li>
+        <li>Reading: <b>go back to the passage</b>. Verbal: <b>bridge sentences and roots</b>.</li></ol>`,
+      notes: `Have her read them aloud. These five cover nearly every point she gained in the course.` },
+    { id: 'day', type: 'content', min: 3,
+      title: 'Test day',
+      html: `<div class="lv-cols"><div class="lv-card tall"><h3>Bring</h3><ul>
+          <li>Your <b>admission ticket</b> (printed or on a phone)</li><li>Sharpened <b>pencils</b> and an eraser</li>
+          <li>ID only if your ticket says your location needs it</li><li>A snack and water for the breaks</li></ul>
+          <h3>Leave home</h3><ul><li>Calculator, watch or fitness tracker</li><li>Your phone goes off, in a bag, until the end</li></ul></div>
+        <div class="lv-card tall"><h3>The night before and morning of</h3><ul>
+          <li>No studying the night before. Sleep.</li><li>A real breakfast</li>
+          <li>Arrive <b>30 to 45 minutes early</b>: late students can't get in once testing starts</li>
+          <li>Check your ticket for the start time and address</li></ul></div></div>`,
+      notes: `This follows SSAT's test-day page for the paper test at a test center. If she's testing at a Prometric center or at home, the rules differ: check her admission ticket together.` },
+    { id: 'exit7', type: 'text', min: 2,
+      title: 'Last exit ticket',
+      stem: 'What\'s your plan when you hit a question you can\'t start?',
+      placeholder: 'Type your answer…',
+      notes: `Looking for: circle it, move on, come back in pass 2; cross out and guess if she can eliminate one. End on her strengths.` },
+    confPoll('conf7')
   ]
 };
 
@@ -767,5 +1408,5 @@ const actMath2 = {
   ]
 };
 
-window.LESSONS = Object.assign(window.LESSONS || {}, { [ssat1.id]: ssat1, [ssat2.id]: ssat2, [actMath1.id]: actMath1, [actMath2.id]: actMath2 });
+window.LESSONS = Object.assign(window.LESSONS || {}, { [ssat1.id]: ssat1, [ssat2.id]: ssat2, [ssat3.id]: ssat3, [ssat4.id]: ssat4, [ssat5.id]: ssat5, [ssat6.id]: ssat6, [ssat7.id]: ssat7, [actMath1.id]: actMath1, [actMath2.id]: actMath2 });
 })();
