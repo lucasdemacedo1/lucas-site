@@ -11,14 +11,20 @@
 <script src="/prep/homework.js"></script>
 <style>
 /* VOICE a coach's report card: plain verdicts, what to do next
-   IDEA the score report a test company mails home, but live and broken down by skill
-   PICTURE headline tiles, a "work on these next" strip, a weekly accuracy line per section, a skill-by-skill mastery table
+   IDEA the score report a test company mails home, but live: the road to test day on top, then a skills radar,
+        then every skill broken down
+   PICTURE a course track (classes as stops, test day as the flag), score checkpoints, a skills radar with the
+           starting shape underneath, time per question against test pace, weekly accuracy, practice days, a skill table
    COLOUR the drills' white paper + editor's blue; section series blue/orange/aqua; status green/amber/red always with a word
    TYPE Figtree
-   LAYOUT laptop: tiles in a row, chart + activity side by side, full-width mastery table; phone: everything stacks */
-.viz{--surface-1:#ffffff;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d;--q0:light-dark(#eef1fa,#1d2233);--q1:#b6d5f8;--q2:#84b9f3;--q3:#338ced;--q4:#1b64be}
-@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz{--surface-1:#0e1017;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--q1:#0e3d7e;--q2:#1757ac;--q3:#2370cd;--q4:#519ced}}
-:root[data-theme="dark"] .viz{--surface-1:#0e1017;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--q1:#0e3d7e;--q2:#1757ac;--q3:#2370cd;--q4:#519ced}
+   LAYOUT laptop: tiles in a row, charts side by side; phone: everything stacks, the course track turns vertical */
+.viz{--surface-1:#ffffff;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d;--q0:light-dark(#eef1fa,#1d2233);--q1:#b6d5f8;--q2:#84b9f3;--q3:#338ced;--q4:#1b64be;
+  --card:light-dark(#ffffff,#121521);--shadow:light-dark(0 1px 2px rgba(18,20,40,.05),0 0 0 transparent);--shadow2:light-dark(0 14px 34px -22px rgba(18,20,60,.35),0 0 0 transparent)}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz{--surface-1:#121521;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--q1:#0e3d7e;--q2:#1757ac;--q3:#2370cd;--q4:#519ced}}
+:root[data-theme="dark"] .viz{--surface-1:#121521;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--q1:#0e3d7e;--q2:#1757ac;--q3:#2370cd;--q4:#519ced}
+main.viz{background:light-dark(#f6f7fc,#0b0d14)}
+.viz .card,.viz .tile,.viz .sec{background:var(--card);box-shadow:var(--shadow),var(--shadow2)}
+.viz .card{border-radius:20px}
 .top{border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px max(5vw,16px);max-width:calc(1240px + 10vw)}
 .top a.h{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:inherit;font-weight:600}
@@ -27,31 +33,114 @@
 .headrow{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
 .headrow .tabs button{border-color:rgba(255,255,255,.55);color:#fff;background:rgba(255,255,255,.1)}
 .headrow .tabs button[aria-selected=true]{background:#fff;color:var(--band);border-color:#fff}
+.eyebrow{display:block;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 4px}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:14px}
+.hd h2{margin:0}
+.hd p{margin:0;color:var(--mut);font-size:14px}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
+
+/* ---- road to test day ---- */
+.course{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 100% 0%,light-dark(rgba(35,64,255,.07),rgba(129,150,255,.10)),transparent 60%),var(--card)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:4px 0 22px}
+.kpi{display:grid;gap:2px;align-content:start;padding:14px 16px;border-radius:14px;background:light-dark(rgba(243,245,255,.85),rgba(22,26,40,.8));border:1px solid var(--line)}
+.kpi b{font-size:clamp(30px,3.4vw,42px);line-height:1;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.kpi b em{font-style:normal;font-size:.5em;font-weight:700;color:var(--mut);letter-spacing:0}
+.kpi b.txt{font-size:clamp(19px,2vw,23px);line-height:1.2;letter-spacing:-.01em}
+.kpi span{font-weight:600}
+.kpi small{color:var(--mut);font-size:13.5px}
+.bar{height:8px;border-radius:999px;background:var(--q0);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--s1)}
+.kpi.count b{color:var(--blue)}
+.track{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}
+.track li{position:relative;display:grid;align-content:start;justify-items:center;text-align:center;gap:1px;padding:0 4px;border-radius:12px;outline-offset:2px}
+.track li > i{position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:800 13px/1 Figtree,system-ui,sans-serif;font-style:normal;
+  background:var(--card);border:2.5px solid var(--line);color:var(--mut);margin-bottom:6px}
+.track li.done > i{background:var(--s1);border-color:var(--s1);color:#fff}
+.track li.next > i{border-color:var(--s1);color:var(--s1);box-shadow:0 0 0 5px light-dark(rgba(37,125,224,.16),rgba(51,140,237,.22))}
+.track li.test > i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.track li:not(:last-child)::after{content:"";position:absolute;top:14px;height:3px;left:calc(50% + 17px);right:calc(-50% + 17px);border-radius:3px;background:var(--line)}
+.track li.done:has(+ li.done)::after,.track li.done:has(+ li.next)::after{background:var(--s1)}
+.track b{font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track small{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.track em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.02em}
+.track li.done em{color:var(--blue)}
+.track li.next em{color:var(--ink)}
+.track span{font-size:12.5px;color:var(--mut);line-height:1.3;max-width:15ch}
+.checks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.ck{scroll-snap-align:start;display:grid;gap:4px;align-content:start;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.ck.plan{border-style:dashed;background:transparent}
+.ck .big{font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ck .big small{font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0}
+.ck .r{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;border-top:1px solid var(--line);padding-top:4px}
+.ck .r:first-of-type{margin-top:4px}
+.ck .r b{font-variant-numeric:tabular-nums;font-weight:600}
+.ck .r span{color:var(--mut)}
+.sub2{font-size:15px;font-weight:800;margin:20px 0 10px;letter-spacing:-.005em}
+
+/* ---- tiles ---- */
 .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.tile{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.tile b{display:block;font-size:clamp(28px,3vw,38px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile{border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.tile b{display:block;font-size:clamp(28px,3vw,38px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
 .tile span{color:var(--mut);font-size:14px}
 .tile small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+
+/* ---- skills radar ---- */
+.skills{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 28px;align-items:center}
+.radar svg{display:block;width:100%;height:auto;max-height:520px;overflow:visible}
+.radar .pt .mk{transition:r .15s}
+.radar .pt:hover .mk,.radar .pt:focus .mk{r:7px}
+.radar .pt:focus{outline:none}
+.radar .pt:focus-visible .hit{stroke:var(--blue);stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-fill{width:16px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--s1) 25%,transparent);border:2px solid var(--s1)}
+.lg-dash{width:18px;height:0;border-top:2px dashed var(--mut)}
+.cats{display:grid;gap:2px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,34%) 46px 64px;gap:4px 12px;align-items:center;padding:9px 6px;border-radius:10px}
+.cr:hover{background:var(--paper)}
+.cr .nm{font-weight:600;line-height:1.25}
+.cr .nm small{display:flex;align-items:center;gap:6px;font-weight:400;color:var(--mut);font-size:12.5px}
+.cr .nm small .sw{width:9px;height:9px;border-radius:2px}
+.cr .pc{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.cr .chg{text-align:right;font-size:12.5px;font-weight:700;white-space:nowrap}
+.meter{position:relative;height:10px;border-radius:999px;background:var(--q0);min-width:60px}
+.meter span{position:absolute;inset:0 auto 0 0;border-radius:999px}
+.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);opacity:.55;border-radius:2px}
+
+/* ---- time per question ---- */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px 32px}
+.tsec h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 2px}
+.tsec > p{margin:0 0 8px;font-size:13px;color:var(--mut)}
+.tb{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr) 78px;gap:10px;align-items:center;padding:5px 4px;border-radius:8px}
+.tb:hover{background:var(--paper)}
+.tb .tl{font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tb .tt{position:relative;height:14px}
+.tb .tt i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.tb .tt u{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--ink);opacity:.5}
+.tb b{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.tb b small{font-weight:600;color:var(--mut);font-size:11.5px;margin-left:3px}
+.tkey{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:10px}
+.tkey u{display:inline-block;height:14px;border-left:2px dashed var(--ink);opacity:.5}
+
 .focus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.fcard{display:grid;gap:6px;padding:16px 18px;border-radius:14px;background:var(--paper);color:inherit;text-decoration:none;border:1.5px solid transparent}
-.fcard:hover{border-color:var(--blue)}
-.fcard .k{font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.fcard{display:grid;gap:6px;padding:16px 18px;border-radius:16px;background:var(--card);box-shadow:var(--shadow),var(--shadow2);color:inherit;text-decoration:none;border:1.5px solid var(--line);transition:border-color .2s,transform .2s}
+.fcard:hover{border-color:var(--blue);transform:translateY(-2px)}
+.fcard .k{font-size:12.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .fcard b{font-size:19px;line-height:1.2}
 .fcard i{font-style:normal;color:var(--blue);font-weight:700}
 .secs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.sec{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:6px}
+.sec{border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:6px;border-top:4px solid var(--c,var(--line))}
 .sec h3{display:flex;align-items:center;gap:8px;margin:0}
-.sw{width:12px;height:12px;border-radius:3px;flex:none}
-.sec .big{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.sec .big{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .sec .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
 .sec .row b{color:var(--ink);font-variant-numeric:tabular-nums}
 .chartwrap{position:relative}
 .chartwrap svg{display:block;width:100%;height:auto;overflow:visible}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:8px}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.14);white-space:nowrap;z-index:2}
-.tip b{display:block;margin-bottom:2px}
-.tip div{display:flex;align-items:center;gap:6px}
+.tip,.gtip{pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap;z-index:50}
+.tip{position:absolute}
+.gtip{position:fixed;max-width:min(320px,90vw);white-space:normal}
+.tip b,.gtip b{display:block;margin-bottom:2px}
+.tip div,.gtip div{display:flex;align-items:center;gap:6px}
 .cal{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(0,1fr));gap:3px;font-size:11px;color:var(--mut)}
 .cal i{display:block;aspect-ratio:1;border-radius:3px;background:var(--q0)}
 .cal i[data-l="1"]{background:var(--q1)}.cal i[data-l="2"]{background:var(--q2)}.cal i[data-l="3"]{background:var(--q3)}.cal i[data-l="4"]{background:var(--q4)}
@@ -60,8 +149,6 @@
 .calkey i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--q0)}
 .mast td.topic{font-weight:600}
 .mast tr.cat td{background:var(--paper);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:700;padding:7px 10px}
-.meter{position:relative;height:10px;border-radius:999px;background:var(--q0);min-width:90px}
-.meter span{position:absolute;inset:0 auto 0 0;border-radius:999px}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
 .st::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
 .st.good{--c:var(--good)}.st.warn{--c:var(--warn)}.st.crit{--c:var(--crit)}.st.none{--c:transparent;color:var(--mut);font-weight:600}
@@ -76,11 +163,28 @@ details.w{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 details.w + details.w{margin-top:10px}
 details.w summary{cursor:pointer;font-weight:600}
 details.w pre{white-space:pre-wrap;font:inherit;margin:10px 0}
+details.tbl{margin-top:10px}
+details.tbl summary{cursor:pointer}
 .fb{border-left:4px solid var(--blue);padding:8px 12px;background:var(--paper);border-radius:0 10px 10px 0}
 .signin{max-width:460px;margin:0 auto}
-@media(max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.focus,.secs{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hide-s{display:none}}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.focus,.secs{grid-template-columns:minmax(0,1fr)}.skills{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  .track{grid-auto-flow:row;grid-auto-columns:auto;gap:0}
+  .track li{grid-template-columns:30px auto 1fr;justify-items:start;text-align:left;column-gap:12px;align-items:center;padding:0 0 16px}
+  .track li > i{grid-row:span 2;margin:0;align-self:start}
+  .track li b{grid-column:2}.track li small{grid-column:2}
+  .track li em{grid-column:3;grid-row:1;justify-self:end}
+  .track li span{grid-column:3;grid-row:2;justify-self:end;text-align:right;max-width:none}
+  .track li:not(:last-child)::after{left:13.5px;right:auto;width:3px;height:auto;top:32px;bottom:-1px}
+  .checks{grid-auto-flow:row;grid-auto-columns:auto}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:12px 14px}.kpi:last-child:nth-child(odd){grid-column:1/-1}
+  .kpi small{font-size:12.5px}.kpi b.txt{font-size:17px}
+  .cr{grid-template-columns:minmax(0,1fr) 46px 58px}
+  .cr .meter{grid-column:1/-1;grid-row:2}
+}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile:last-child:nth-child(odd){grid-column:1/-1}.hide-s{display:none}.viz .card{padding:18px 16px}.tb{grid-template-columns:minmax(0,38%) minmax(0,1fr) 72px}}
 </style>
+<script>if (new URLSearchParams(location.search).get('k')) window.STUDY_NO_FLOAT = true; // the family link has no sign-in</script>
 <script src="/study.js"></script>
 <link rel="stylesheet" href="/prep/nav.css">
 <script src="/act-nav.js" defer blocking="render"></script>
@@ -101,16 +205,23 @@ const esc = s => Study.esc(s);
 const ORDER = { ACT: ['English', 'Math', 'Reading'], SAT: ['Reading and Writing', 'Math'], SSAT: ['Quantitative', 'Verbal', 'Reading'] };
 const PACE = { ACT: { English: 42, Math: 67, Reading: 67 }, SAT: { 'Reading and Writing': 71, Math: 95 }, SSAT: { Quantitative: 72, Verbal: 30, Reading: 60 } };
 const DRILL = { ACT: { English: '/ACT_ENG/', Math: '/ACT_MATH/', Reading: '/ACT_READ/' }, SAT: { 'Reading and Writing': '/SAT_RW/', Math: '/SAT_MATH/' }, SSAT: { Quantitative: '/SSAT_QUANT/', Verbal: '/SSAT_VERBAL/', Reading: '/SSAT_READ/' } };
+const NOT_A_SKILL = ['Mixed review', 'Timed practice', 'Other', ''];
 const DAY = 864e5, WK = 7 * DAY;
 const params = new URLSearchParams(location.search);
 const studentId = params.get('student');
 const famKey = params.get('k'); // the family link: read-only, no sign-in
-let data = null, exam = null, writing = [];
+let data = null, exam = null, writing = [], lastW = 0;
 
 const pct = (c, n) => (n ? Math.round(100 * c / n) : 0);
 const fmtTime = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} m`; };
 const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 const fmtSec = ms => (ms == null ? '—' : `${Math.round(ms / 1000)}s`);
+// plan dates are plain calendar days (YYYY-MM-DD, Eastern), never shifted by the viewer's time zone
+const ymd = s => { const [y, m, d] = String(s).split('-').map(Number); return { y, m, d }; };
+const fmtDay = (s, o = { month: 'short', day: 'numeric' }) => { const { y, m, d } = ymd(s); return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString(undefined, { timeZone: 'UTC', ...o }); };
+const dayNum = s => { const { y, m, d } = ymd(s); return Date.UTC(y, m - 1, d) / DAY; };
+const fmtClock = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; };
+const ordinal = n => { const v = n % 100; return n + (v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); };
 function status(t) {
   if (t.rn < 4) return { k: 'none', w: 'Too few answers' };
   const a = t.rc / t.rn;
@@ -119,8 +230,32 @@ function status(t) {
 const secColor = (ex, s) => { const i = sectionsOf(ex).indexOf(s); return `var(--s${Math.min(4, i + 1)})`; };
 function sectionsOf(ex) {
   const have = [...new Set(data.sections.filter(s => s.exam === ex).map(s => s.section))];
-  return [...ORDER[ex], ...have.filter(s => !ORDER[ex].includes(s))];
+  return [...(ORDER[ex] || []), ...have.filter(s => !(ORDER[ex] || []).includes(s))];
 }
+const who = () => (data.family || studentId ? data.student.name.split(' ')[0] : 'you');
+
+// ---- one floating tooltip for every chart mark with data-tip (hover, tap or keyboard focus) ----
+const gtip = document.createElement('div');
+gtip.className = 'gtip'; gtip.hidden = true; gtip.setAttribute('role', 'status');
+document.addEventListener('DOMContentLoaded', () => document.body.append(gtip));
+function placeTip(x, y) {
+  const w = gtip.offsetWidth, h = gtip.offsetHeight;
+  let L = x + 14, T = y + 16;
+  if (L + w > innerWidth - 8) L = Math.max(8, x - w - 14);
+  if (T + h > innerHeight - 8) T = Math.max(8, y - h - 14);
+  gtip.style.left = L + 'px'; gtip.style.top = T + 'px';
+}
+function showTip(el, x, y) {
+  if (!gtip.isConnected) document.body.append(gtip);
+  if (gtip._el !== el) { gtip.innerHTML = el.dataset.tip; gtip._el = el; }
+  gtip.hidden = false; placeTip(x, y);
+}
+const hideTip = () => { gtip.hidden = true; gtip._el = null; };
+document.addEventListener('pointermove', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el, e.clientX, e.clientY); else if (!gtip.hidden && e.pointerType === 'mouse') hideTip(); });
+document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el, e.clientX, e.clientY); else hideTip(); });
+document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) { const r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.bottom); } });
+document.addEventListener('focusout', hideTip);
+addEventListener('scroll', () => { if (!gtip.hidden) hideTip(); }, { passive: true });
 
 async function loadFamily() {
   { const el = $('studyChip'); if (el) el.hidden = true; }
@@ -130,7 +265,7 @@ async function loadFamily() {
   exam = data.student.exam;
   const first = data.student.name.split(' ')[0];
   $('title').textContent = `${first}'s ${exam} prep`;
-  $('lede').textContent = `Homework and progress, updated as ${first} works.${data.tutor ? ` Shared by ${data.tutor.split(' ')[0]}.` : ''} This page is private to people with the link.`;
+  $('lede').textContent = `Classes, homework and progress, updated as ${first} works.${data.tutor ? ` Shared by ${data.tutor.split(' ')[0]}.` : ''} This page is private to people with the link.`;
   document.title = `${first}'s ${exam} prep`;
   render();
 }
@@ -139,10 +274,10 @@ function familyBlock() {
   const hw = data.homework || [], open = hw.filter(h => !h.done_at), done = hw.filter(h => h.done_at);
   const row = h => { const d = HW.due(h), pr = HW.progress(h); return `<tr><td><b>${esc(h.title)}</b>${h.note ? `<div class="small mut">${esc(h.note)}</div>` : ''}</td>
     <td>${h.done_at ? '<span class="st good">Done</span>' : d.k === 'late' ? '<span class="st crit">Late</span>' : pr && pr.got ? '<span class="st warn">Started</span>' : '<span class="st none">To do</span>'}</td>
-    <td class="small">${esc(d.t)}</td><td class="small mut">${pr ? esc(pr.text) : ''}</td></tr>`; };
+    <td class="small">${esc(d.t)}</td><td class="small mut hide-s">${pr ? esc(pr.text) : ''}</td></tr>`; };
   const cls = (data.classes || []).filter(c => c.n || c.ended).slice(0, 8).map(c => `<tr><td>${fmtDate(c.created)}</td><td>${esc(c.title.replace(/^.*?·\s*/, ''))}</td><td class="n">${c.n ? `${c.c} of ${c.n} right` : ''}</td></tr>`).join('');
-  return `<section class="card"><h2>Homework</h2>${hw.length ? `<table class="t"><thead><tr><th>Assignment</th><th>Status</th><th>Due</th><th>Progress</th></tr></thead><tbody>${[...open, ...done].map(row).join('')}</tbody></table>` : '<p class="mut">No homework assigned right now.</p>'}</section>
-    <section class="card"><h2>Classes</h2>${cls ? `<table class="t"><tbody>${cls}</tbody></table>` : '<p class="mut">No live classes yet.</p>'}</section>`;
+  return `<div class="grid2"><section class="card"><div class="hd"><h2>Homework</h2></div>${hw.length ? `<div style="overflow-x:auto"><table class="t"><thead><tr><th>Assignment</th><th>Status</th><th>Due</th><th class="hide-s">Progress</th></tr></thead><tbody>${[...open, ...done].map(row).join('')}</tbody></table></div>` : '<p class="mut">No homework assigned right now.</p>'}</section>
+    <section class="card"><div class="hd"><h2>Class work</h2><p>Questions answered in each live class</p></div>${cls ? `<table class="t"><tbody>${cls}</tbody></table>` : '<p class="mut">No live classes yet.</p>'}</section></div>`;
 }
 
 async function load() {
@@ -159,6 +294,7 @@ async function load() {
   const exams = [...new Set([data.student.exam, ...withData])];
   $('examTabs').innerHTML = exams.length > 1 ? exams.map(x => `<button type="button" role="tab" aria-selected="${x === exam}" data-x="${x}">${x}</button>`).join('') : '';
   $('title').textContent = studentId ? `${data.student.name}'s progress` : `${data.student.name.split(' ')[0]}'s progress`;
+  if (studentId) $('lede').textContent = `What ${data.student.name.split(' ')[0]} sees on the progress page, and what the family link shows.`;
   if ($('tutorLink')) $('tutorLink').hidden = !studentId;
   document.title = `${$('title').textContent} · Test Prep`;
   render();
@@ -175,27 +311,113 @@ document.addEventListener('click', e => {
 });
 
 function render() {
+  hideTip();
+  lastW = $('main').clientWidth;
   const T = data.topics.filter(t => t.exam === exam);
   const S = data.sections.filter(s => s.exam === exam);
-  const n = S.reduce((a, s) => a + s.n, 0), c = S.reduce((a, s) => a + s.c, 0);
+  const n = S.reduce((a, s) => a + s.n, 0);
   const sess = data.sessions.filter(s => s.exam === exam);
   const tests = sess.filter(s => (s.kind === 'diagnostic' || s.kind === 'official') && s.finished);
+  const course = exam === data.student.exam ? courseBlock() : '';
   if (!n && !tests.length && !writing.some(w => w.exam === exam)) {
-    if (data.family) { $('main').innerHTML = familyBlock() + `<div class="panel">No practice logged yet. Drills, tests and class answers show up here as soon as she does them.</div>`; return; }
-    $('main').innerHTML = `<div class="empty"><h2>Nothing here yet</h2><p>Start with the ${exam} diagnostic. It takes about an hour and shows which skills to work on first.</p><p><a class="btn pri" href="/${exam}/diagnostic/">Take the ${exam} diagnostic</a> <a class="btn" href="/${exam}/">See all ${exam} drills</a></p></div>`;
+    if (data.family) { $('main').innerHTML = course + familyBlock() + `<div class="panel">No practice logged yet. Drills, tests and class answers show up here as soon as she does them.</div>`; return; }
+    $('main').innerHTML = course + `<div class="empty"><h2>Nothing here yet</h2><p>Start with the ${exam} diagnostic. It takes about an hour and shows which skills to work on first.</p><p><a class="btn pri" href="/${exam}/diagnostic/">Take the ${exam} diagnostic</a> <a class="btn" href="/${exam}/">See all ${exam} drills</a></p></div>`;
     return;
   }
-  $('main').innerHTML = familyBlock() + tiles() + (data.family ? '' : focusNext(T)) + sectionCards(S, T) +
-    `<div class="grid2"><section class="card"><h2>Accuracy by week</h2>${trend()}</section><section class="card"><h2>Practice days</h2>${calendar()}</section></div>` +
+  $('main').innerHTML = course + familyBlock() + tiles() + skillsBlock(T) + (data.family ? '' : focusNext(T)) + sectionCards(S, T) +
+    timeBlock(T) +
+    `<div class="grid2"><section class="card"><div class="hd"><h2>Accuracy by week</h2></div>${trend()}</section><section class="card"><div class="hd"><h2>Practice days</h2></div>${calendar()}</section></div>` +
     mastery(T) + testHistory(tests) +
-    (data.family ? `<section class="card"><h2>Recent sessions</h2>${sessions(sess)}</section>` : `<div class="grid2"><section class="card"><h2>Recent sessions</h2>${sessions(sess)}</section><section class="card"><h2>Recent misses</h2>${misses()}</section></div>`) +
+    (data.family ? `<section class="card"><div class="hd"><h2>Recent sessions</h2></div>${sessions(sess)}</section>` : `<div class="grid2"><section class="card"><div class="hd"><h2>Recent sessions</h2></div>${sessions(sess)}</section><section class="card"><div class="hd"><h2>Recent misses</h2></div>${misses()}</section></div>`) +
     writingBlock();
   wireChart();
 }
 
+// ---- the road to test day: classes as stops on a track, the test as the flag, homework, score checkpoints ----
+function courseBlock() {
+  const C = data.course;
+  if (!C) return '';
+  const P = C.plan || {}, today = C.today, held = C.held || [], hw = C.homework || { n: 0, done: 0 };
+  const heldBy = new Map(held.map(h => [h.day, h]));
+  const steps = (P.classes || []).map(c => ({ date: c.date, time: c.time, note: c.note, held: heldBy.get(c.date) }));
+  for (const h of held) if (!steps.some(s => s.date === h.day)) steps.push({ date: h.day, held: h, extra: true });
+  steps.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  for (const s of steps) s.state = s.held || s.date < today ? 'done' : 'todo';
+  const next = steps.find(s => s.state === 'todo');
+  if (next) next.state = 'next';
+  const done = steps.filter(s => s.state === 'done').length;
+  const checks = C.checks || [];
+  if (!steps.length && !P.testDate && !checks.length && !hw.n) return '';
+  const days = P.testDate ? dayNum(P.testDate) - dayNum(today) : null;
+  const testName = P.testLabel || (P.testDate ? fmtDay(P.testDate, { weekday: 'short', month: 'short', day: 'numeric' }) : '');
+  const nextWhen = next ? `${fmtDay(next.date, { weekday: 'short', month: 'short', day: 'numeric' })}${next.time ? ' at ' + fmtClock(next.time) : ''}` : '';
+  const k = [];
+  if (days != null) k.push(`<div class="kpi count">${days > 0 ? `<b>${days}<em> day${days === 1 ? '' : 's'}</em></b><span>until test day</span>` : days === 0 ? '<b class="txt">Today</b><span>is test day. Good luck!</span>' : '<b class="txt">Test day is past</b><span>&nbsp;</span>'}<small>${esc(testName)}</small></div>`);
+  if (steps.length) k.push(`<div class="kpi"><b>${done}<em> of ${steps.length}</em></b><span>classes done</span><small>${next ? `Next: ${esc(nextWhen)}` : 'Every planned class is done'}</small><div class="bar" role="img" aria-label="${done} of ${steps.length} classes done"><i style="width:${pct(done, steps.length)}%"></i></div></div>`);
+  if (hw.n) k.push(`<div class="kpi"><b>${hw.done}<em> of ${hw.n}</em></b><span>homework done</span><small>${hw.n - hw.done ? `${hw.n - hw.done} still to do` : 'All caught up'}</small><div class="bar" role="img" aria-label="${hw.done} of ${hw.n} homework done"><i style="width:${pct(hw.done, hw.n)}%"></i></div></div>`);
+  if (P.goal) k.push(`<div class="kpi"><b class="txt">${esc(P.goal)}</b><span>goal</span></div>`);
+  const flag = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 15V1.5M3 2h9l-2 3.5L12 9H3" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const stop = (s, i) => {
+    const when = `${fmtDay(s.date, { weekday: 'long', month: 'long', day: 'numeric' })}${s.time ? ' at ' + fmtClock(s.time) : ''}`;
+    const tip = `<b>Class ${i + 1} · ${esc(when)}</b>${s.note ? `<div>${esc(s.note)}</div>` : ''}${s.held && s.held.titles.length ? s.held.titles.map(t => `<div class="mut">${esc(t)}</div>`).join('') : ''}<div class="mut">${s.state === 'done' ? 'Done' : s.state === 'next' ? 'Next class' : 'Coming up'}</div>`;
+    return `<li class="${s.state}" tabindex="0" data-tip="${esc(tip)}"><i aria-hidden="true">${s.state === 'done' ? '✓' : i + 1}</i>
+      <b>${fmtDay(s.date)}</b><small>${fmtDay(s.date, { weekday: 'short' })}${s.time ? ' · ' + fmtClock(s.time) : ''}</small>
+      <em>${s.state === 'done' ? 'Done' : s.state === 'next' ? 'Next' : ''}</em>${s.note ? `<span>${esc(s.note)}</span>` : ''}</li>`;
+  };
+  const track = steps.length || P.testDate ? `<ol class="track" aria-label="Classes and test day">${steps.map(stop).join('')}${P.testDate ? `<li class="test" tabindex="0" data-tip="${esc(`<b>Test day · ${esc(testName)}</b>${days > 0 ? `<div class="mut">${days} day${days === 1 ? '' : 's'} to go</div>` : ''}`)}"><i aria-hidden="true">${flag}</i><b>${esc(P.testLabel || fmtDay(P.testDate))}</b><small>Test day</small><em></em></li>` : ''}</ol>` : '';
+  return `<section class="card course" aria-labelledby="roadH"><div class="hd"><div><span class="eyebrow">${esc(data.student.exam)} course</span><h2 id="roadH">Road to test day</h2></div>${days > 0 && next ? `<p>Next class ${esc(nextWhen)}</p>` : ''}</div>
+    ${k.length ? `<div class="kpis">${k.join('')}</div>` : ''}${track}${checkpoints(checks, P, today)}</section>`;
+}
+function checkpoints(checks, P, today) {
+  const cards = [];
+  for (const c of checks) {
+    if (c.kind === 'report') cards.push(`<div class="ck"><span class="eyebrow">Score report${c.date ? ' · ' + fmtDay(c.date) : ''}</span><b>${esc(c.title)}</b>
+      <div class="big">${c.total.pct != null ? `${ordinal(c.total.pct)} <small>percentile</small>` : esc(c.total.score)}</div>${c.total.pct != null && c.total.score ? `<small class="mut">Score ${esc(c.total.score)}</small>` : ''}
+      ${(c.sections || []).map(x => `<div class="r"><span>${esc(x.name)}</span><b>${x.pct != null ? ordinal(x.pct) : ''}${x.right != null && x.items ? ` · ${x.right}/${x.items}` : ''}</b></div>`).join('')}</div>`);
+    else if (c.kind === 'diagnostic') cards.push(`<div class="ck"><span class="eyebrow">Diagnostic · ${fmtDate(c.ts)}</span><b>${esc(c.title)}</b>
+      <div class="big">${c.total ? `${pct(c.right, c.total)}% <small>right</small>` : ''}</div>${c.total ? `<small class="mut">${c.right} of ${c.total} questions</small>` : ''}
+      ${(c.sections || []).map(x => `<div class="r"><span>${esc(x.name)}</span><b>${x.right}/${x.total}</b></div>`).join('')}</div>`);
+    else cards.push(`<div class="ck"><span class="eyebrow">Practice test · ${fmtDate(c.ts)}</span><b>${esc(c.title)}${c.section ? ` · ${esc(c.section)}` : ''}</b>
+      <div class="big">${c.total ? `${c.right}/${c.total}` : ''}${c.scale ? ` <small>scale ${esc(c.scale)}</small>` : ''}</div>${c.total ? `<small class="mut">${pct(c.right, c.total)}% right</small>` : ''}</div>`);
+  }
+  for (const c of P.classes || []) if (c.date >= today && /test|exam|mock/i.test(c.note || '')) cards.push(`<div class="ck plan"><span class="eyebrow">Planned · ${fmtDay(c.date, { weekday: 'short', month: 'short', day: 'numeric' })}</span><b>${esc(c.note)}</b><small class="mut">Results show up here once it's scored</small></div>`);
+  if (!cards.length) return '';
+  return `<h3 class="sub2">Score checkpoints</h3><div class="checks">${cards.join('')}</div>${scoreTrend(checks)}`;
+}
+// percent right by section at each checkpoint: the score report's raw score, the diagnostic, scored practice tests
+function scoreTrend(checks) {
+  const pts = [];
+  for (const c of checks) {
+    if (c.kind === 'report') pts.push({ label: 'Score report', when: c.date ? fmtDay(c.date) : '', v: Object.fromEntries((c.sections || []).filter(x => x.right != null && x.items).map(x => [x.name, x.right / x.items])) });
+    else if (c.kind === 'diagnostic') pts.push({ label: 'Diagnostic', when: fmtDate(c.ts), v: Object.fromEntries((c.sections || []).filter(x => x.total).map(x => [x.name, x.right / x.total])) });
+    else if (c.section && c.total) {
+      const last = pts[pts.length - 1], when = fmtDate(c.ts);
+      if (last && last.label === c.title && last.when === when && !(c.section in last.v)) last.v[c.section] = c.right / c.total;
+      else pts.push({ label: c.title, when, v: { [c.section]: c.right / c.total } });
+    }
+  }
+  const P = pts.filter(p => Object.keys(p.v).length);
+  if (P.length < 2) return '';
+  const names = sectionsOf(data.student.exam).filter(s => P.some(p => s in p.v));
+  const w = Math.round(Math.min(1200, Math.max(300, ($('main').clientWidth || 700) - 46))), h = w < 500 ? 200 : 230, L = 40, R = 20, Tp = 14, B = 42;
+  const x = i => L + (i / (P.length - 1)) * (w - L - R), y = v => Tp + (1 - v) * (h - Tp - B);
+  let g = '';
+  for (const v of [0, .25, .5, .75, 1]) g += `<line x1="${L}" x2="${w - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${v * 100}%</text>`;
+  P.forEach((p, i) => { g += `<text x="${x(i)}" y="${h - 22}" text-anchor="${i === 0 ? 'start' : i === P.length - 1 ? 'end' : 'middle'}" font-size="11.5" font-weight="600" fill="var(--ink)">${esc(p.label.length > 22 ? p.label.slice(0, 21) + '…' : p.label)}</text><text x="${x(i)}" y="${h - 8}" text-anchor="${i === 0 ? 'start' : i === P.length - 1 ? 'end' : 'middle'}" font-size="11" fill="var(--mut)">${esc(p.when)}</text>`; });
+  for (const name of names) {
+    const col = secColor(data.student.exam, name);
+    const pp = P.map((p, i) => [i, p.v[name]]).filter(q => q[1] != null);
+    g += `<path d="${pp.map((q, j) => `${j ? 'L' : 'M'}${x(q[0]).toFixed(1)},${y(q[1]).toFixed(1)}`).join('')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+    for (const [i, v] of pp) g += `<g tabindex="0" data-tip="${esc(`<b>${esc(P[i].label)} · ${esc(P[i].when)}</b><div><i class="sw" style="background:${col}"></i>${esc(name)}: ${Math.round(v * 100)}% right</div>`)}"><circle cx="${x(i)}" cy="${y(v)}" r="14" fill="transparent"/><circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${col}" stroke="var(--card)" stroke-width="2"/></g>`;
+  }
+  const table = `<details class="small tbl"><summary>Show as table</summary><table class="t"><thead><tr><th>Checkpoint</th>${names.map(n => `<th class="n">${esc(n)}</th>`).join('')}</tr></thead><tbody>${P.map(p => `<tr><td>${esc(p.label)} · ${esc(p.when)}</td>${names.map(n => `<td class="n">${p.v[n] != null ? Math.round(p.v[n] * 100) + '%' : '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
+  return `<h3 class="sub2">Percent right by section, checkpoint to checkpoint</h3><div class="legend">${names.map(n => `<span><i class="sw" style="background:${secColor(data.student.exam, n)}"></i>${esc(n)}</span>`).join('')}</div>
+    <div class="chartwrap"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Percent right by section at each score checkpoint">${g}</svg></div>${table}`;
+}
+
 function tiles() {
   const days = data.days;
-  const all = data.sections.reduce((a, s) => a + s.n, 0), ok = data.sections.reduce((a, s) => a + s.c, 0);
+  const all = data.sections.reduce((a, s) => a + s.n, 0);
   const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY);
   const set = new Set(days.map(d => d.d));
   let streak = 0, d = set.has(today) ? today : today - 1;
@@ -211,6 +433,99 @@ function tiles() {
     <div class="tile"><b>${streak}</b><span>day streak</span><small>${streak ? (set.has(today) ? 'practiced today' : 'practice today to keep it') : 'start one today'}</small></div>
   </div>`;
 }
+
+// ---- skills radar: one spoke per skill area, the filled shape is now, the dashed shape is where it started ----
+function skillAreas(T) {
+  const by = new Map();
+  for (const t of T) {
+    const cat = t.category || '';
+    if (NOT_A_SKILL.includes(cat) || t.topic === 'Timed practice') continue;
+    const key = t.section + '|' + cat;
+    const a = by.get(key) || { name: cat, section: t.section, n: 0, c: 0, rn: 0, rc: 0, en: 0, ec: 0 };
+    a.n += t.n; a.c += t.c; a.rn += t.rn; a.rc += t.rc; a.en += t.en; a.ec += t.ec;
+    by.set(key, a);
+  }
+  const order = sectionsOf(exam);
+  let A = [...by.values()];
+  if (A.length > 10) A = A.sort((a, b) => b.n - a.n).slice(0, 10);
+  return A.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section) || b.n - a.n);
+}
+function wrapLabel(s, max = 16) {
+  const words = s.split(' '), lines = [''];
+  for (const w of words) { const cur = lines[lines.length - 1]; if (cur && (cur + ' ' + w).length > max && lines.length < 2) lines.push(w); else lines[lines.length - 1] = cur ? cur + ' ' + w : w; }
+  return lines.map(l => (l.length > max + 6 ? l.slice(0, max + 5) + '…' : l));
+}
+function skillsBlock(T) {
+  const A = skillAreas(T);
+  if (!A.length) return '';
+  const R = A.filter(a => a.rn >= 3); // a spoke from one or two answers would pull the shape around for nothing
+  const early = R.some(a => a.n > a.rn); // only worth drawing once some skill has more than 10 answers
+  const list = [...A].sort((a, b) => a.rc / a.rn - b.rc / b.rn).map(a => {
+    const now = pct(a.rc, a.rn), then = pct(a.ec, a.en), d = now - then, s = status({ rn: a.rn, rc: a.rc });
+    return `<div class="cr" tabindex="0" data-tip="${esc(radarTip(a, early))}"><div class="nm">${esc(a.name)}<small><i class="sw" style="background:${secColor(exam, a.section)}"></i>${esc(a.section)} · ${a.n} answered</small></div>
+      <div class="meter" aria-hidden="true"><span style="width:${now}%;background:var(--s1)"></span>${early && a.n > a.rn ? `<u style="left:${then}%"></u>` : ''}</div>
+      <div class="pc">${now}%</div><div class="chg ${early && a.n > a.rn ? (d > 0 ? 'up' : d < 0 ? 'down' : '') : ''}">${early && a.n > a.rn ? (d > 0 ? `▲ +${d}` : d < 0 ? `▼ ${d}` : '±0') : `<span class="st ${s.k}" style="font-size:12px">${s.k === 'none' ? 'Few' : s.w.split(' ')[0]}</span>`}</div></div>`;
+  }).join('');
+  const intro = early ? `Each spoke is a skill area. The filled shape is the last 10 answers in each skill; the dashed shape is the first 10.` : `Each spoke is a skill area; the further out, the more ${who() === 'you' ? 'you get' : who() + ' gets'} right on the last 10 answers in each skill.`;
+  return `<section class="card" aria-labelledby="skH"><div class="hd"><div><span class="eyebrow">${esc(exam)} skills</span><h2 id="skH">Skills at a glance</h2></div><p>${intro}</p></div>
+    <div class="skills"><div class="radar">${R.length >= 3 ? radarSvg(R, early) : `<div class="panel">The skills chart needs at least 3 answers in three skill areas. ${R.length ? `${R.length} so far.` : 'None yet.'}</div>`}</div>
+    <div><div class="legend"><span><i class="lg-fill"></i>Now (last 10 per skill)</span>${early ? '<span><i class="lg-dash"></i>At the start (first 10)</span><span><i class="lg-dash" style="width:0;height:14px;border-top:0;border-left:2px solid var(--ink);opacity:.55"></i>bar tick: at the start</span>' : ''}</div>
+    <div class="cats">${list}</div><p class="small mut" style="margin:10px 0 0">Weakest first. On the chart, a hollow dot means fewer than 4 answers; areas with 1 or 2 answers are left off.</p></div></div></section>`;
+}
+function radarTip(a, early) {
+  return `<b>${esc(a.name)}</b><div class="mut">${esc(a.section)}</div><div>Now: ${pct(a.rc, a.rn)}% right (${a.rc} of ${a.rn} recent answers)</div>${early && a.n > a.rn ? `<div>At the start: ${pct(a.ec, a.en)}% (${a.ec} of ${a.en} first answers)</div>` : ''}<div class="mut">${a.n} answered in all${a.rn < 4 ? ', too few for a verdict' : ''}</div>`;
+}
+function radarSvg(A, early) {
+  const narrow = $('main').clientWidth < 560; // on a phone: a tighter frame and bigger type, so labels stay readable once scaled down
+  const W = narrow ? 440 : 520, H = narrow ? 400 : 440, cx = W / 2, cy = H / 2 + 4, R = narrow ? 104 : 138, N = A.length, fs = narrow ? 16 : 13.5;
+  const ang = i => -Math.PI / 2 + (i * 2 * Math.PI) / N;
+  const P = (i, v) => [cx + Math.cos(ang(i)) * R * v, cy + Math.sin(ang(i)) * R * v];
+  const rs = narrow ? 12.5 : 10.5;
+  const poly = vals => vals.map((v, i) => P(i, v).map(n => n.toFixed(1)).join(',')).join(' ');
+  let g = '';
+  for (const v of [.25, .5, .75, 1]) g += `<polygon points="${poly(A.map(() => v))}" fill="${v === 1 ? 'var(--paper)' : 'none'}" fill-opacity="${v === 1 ? .55 : 0}" stroke="var(--line)" stroke-width="1"/>`;
+  g += `<polygon points="${poly(A.map(() => .8))}" fill="none" stroke="var(--mut)" stroke-width="1" stroke-dasharray="1 4" stroke-linecap="round" opacity=".8"/>`;
+  A.forEach((a, i) => { const [x, y] = P(i, 1); g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/>`; });
+  for (const v of [.5, 1]) g += `<text x="${cx + 5}" y="${cy - R * v + 13}" font-size="${rs}" fill="var(--mut)">${v * 100}%</text>`;
+  g += `<text x="${cx + 5}" y="${cy - R * .8 + 13}" font-size="${rs}" fill="var(--mut)">80% strong</text>`;
+  if (early) g += `<polygon points="${poly(A.map(a => (a.en ? a.ec / a.en : 0)))}" fill="none" stroke="var(--mut)" stroke-width="1.75" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+  g += `<polygon points="${poly(A.map(a => a.rc / a.rn))}" fill="var(--s1)" fill-opacity=".2" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>`;
+  A.forEach((a, i) => {
+    const v = a.rc / a.rn, [x, y] = P(i, v), [lx, ly] = P(i, 1.14), c = Math.cos(ang(i)), s = Math.sin(ang(i));
+    const anchor = c > .25 ? 'start' : c < -.25 ? 'end' : 'middle';
+    const lines = wrapLabel(a.name, narrow ? 12 : 16), lh = fs + 2;
+    const dy0 = s < -.5 ? -(lines.length) * lh + 6 : s > .5 ? 10 : -(lines.length - 1) * lh / 2;
+    g += `<g class="pt" tabindex="0" role="img" aria-label="${esc(`${a.name}: ${pct(a.rc, a.rn)}% on the last ${a.rn}`)}" data-tip="${esc(radarTip(a, early))}">
+      <text x="${lx.toFixed(1)}" y="${(ly + dy0).toFixed(1)}" text-anchor="${anchor}" font-size="${fs}" font-weight="600" fill="var(--ink)">${lines.map((l, j) => `<tspan x="${lx.toFixed(1)}" dy="${j ? lh : 0}">${esc(l)}</tspan>`).join('')}<tspan x="${lx.toFixed(1)}" dy="${lh}" font-weight="800" fill="var(--mut)">${pct(a.rc, a.rn)}%</tspan></text>
+      <circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"/>
+      <circle class="mk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${a.rn < 4 ? 'var(--card)' : 'var(--s1)'}" stroke="${a.rn < 4 ? 'var(--s1)' : 'var(--card)'}" stroke-width="2"/></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Skills radar: accuracy on the last 10 answers in each skill area">${g}</svg>`;
+}
+
+// ---- time per question by skill, against the real test's pace ----
+function timeBlock(T) {
+  const rows = T.filter(t => t.ms != null && t.ms >= 3000 && t.n >= 2 && t.topic !== 'Timed practice'); // under 3s means the answer wasn't timed (class board, quick checks)
+  if (rows.length < 2) return '';
+  const secs = sectionsOf(exam).filter(s => rows.some(t => t.section === s));
+  const blocks = secs.map(sec => {
+    const pace = PACE[exam] && PACE[exam][sec];
+    const R = rows.filter(t => t.section === sec).sort((a, b) => b.ms - a.ms);
+    const shown = R.slice(0, 7);
+    const max = Math.max(pace || 0, ...R.map(t => t.ms / 1000)) * 1.08;
+    const col = secColor(exam, sec);
+    const bar = t => {
+      const s = Math.round(t.ms / 1000), slow = pace && s > pace * 1.15;
+      return `<div class="tb" tabindex="0" data-tip="${esc(`<b>${esc(t.topic)}</b><div class="mut">${esc(t.category || sec)}</div><div>${s}s per question on average, ${t.n} answered</div>${pace ? `<div class="mut">Test pace: about ${pace}s per question${slow ? ' (slower)' : s < pace * .85 ? ' (faster)' : ''}</div>` : ''}`)}">
+        <span class="tl">${esc(t.topic)}</span><span class="tt"><i style="width:${(100 * s / max).toFixed(1)}%;background:${col}"></i>${pace ? `<u style="left:${(100 * pace / max).toFixed(1)}%"></u>` : ''}</span><b>${s}s${slow ? '<small>slow</small>' : ''}</b></div>`;
+    };
+    return `<div class="tsec"><h3><span class="sw" style="background:${col}"></span>${esc(sec)}</h3><p>${pace ? `Test pace about ${pace}s a question` : ''}${R.length > shown.length ? `${pace ? ' · ' : ''}slowest ${shown.length} of ${R.length} skills` : ''}</p>${shown.map(bar).join('')}</div>`;
+  }).join('');
+  const table = `<details class="small tbl"><summary>Show as table</summary><div style="overflow-x:auto"><table class="t"><thead><tr><th>Skill</th><th>Section</th><th class="n">Avg time</th><th class="n">Answered</th></tr></thead><tbody>${rows.sort((a, b) => b.ms - a.ms).map(t => `<tr><td>${esc(t.topic)}</td><td>${esc(t.section)}</td><td class="n">${fmtSec(t.ms)}</td><td class="n">${t.n}</td></tr>`).join('')}</tbody></table></div></details>`;
+  return `<section class="card" aria-labelledby="tmH"><div class="hd"><div><span class="eyebrow">Pacing</span><h2 id="tmH">Time per question</h2></div><p>Average time on each skill. Answers over 5 minutes count as 5.</p></div>
+    <div class="tgrid">${blocks}</div><div class="tkey"><u></u> test pace: the time per question on the real ${esc(exam)}</div>${table}</section>`;
+}
+
 function drillFor(t) {
   if (t.src && !t.src.startsWith('official:') && !t.src.includes('/diagnostic')) return t.src;
   return DRILL[exam][t.section] || `/${exam}/`;
@@ -220,21 +535,21 @@ function focusNext(T) {
     .sort((a, b) => a.rc / a.rn - b.rc / b.rn || b.n - a.n).slice(0, 3);
   if (!cand.length) {
     const thin = T.filter(t => t.rn < 4).length;
-    return `<section><h2>Work on these next</h2><div class="panel">${T.length && !thin ? 'Every skill with enough answers is at 80% or better on the last 10 tries. Move up to the Advanced sets or take a timed practice test.' : 'Answer at least 4 questions in a skill to get a verdict on it. The diagnostic covers every skill at once.'}</div></section>`;
+    return `<section><div class="hd"><h2>Work on these next</h2></div><div class="panel">${T.length && !thin ? 'Every skill with enough answers is at 80% or better on the last 10 tries. Move up to the Advanced sets or take a timed practice test.' : 'Answer at least 4 questions in a skill to get a verdict on it. The diagnostic covers every skill at once.'}</div></section>`;
   }
-  return `<section><h2>Work on these next</h2><div class="focus">${cand.map(t => `<a class="fcard" href="${esc(drillFor(t))}">
+  return `<section><div class="hd"><h2>Work on these next</h2></div><div class="focus">${cand.map(t => `<a class="fcard" href="${esc(drillFor(t))}">
     <span class="k">${esc(t.section)} · ${esc(t.category)}</span><b>${esc(t.topic)}</b>
     <span>${t.rc} of last ${t.rn} right (${pct(t.rc, t.rn)}%)</span><i>Practice this →</i></a>`).join('')}</div></section>`;
 }
 function sectionCards(S, T) {
-  return `<section><h2>Sections</h2><div class="secs">${sectionsOf(exam).map(name => {
+  return `<section><div class="hd"><h2>Sections</h2></div><div class="secs">${sectionsOf(exam).map(name => {
     const s = S.find(x => x.section === name);
     const tt = T.filter(t => t.section === name);
     const rn = tt.reduce((a, t) => a + t.rn, 0), rc = tt.reduce((a, t) => a + t.rc, 0);
-    const pace = PACE[exam][name];
+    const pace = PACE[exam] && PACE[exam][name];
     const weak = tt.filter(t => status(t).k === 'crit').length;
-    if (!s) return `<div class="sec"><h3><span class="sw" style="background:${secColor(exam, name)}"></span>${esc(name)}</h3><p class="mut">No answers yet.</p><a href="${DRILL[exam][name] || '#'}">Start a drill →</a></div>`;
-    return `<div class="sec"><h3><span class="sw" style="background:${secColor(exam, name)}"></span>${esc(name)}</h3>
+    if (!s) return `<div class="sec" style="--c:${secColor(exam, name)}"><h3>${esc(name)}</h3><p class="mut">No answers yet.</p><a href="${(DRILL[exam] && DRILL[exam][name]) || '#'}">Start a drill →</a></div>`;
+    return `<div class="sec" style="--c:${secColor(exam, name)}"><h3>${esc(name)}</h3>
       <div class="big">${pct(s.c, s.n)}%</div>
       <div class="row"><span>Answered</span><b>${s.n}</b></div>
       <div class="row"><span>Recent (last 10 per skill)</span><b>${pct(rc, rn)}%</b></div>
@@ -266,12 +581,12 @@ function trend() {
     let d = '', pen = false;
     for (const p of s.pts) { if (!p) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${x(p.k).toFixed(1)},${y(p.v).toFixed(1)}`; pen = true; }
     g += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    for (const p of s.pts) if (p) g += `<circle cx="${x(p.k)}" cy="${y(p.v)}" r="4" fill="${col}" stroke="var(--surface-1)" stroke-width="2"/>`;
+    for (const p of s.pts) if (p) g += `<circle cx="${x(p.k)}" cy="${y(p.v)}" r="4" fill="${col}" stroke="var(--card)" stroke-width="2"/>`;
   }
   g += `<line id="xh" x1="0" x2="0" y1="${Tp}" y2="${h - B}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
   g += `<rect id="hit" x="${L}" y="0" width="${w - L - R}" height="${h - B}" fill="transparent"/>`;
   CH = { weeks, series, x, label, w, h };
-  const table = `<details class="small" style="margin-top:8px"><summary>Show as table</summary><table class="t"><thead><tr><th>Week of</th>${names.map(n => `<th class="n">${esc(n)}</th>`).join('')}</tr></thead><tbody>${weeks.filter(k => series.some(s => s.pts[weeks.indexOf(k)])).map(k => `<tr><td>${label(k)}</td>${series.map(s => { const p = s.pts[weeks.indexOf(k)]; return `<td class="n">${p ? Math.round(p.v * 100) + '% (' + p.n + ')' : '—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></details>`;
+  const table = `<details class="small tbl"><summary>Show as table</summary><table class="t"><thead><tr><th>Week of</th>${names.map(n => `<th class="n">${esc(n)}</th>`).join('')}</tr></thead><tbody>${weeks.filter(k => series.some(s => s.pts[weeks.indexOf(k)])).map(k => `<tr><td>${label(k)}</td>${series.map(s => { const p = s.pts[weeks.indexOf(k)]; return `<td class="n">${p ? Math.round(p.v * 100) + '% (' + p.n + ')' : '—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></details>`;
   return `<div class="legend">${names.map(n => `<span><i class="sw" style="background:${secColor(exam, n)}"></i>${esc(n)}</span>`).join('')}</div>
     <div class="chartwrap"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Weekly accuracy by section">${g}</svg><div class="tip" id="tip" hidden></div></div>${table}`;
 }
@@ -314,7 +629,7 @@ function calendar() {
       const d = start + c * 7 + r, x = map.get(d);
       if (d > today) { h += '<i class="fut"></i>'; continue; }
       const t = `${new Date(d * DAY).toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })}: ${x ? `${x.n} questions, ${pct(x.c, x.n)}% right` : 'no practice'}`;
-      h += `<i data-l="${lvl(x && x.n)}" title="${t}" aria-label="${t}"></i>`;
+      h += `<i data-l="${lvl(x && x.n)}" data-tip="${esc(t)}" aria-label="${t}"></i>`;
     }
   }
   return `<div class="cal" style="--cols:${cols}">${h}</div><div class="calkey">Fewer <i></i><i style="background:var(--q1)"></i><i style="background:var(--q2)"></i><i style="background:var(--q3)"></i><i style="background:var(--q4)"></i> More questions</div>
@@ -342,12 +657,12 @@ function mastery(T) {
       }
     }
   }
-  return `<section class="card"><h2>Skill by skill</h2><p class="mut small" style="margin-top:-6px">Verdicts use each skill's last 10 answers: <span class="st good">Strong</span> 80%+, <span class="st warn">Building</span> 60–79%, <span class="st crit">Needs work</span> under 60%. A first try counts; "Try again" doesn't.</p>
+  return `<section class="card"><div class="hd"><h2>Skill by skill</h2></div><p class="mut small" style="margin-top:-6px">Verdicts use each skill's last 10 answers: <span class="st good">Strong</span> 80%+, <span class="st warn">Building</span> 60–79%, <span class="st crit">Needs work</span> under 60%. A first try counts; "Try again" doesn't.</p>
     <div style="overflow-x:auto"><table class="t mast"><thead><tr><th>Skill</th><th>Verdict</th><th class="hide-s">Recent accuracy</th><th class="n">Recent</th><th class="n hide-s">Change</th><th class="n hide-s">Answered</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
 function testHistory(tests) {
-  if (!tests.length) return `<section class="card"><h2>Tests</h2><p class="mut">No full tests yet. <a href="/${exam}/diagnostic/">Take the diagnostic</a>${exam === 'SAT' ? '' : ` or <a href="/${exam}/official/">score an official practice test</a>`}.</p></section>`;
+  if (!tests.length) return data.family ? '' : `<section class="card"><div class="hd"><h2>Tests</h2></div><p class="mut">No full tests yet. <a href="/${exam}/diagnostic/">Take the diagnostic</a>${exam === 'SAT' ? '' : ` or <a href="/${exam}/official/">score an official practice test</a>`}.</p></section>`;
   const rows = tests.map(s => {
     const m = s.meta || {};
     if (s.kind === 'diagnostic') {
@@ -355,9 +670,9 @@ function testHistory(tests) {
       return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)}</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${secs}</div></div><div class="n">${m.composite ? `~${m.composite}<div class="small mut">${exam === 'SAT' ? 'est. total' : 'est. composite'}</div>` : (m.right != null ? `${m.right}/${m.total}` : '')}</div></div>`;
     }
     const rv = m.testId != null ? `/${exam}/official/?review=${m.testId}&section=${m.sectionIndex ?? 0}${studentId ? '&student=' + encodeURIComponent(studentId) : ''}` : '';
-    return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)} · official test, ${m.omitted || 0} left blank</small>${m.missed && m.missed.length ? `<div class="small mut">Missed: ${m.missed.slice(0, 40).join(', ')}${m.missed.length > 40 ? '…' : ''}</div>` : ''}${rv && m.sectionIndex != null ? `<div class="small"><a href="${rv}">Review with explanations →</a></div>` : ''}</div><div class="n">${m.right}/${m.total}${m.scale ? `<div class="small mut">scale ${m.scale}</div>` : ''}${exam === 'SSAT' ? `<div class="small mut">raw ${m.raw}</div>` : ''}</div></div>`;
+    return `<div class="li"><div><b>${esc(s.title)}</b> <small>${fmtDate(s.finished)} · official test, ${m.omitted || 0} left blank</small>${m.missed && m.missed.length ? `<div class="small mut">Missed: ${m.missed.slice(0, 40).join(', ')}${m.missed.length > 40 ? '…' : ''}</div>` : ''}${rv && m.sectionIndex != null && !data.family ? `<div class="small"><a href="${rv}">Review with explanations →</a></div>` : ''}</div><div class="n">${m.right}/${m.total}${m.scale ? `<div class="small mut">scale ${m.scale}</div>` : ''}${exam === 'SSAT' ? `<div class="small mut">raw ${m.raw}</div>` : ''}</div></div>`;
   }).join('');
-  return `<section class="card"><h2>Tests</h2><p class="small mut" style="margin-top:-6px">Diagnostic scores marked ~ are rough estimates from percent correct, not official scale scores.</p><div class="list">${rows}</div></section>`;
+  return `<section class="card"><div class="hd"><h2>Tests</h2></div><p class="small mut" style="margin-top:-6px">Diagnostic scores marked ~ are rough estimates from percent correct, not official scale scores.</p><div class="list">${rows}</div></section>`;
 }
 function sessions(sess) {
   const s = sess.filter(x => x.n > 0).slice(0, 12);
@@ -373,7 +688,7 @@ function writingBlock() {
   const W = writing.filter(w => w.exam === exam);
   if (!W.length) return '';
   const tutor = Study.user && Study.user.role === 'tutor';
-  return `<section class="card"><h2>Writing samples</h2>${W.map(w => `<details class="w"><summary>${fmtDate(w.ts)} · ${esc(w.prompt.slice(0, 90))}${w.prompt.length > 90 ? '…' : ''} <span class="mut small">· ${w.body.trim().split(/\s+/).length} words, ${fmtTime(w.ms)}${w.feedback ? ' · has feedback' : ''}</span></summary>
+  return `<section class="card"><div class="hd"><h2>Writing samples</h2></div>${W.map(w => `<details class="w"><summary>${fmtDate(w.ts)} · ${esc(w.prompt.slice(0, 90))}${w.prompt.length > 90 ? '…' : ''} <span class="mut small">· ${w.body.trim().split(/\s+/).length} words, ${fmtTime(w.ms)}${w.feedback ? ' · has feedback' : ''}</span></summary>
     <p class="small mut">Prompt: ${esc(w.prompt)}</p><pre>${esc(w.body)}</pre>
     ${tutor ? `<label class="f">Feedback for the student<textarea class="f" data-fb="${w.id}">${esc(w.feedback)}</textarea></label><p><button class="btn" type="button" data-save="${w.id}">Save feedback</button> <span class="small" data-msg="${w.id}"></span></p>` : (w.feedback ? `<div class="fb"><b>Feedback</b><pre>${esc(w.feedback)}</pre></div>` : '<p class="small mut">No feedback yet.</p>')}
   </details>`).join('')}</section>`;
@@ -384,6 +699,10 @@ document.addEventListener('click', async e => {
   const id = b.dataset.save, msg = document.querySelector(`[data-msg="${id}"]`);
   try { await Study.api('/writing', { method: 'POST', body: { id: +id, feedback: document.querySelector(`[data-fb="${id}"]`).value } }); msg.className = 'small ok'; msg.textContent = 'Saved'; const w = writing.find(x => x.id === +id); if (w) w.feedback = document.querySelector(`[data-fb="${id}"]`).value; }
   catch (x) { msg.className = 'small err'; msg.textContent = x.message; }
+});
+addEventListener('resize', () => { // the checkpoint chart is drawn at the page's width, so redraw when that changes a lot
+  const w = $('main').clientWidth;
+  if (data && Math.abs(w - lastW) > 60) { lastW = w; clearTimeout(render.t); render.t = setTimeout(render, 150); }
 });
 load();
 })();

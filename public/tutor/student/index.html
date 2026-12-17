@@ -37,6 +37,16 @@
 .hw.done .t{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--line)}
 .linkbox{display:flex;gap:6px}.linkbox input{flex:1;min-width:0;font:13px ui-monospace,Menlo,monospace}
 .log{font-size:13px}
+.prow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.6fr) auto;gap:6px;align-items:center}
+.prow .f{min-height:40px;padding:7px 9px;font-size:14px}
+.prow .x{min-height:40px;width:40px;padding:0;border-radius:10px}
+.prow.past .f{color:var(--mut)}
+.phead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.6fr) 40px;gap:6px;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#planCard{container-type:inline-size}
+.prow + .prow{margin-top:10px}
+@container (max-width:560px){.prow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto}.prow .note{grid-column:1/3;grid-row:2}.prow .x{grid-row:1/3;align-self:stretch;height:auto}.phead{display:none}}
+@container (max-width:340px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.cols,.row3{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="/study.js"></script>
@@ -54,7 +64,7 @@
 const $ = id => document.getElementById(id);
 const esc = HW.esc;
 const id = +new URLSearchParams(location.search).get('id');
-let stu = null, hw = [], mailReady = false, tests = [], picked = new Map(), showDone = false;
+let stu = null, hw = [], mailReady = false, tests = [], picked = new Map(), showDone = false, plan = null;
 const key = it => `${it.kind}|${(it.path || '').toLowerCase()}|${it.tab || ''}|${it.ref || ''}`;
 
 async function load() {
@@ -63,7 +73,8 @@ async function load() {
   const [s, h, t] = await Promise.all([Study.api('/students'), Study.api(`/homework?student=${id}&all=1`), Study.api('/tests').catch(() => ({ tests: [] }))]);
   stu = s.students.find(x => x.id === id);
   if (!stu) { $('main').innerHTML = '<p class="err">No such student. <a href="/tutor/">Back to the dashboard</a></p>'; return; }
-  hw = h.homework; mailReady = h.mail; tests = t.tests.filter(x => x.exam === stu.exam);
+  hw = h.homework; mailReady = h.mail;
+  if (!plan) { try { plan = JSON.parse(stu.plan || '{}') || {}; } catch { plan = {}; } plan.classes = (plan.classes || []).map(c => ({ ...c })); } tests = t.tests.filter(x => x.exam === stu.exam);
   $('title').textContent = stu.name;
   $('sub').textContent = `${stu.exam} · signs in as ${stu.username}`;
   $('liveLink').href = `/tutor/live/?student=${id}`; $('progLink').href = `/progress/?student=${id}`;
@@ -95,6 +106,7 @@ function render() {
     <section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Homework</h2><label class="small"><input type="checkbox" id="showDone" ${showDone ? 'checked' : ''}> Show done</label></div>
       ${list()}</section></div>
     <div class="stack">
+    <section class="card stack" id="planCard">${planCard()}</section>
     <section class="card stack"><h2 style="margin:0">Contact</h2>
       <label class="f">${esc(first)}'s email<input class="f" type="email" id="email" value="${esc(stu.email || '')}" placeholder="name@example.com"></label>
       <label class="f">Parents' emails (optional, up to 3)<input class="f" id="pemail" value="${esc(stu.parent_email || '')}" placeholder="parent@example.com, other@example.com"></label>
@@ -113,6 +125,52 @@ function render() {
   wire();
   Study.api(`/students/${id}/emails`).then(d => { $('mailLog').innerHTML = d.emails.length ? d.emails.map(e => `<div>${new Date(e.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${esc(e.to_addr)} · ${esc(e.subject)} ${e.ok ? '<span class="ok">sent</span>' : `<span class="err">not sent: ${esc(e.error)}</span>`}</div>`).join('') : 'None yet.'; }).catch(() => {});
 }
+// ---- course plan: test date + planned classes; shown as the progress bar on the family page and her progress page ----
+function planCard() {
+  const first = stu.name.split(' ')[0], today = HW.today();
+  return `<h2 style="margin:0" id="plan">Course plan</h2>
+    <p class="small mut" style="margin:0">Shows as the course progress bar and test countdown on ${esc(first)}'s progress page and the family page. A class counts as done once its day has passed or you've run a live class that day.</p>
+    <div class="two"><label class="f">Test date<input class="f" type="date" data-p="testDate" value="${esc(plan.testDate || '')}"></label>
+      <label class="f">Show it as (optional)<input class="f" data-p="testLabel" value="${esc(plan.testLabel || '')}" placeholder="for example: Jan 8 or 9" maxlength="60"></label></div>
+    <label class="f">Goal (optional, not shown to ${esc(first)})<input class="f" data-p="goal" value="${esc(plan.goal || '')}" placeholder="for example: 80th percentile in every section" maxlength="120"></label>
+    <div class="grp"><h3>Classes (${plan.classes.length})</h3>
+      ${plan.classes.length ? `<div class="phead"><span>Date</span><span>Time</span><span>Note</span><span></span></div>` : ''}
+      ${plan.classes.map((c, i) => `<div class="prow${c.date && c.date < today ? ' past' : ''}"><input class="f" type="date" data-c="${i}" data-k="date" value="${esc(c.date || '')}" aria-label="Class ${i + 1} date">
+        <input class="f" type="time" data-c="${i}" data-k="time" value="${esc(c.time || '')}" aria-label="Class ${i + 1} time (optional)">
+        <input class="f note" data-c="${i}" data-k="note" value="${esc(c.note || '')}" placeholder="Note (optional)" maxlength="80" aria-label="Class ${i + 1} note">
+        <button class="btn x" type="button" data-rm="${i}" aria-label="Remove class ${i + 1}" title="Remove">×</button></div>`).join('')}
+      <div><button class="btn" type="button" id="addClass">+ Add a class</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" type="button" id="savePlan">Save plan</button><a class="btn" href="/progress/?student=${id}">See it</a><span id="pMsg" class="small"></span></div>`;
+}
+function renderPlan(msg, ok) {
+  $('planCard').innerHTML = planCard();
+  wirePlan();
+  if (msg) { $('pMsg').className = 'small ' + (ok ? 'ok' : 'err'); $('pMsg').textContent = msg; }
+}
+function wirePlan() {
+  const card = $('planCard');
+  card.oninput = e => {
+    const t = e.target;
+    if (t.dataset.p) plan[t.dataset.p] = t.value;
+    else if (t.dataset.c != null) plan.classes[+t.dataset.c][t.dataset.k] = t.value;
+    $('pMsg').textContent = '';
+  };
+  card.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { plan.classes.splice(+b.dataset.rm, 1); renderPlan(); });
+  $('addClass').onclick = () => {
+    const last = plan.classes[plan.classes.length - 1];
+    plan.classes.push({ date: last && last.date ? HW.addDays(last.date, 3) : HW.today(), time: last ? last.time || '' : '', note: '' });
+    renderPlan();
+    const ins = card.querySelectorAll('[data-k="date"]'); if (ins.length) ins[ins.length - 1].focus();
+  };
+  $('savePlan').onclick = async () => {
+    try {
+      const r = await Study.api(`/students/${id}`, { method: 'POST', body: { plan } });
+      if (r && r.plan) plan = r.plan; else plan.classes = plan.classes.filter(c => c.date).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+      stu.plan = JSON.stringify(plan);
+      renderPlan('Saved', true);
+    } catch (x) { renderPlan(x.message, false); }
+  };
+}
 function list() {
   const rows = hw.filter(h => showDone || !h.done_at);
   if (!rows.length) return `<p class="mut">${hw.length ? 'Everything assigned is done.' : 'Nothing assigned yet.'}</p>`;
@@ -124,6 +182,7 @@ function list() {
   }).join('');
 }
 function wire() {
+  wirePlan();
   const cat = catalog();
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const it = cat[+b.dataset.g].items[+b.dataset.i]; const k = key(it); picked.has(k) ? picked.delete(k) : picked.set(k, it); b.setAttribute('aria-pressed', String(picked.has(k))); });
   document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {

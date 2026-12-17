@@ -59,6 +59,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const hwPath = v => { let s = str(v, 120).toLowerCase().split(/[?#]/)[0]; if (s && !s.endsWith('/')) s += '/'; return s; };
 const splitEmails = v => String(v || '').split(/[\s,;]+/).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
 const emails = (v, max) => { const raw = String(v || '').trim(); if (!raw) return ''; const l = splitEmails(raw); if (!l.length) fail(400, 'That email address doesn\'t look right.'); return l.slice(0, max).join(', '); };
+// the tutor's course plan for a student: { testDate: 'YYYY-MM-DD', testLabel, goal, classes: [{ date: 'YYYY-MM-DD', time: 'HH:MM' or '', note }] }
+function cleanPlan(p) {
+  p = p && typeof p === 'object' ? p : {};
+  const day = v => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+  const classes = (Array.isArray(p.classes) ? p.classes : []).slice(0, 40)
+    .map(c => ({ date: day(str(c && c.date, 10)), time: /^\d{2}:\d{2}$/.test(str(c && c.time, 5)) ? c.time : '', note: str(c && c.note, 80).trim() }))
+    .filter(c => c.date).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  return { testDate: day(str(p.testDate, 10)), testLabel: str(p.testLabel, 60).trim(), goal: str(p.goal, 120).trim(), classes };
+}
 const etDate = ts => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts));
 const fmtDue = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
@@ -95,7 +104,8 @@ export class StudyDB extends DurableObject {
       `CREATE TABLE IF NOT EXISTS live_tickets(hash TEXT PRIMARY KEY, user_id INTEGER, live_id INTEGER, expires INTEGER)`
     ]) this.sql.exec(q);
     // added later: homework (assigned on /tutor/student/, listed on the student's /me/ page and the family page), contact emails, email log
-    for (const c of [['email', "TEXT DEFAULT ''"], ['parent_email', "TEXT DEFAULT ''"], ['mail_parents', 'INTEGER DEFAULT 1'], ['family_key', "TEXT DEFAULT ''"]])
+    for (const c of [['email', "TEXT DEFAULT ''"], ['parent_email', "TEXT DEFAULT ''"], ['mail_parents', 'INTEGER DEFAULT 1'], ['family_key', "TEXT DEFAULT ''"],
+      ['plan', "TEXT DEFAULT ''"]]) // plan: the course plan the tutor enters (test date, class dates), shown to the family
       if (!cols.includes(c[0])) this.sql.exec(`ALTER TABLE users ADD COLUMN ${c[0]} ${c[1]}`);
     for (const q of [
       `CREATE TABLE IF NOT EXISTS homework(id INTEGER PRIMARY KEY, student_id INTEGER, kind TEXT, path TEXT, tab TEXT, ref TEXT, title TEXT, note TEXT,
@@ -244,8 +254,11 @@ export class StudyDB extends DurableObject {
 
     // ---------- analytics ----------
     if (p === '/api/stats' && M === 'GET') {
-      const { who } = await this.subject(req, url);
-      return json(this.stats(who, int(url.searchParams.get('tz') || 0, -900, 900)));
+      const { me, who } = await this.subject(req, url);
+      const st = this.stats(who, int(url.searchParams.get('tz') || 0, -900, 900));
+      st.course = this.course(who); // the course summary (plan, classes, homework, score checkpoints), same as the family page
+      if (me.id === who.id) delete st.course.plan.goal;
+      return json(st);
     }
 
     // ---------- spaced review: her recent SSAT answers, so /prep/review.js can bring missed topics back ----------
@@ -260,7 +273,7 @@ export class StudyDB extends DurableObject {
     if (p === '/api/students' && M === 'GET') {
       await this.auth(req, 'tutor');
       const rows = this.q(`SELECT u.id, u.username, u.name, u.exam, u.created, u.last_seen, u.notes, u.show_keys, u.baseline,
-          u.email, u.parent_email, u.mail_parents, u.family_key,
+          u.email, u.parent_email, u.mail_parents, u.family_key, u.plan,
           (SELECT COUNT(*) FROM homework h WHERE h.student_id = u.id AND h.done_at IS NULL) hw_open,
           (SELECT COUNT(*) FROM answers a WHERE a.user_id = u.id) n,
           (SELECT SUM(correct) FROM answers a WHERE a.user_id = u.id) c,
@@ -309,10 +322,12 @@ export class StudyDB extends DurableObject {
         if (body.email != null) this.sql.exec(`UPDATE users SET email = ? WHERE id = ?`, emails(body.email, 1), u.id);
         if (body.parentEmail != null) this.sql.exec(`UPDATE users SET parent_email = ? WHERE id = ?`, emails(body.parentEmail, 3), u.id);
         if (body.mailParents != null) this.sql.exec(`UPDATE users SET mail_parents = ? WHERE id = ?`, body.mailParents ? 1 : 0, u.id);
+        let plan;
+        if (body.plan != null) { plan = cleanPlan(body.plan); this.sql.exec(`UPDATE users SET plan = ? WHERE id = ?`, JSON.stringify(plan), u.id); }
         let familyKey;
         if (body.familyKey === 'new') { familyKey = rand(16); this.sql.exec(`UPDATE users SET family_key = ? WHERE id = ?`, familyKey, u.id); }
         if (body.familyKey === '') { familyKey = ''; this.sql.exec(`UPDATE users SET family_key = '' WHERE id = ?`, u.id); }
-        return json({ ok: true, ...(familyKey != null ? { familyKey } : {}) });
+        return json({ ok: true, ...(familyKey != null ? { familyKey } : {}), ...(plan ? { plan } : {}) });
       }
       if (!m[2] && M === 'DELETE') {
         if (url.searchParams.get('confirm') !== u.username) fail(400, 'Confirm with the username');
@@ -584,7 +599,7 @@ export class StudyDB extends DurableObject {
       const classes = this.q(`SELECT l.id, l.title, l.created, l.ended, (SELECT COUNT(*) FROM answers a WHERE a.user_id = l.student_id AND a.sid = 'live' || l.id) n,
         (SELECT SUM(correct) FROM answers a WHERE a.user_id = l.student_id AND a.sid = 'live' || l.id) c FROM live l WHERE l.student_id = ? ORDER BY l.id DESC LIMIT 20`, stu.id);
       const tutor = (this.one(`SELECT name FROM users WHERE role = 'tutor' LIMIT 1`) || {}).name || '';
-      return json({ ...stats, homework: this.hwRows(stu.id, false), classes, tutor, family: true });
+      return json({ ...stats, homework: this.hwRows(stu.id, false), classes, tutor, family: true, course: this.course(stu) });
     }
 
     const me = await this.auth(req);
@@ -914,10 +929,38 @@ export class StudyDB extends DurableObject {
     if (!left.length) this.livePresence(att.live, { online: false, seen: Date.now() });
   }
 
+  // The course summary at the top of the progress page (family link, tutor and student): the tutor's plan (test date,
+  // class dates), the live classes held, homework counts, and score checkpoints (the first score report's scores and
+  // percentiles, then diagnostics and official practice tests). No individual questions.
+  course(stu) {
+    let plan = {}, base = null;
+    try { plan = stu.plan ? JSON.parse(stu.plan) : {}; } catch {}
+    try { base = stu.baseline ? JSON.parse(stu.baseline) : null; } catch {}
+    const held = this.q(`SELECT id, title, lesson, created, ended FROM live WHERE student_id = ? AND (ended IS NOT NULL OR EXISTS
+      (SELECT 1 FROM answers a WHERE a.user_id = live.student_id AND a.sid = 'live' || live.id)) ORDER BY created`, stu.id)
+      .reduce((days, c) => { // one entry per class day; a reopened class on the same day isn't a second class
+        const day = etDate(c.created), t = String(c.title || '');
+        const d = days.find(x => x.day === day);
+        if (d) { if (t && !d.titles.includes(t)) d.titles.push(t); } else days.push({ day, titles: t ? [t] : [] });
+        return days;
+      }, []);
+    const hw = this.q(`SELECT COUNT(*) n, SUM(done_at IS NOT NULL) done FROM homework WHERE student_id = ?`, stu.id)[0] || {};
+    const checks = [];
+    if (base && base.total) checks.push({ kind: 'report', title: base.test || 'Score report', date: base.date || '', total: { score: base.total.score, pct: base.total.pct },
+      sections: (base.sections || []).map(x => ({ name: x.name, score: x.score, pct: x.pct, right: x.right, items: x.items })) });
+    for (const r of this.q(`SELECT kind, title, finished, meta FROM sessions WHERE user_id = ? AND exam = ? AND kind IN ('diagnostic', 'official') AND finished IS NOT NULL ORDER BY finished`, stu.id, stu.exam)) {
+      let m = {}; try { m = JSON.parse(r.meta || '{}'); } catch {}
+      if (r.kind === 'diagnostic') checks.push({ kind: 'diagnostic', title: r.title || 'Diagnostic', ts: r.finished, right: m.right, total: m.total,
+        sections: (m.sections || []).map(x => ({ name: x.name, right: x.right, total: x.total })) });
+      else checks.push({ kind: 'official', title: m.test || r.title, ts: r.finished, section: m.section, right: m.right, total: m.total, scale: m.scale });
+    }
+    return { plan: { ...plan }, held, homework: { n: hw.n || 0, done: hw.done || 0 }, checks, today: etDate(Date.now()) };
+  }
+
   stats(who, tz) {
     const uid = who.id;
     const shift = -tz * 60000; // tz = getTimezoneOffset(), minutes; local day = floor((ts + shift) / day); weeks start Monday
-    const topics = this.q(`SELECT exam, section, category, topic, COUNT(*) n, SUM(correct) c, AVG(ms) ms, MIN(ts) first, MAX(ts) last, MAX(source) src
+    const topics = this.q(`SELECT exam, section, category, topic, COUNT(*) n, SUM(correct) c, AVG(MIN(ms, 300000)) ms, MIN(ts) first, MAX(ts) last, MAX(source) src
       FROM answers WHERE user_id = ? GROUP BY exam, section, category, topic`, uid);
     const recent = this.q(`SELECT exam, section, category, topic, COUNT(*) n, SUM(correct) c FROM (
         SELECT exam, section, category, topic, correct, ROW_NUMBER() OVER (PARTITION BY exam, section, category, topic ORDER BY ts DESC, id DESC) rn
@@ -932,7 +975,7 @@ export class StudyDB extends DurableObject {
       const r = rmap[key(t)], e = emap[key(t)];
       t.rn = r.n; t.rc = r.c; t.en = e.n; t.ec = e.c; t.ms = t.ms == null ? null : Math.round(t.ms);
     }
-    const sections = this.q(`SELECT exam, section, COUNT(*) n, SUM(correct) c, AVG(ms) ms FROM answers WHERE user_id = ? GROUP BY exam, section`, uid);
+    const sections = this.q(`SELECT exam, section, COUNT(*) n, SUM(correct) c, AVG(MIN(ms, 300000)) ms FROM answers WHERE user_id = ? GROUP BY exam, section`, uid);
     const weekly = this.q(`SELECT exam, section, CAST((ts + ? - 345600000) / 604800000 AS INTEGER) wk, COUNT(*) n, SUM(correct) c
       FROM answers WHERE user_id = ? GROUP BY exam, section, wk ORDER BY wk`, shift, uid);
     const days = this.q(`SELECT CAST((ts + ?) / 86400000 AS INTEGER) d, COUNT(*) n, SUM(correct) c, SUM(MIN(COALESCE(ms, 60000), 300000)) ms
