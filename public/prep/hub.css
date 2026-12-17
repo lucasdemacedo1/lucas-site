@@ -1,0 +1,180 @@
+/* The ACT, SAT and SSAT home pages (one stylesheet for all three; hub.js adds the motion).
+   VOICE  everyday study hub, calm and direct; talks to the student
+   IDEA   the contents page of a test-prep workbook, opened on the test day itself: what the test asks of you,
+          then where to practise each part of it
+   PICTURE the test-day schedule as a bar chart (one bar per section, its length the section's minutes)
+   COLOUR white paper and the drills' editor's blue; ink and one pale paper tone; dark mode follows the bar's toggle
+   TYPE   Figtree throughout, tabular figures for every number
+   MOTION the headline rises in word by word (React Bits SplitText, rebuilt without React), the question total
+          rolls up once (CountUp), the bars fill once; the study-method statement lights up as you scroll past
+          it (ScrollReveal); every link answers the pointer. Nothing else moves. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);
+  --blue:light-dark(#2340ff,#8196ff);--blue-ink:light-dark(#1a2fd6,#a9b8ff);--on-blue:light-dark(#ffffff,#0b0d14);
+  --paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--line-2:light-dark(#b9c1e2,#414a6a);
+  --ease:cubic-bezier(.2,.8,.2,1);--ease-enter:cubic-bezier(.22,1,.36,1);
+  --m-in:150ms;--m-out:120ms;--m-press:90ms;
+  --r-lg:20px;--r-md:14px;--r-sm:10px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+html{scroll-padding-top:calc(var(--pn-h,100px) + 16px)}
+.btn,.go,.chips a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.skip{position:absolute;left:max(5vw,16px);top:8px;z-index:60;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;transform:translateY(-200%)}
+.skip:focus-visible{transform:none;top:calc(var(--pn-h,0px) + 8px)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px);box-sizing:content-box}
+.num,.td b,.stat b{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- hero: what the test is, the first step, and the test day drawn as a schedule ---------- */
+header.band.hub-hero{border-bottom:1px solid var(--line);padding:0}
+.hub-hero .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:center;
+  padding-block:clamp(36px,6vw,88px)}
+.hub-hero h1{font-size:clamp(38px,5.4vw,68px);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:0 0 20px;text-wrap:balance;max-width:14ch}
+.hub-hero h1 em{font-style:normal;color:var(--blue)}
+.hub-hero .lead{font-size:clamp(17px,1.4vw,19px);line-height:1.55;color:var(--mut);margin:0 0 28px;max-width:52ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.fact{margin:22px 0 0;font-size:15px;color:var(--mut)}
+.fact b{color:var(--ink)}
+
+/* buttons: one pair, one shape */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:999px;
+  border:1.5px solid var(--line-2);background:transparent;color:var(--ink);font:700 16px/1.2 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;
+  transition:transform var(--m-out) var(--ease),background-color var(--m-out) var(--ease),border-color var(--m-out) var(--ease)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.btn .arr{color:currentColor;width:18px;height:18px}
+header.band .btn{border-color:var(--line-2)}
+header.band .btn.pri{background:var(--blue)!important;border-color:var(--blue)!important;color:var(--on-blue)!important}
+
+/* the test day panel */
+.td{background:var(--paper);border-radius:var(--r-lg);padding:clamp(20px,2.4vw,30px)}
+.td-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.td-head h2{font-size:15px;font-weight:700;margin:0;color:var(--mut)}
+.td-total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+.td-total .big{font-size:clamp(44px,4.4vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.td-total > span{color:var(--mut);font-size:15px;max-width:22ch;line-height:1.35}
+.td ol{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.td li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline}
+.td li strong{font-size:16px}
+.td li .t{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.td li .t b{color:var(--ink)}
+.bar{grid-column:1/-1;height:10px;border-radius:999px;background:light-dark(#e1e6fb,#232a40);overflow:hidden}
+.bar i{display:block;height:100%;width:calc(var(--w) * 1%);border-radius:inherit;background:var(--blue);transform-origin:left}
+.td-foot{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+
+/* ---------- sections ---------- */
+.blk{padding-block:clamp(40px,6vw,80px)}
+.blk + .blk{padding-top:0}
+.method + .blk{padding-block:32px 64px}
+.blk-h{display:flex;justify-content:space-between;align-items:end;gap:16px 32px;flex-wrap:wrap;margin-bottom:28px}
+.blk-h h2{font-size:clamp(28px,3vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+.blk-h p{margin:0;color:var(--mut);max-width:40ch}
+
+.cards{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:20px}
+.card{border:1px solid var(--line);border-radius:var(--r-lg);padding:26px;display:flex;flex-direction:column;gap:16px;background:var(--bg)}
+.card .no{font-size:14px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+.card h3{font-size:28px;line-height:1.1;letter-spacing:-.015em;margin:-8px 0 0;font-weight:800}
+.card p{margin:0}
+.covers{color:var(--mut)}
+.levels{display:grid;gap:10px}
+
+/* a linked row: level links, tools, the feature link */
+.go{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:15px 18px;min-height:64px;border-radius:var(--r-md);
+  border:1.5px solid var(--line);color:inherit;text-decoration:none;background:var(--bg);
+  transition:transform var(--m-out) var(--ease),border-color var(--m-out) var(--ease),box-shadow var(--m-out) var(--ease)}
+.go b{display:block;font-size:17px;line-height:1.3}
+.go span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.go.alt{background:var(--paper);border-color:transparent}
+.arr path{stroke-width:2.5;vector-effect:non-scaling-stroke}
+.arr{width:20px;height:20px;flex:none;color:var(--blue);transition:transform var(--m-out) var(--ease)}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.stat b{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.stat span{font-size:13px;color:var(--mut)}
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:14px;color:var(--mut)}
+.mods span{background:var(--paper);border-radius:var(--r-sm);padding:9px 12px}
+.mods b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);color:inherit;text-decoration:none;font-weight:600;font-size:15px;
+  transition:border-color var(--m-out) var(--ease),background-color var(--m-out) var(--ease)}
+
+.tools{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:20px}
+.tools .go{padding:22px 24px;border-radius:var(--r-lg)}
+.tools .go b{font-size:21px}
+.tools .go span{font-size:15px;max-width:56ch}
+
+/* ---------- the study method, lit word by word as it passes (React Bits ScrollReveal, colour only) ---------- */
+.method{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper)}
+.method .wrap{padding-block:clamp(56px,9vw,120px)}
+.method h2{font-size:15px;font-weight:700;color:var(--mut);margin:0 0 18px}
+.say{font-size:clamp(28px,3.6vw,48px);line-height:1.18;letter-spacing:-.02em;font-weight:800;margin:0;max-width:30ch;text-wrap:pretty}
+.say .w{color:var(--mut);transition:color 220ms var(--ease)}
+.say .w.on{color:var(--ink)}
+.say:not(.split),.say .w.hl.on{color:var(--ink)}
+.say .w.hl.on{color:var(--blue)}
+
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.facts div{border-top:2px solid var(--ink);padding-top:14px}
+.facts h3{margin:0 0 6px;font-size:18px}
+.facts p{margin:0;color:var(--mut)}
+.note{color:var(--mut);font-size:14px;margin:0;max-width:110ch}
+.note a{color:var(--blue)}
+
+/* ---------- the hover and press layer: fine pointers only, transform and colour only ---------- */
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{transform:translateY(-1px);transition-duration:var(--m-in)}
+  .btn.pri:hover{background:color-mix(in srgb,var(--blue) 86%,var(--ink))!important}
+  .btn:not(.pri):hover{background:color-mix(in srgb,var(--ink) 5%,transparent);border-color:var(--ink)}
+  .go:hover{transform:translateY(-2px);border-color:var(--line-2);box-shadow:0 12px 24px -16px light-dark(rgba(18,20,40,.10),rgba(0,0,0,.5));transition-duration:var(--m-in)}
+  .go.alt:hover{border-color:var(--line-2)}
+  .go:hover .arr,.btn:hover .arr{transform:translateX(3px);transition-duration:var(--m-in)}
+  .chips a:hover{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+}
+.btn:active{transform:translateY(1px) scale(.985);transition-duration:var(--m-press)}
+.go:active{transform:translateY(0) scale(.995);transition-duration:var(--m-press)}
+.go:focus-visible .arr{transform:translateX(3px)}
+
+/* ---------- the hero's entrance (hub.js), once a visit ---------- */
+.h-enter .hub-hero h1:not(.split),.h-enter .hub-hero [data-follow]{opacity:0}
+.hub-hero h1 .ln{display:inline-block;overflow:clip;overflow-clip-margin:.12em;vertical-align:top;padding-bottom:.06em;margin-bottom:-.06em}
+.hub-hero h1 .wi{display:inline-block}
+.h-enter .hub-hero h1 .wi{transform:translateY(105%)}
+.h-enter.h-run .hub-hero h1 .wi{animation:h-rise 700ms var(--ease-enter) both;animation-delay:calc(var(--l) * 80ms)}
+.h-enter.h-run .hub-hero [data-follow]{animation:h-up 520ms var(--ease-enter) both;animation-delay:calc(380ms + var(--f) * 60ms)}
+.h-enter.h-run .bar i{animation:h-fill 900ms var(--ease-enter) both;animation-delay:calc(300ms + var(--k) * 80ms)}
+.h-enter.h-run .td{animation:h-settle 900ms var(--ease-enter) both}
+@keyframes h-rise{from{transform:translateY(105%)}}
+@keyframes h-up{from{opacity:0;transform:translateY(12px)}}
+@keyframes h-fill{from{transform:scaleX(0)}}
+@keyframes h-settle{from{transform:scale(.98)}}
+/* CountUp: digit columns that roll up to the number already in the HTML */
+.roll{display:inline-flex;white-space:nowrap}
+.roll .d{display:inline-block;height:1em;line-height:1;overflow:hidden;vertical-align:top}
+.roll .d > span{display:flex;flex-direction:column;transition:transform 1000ms cubic-bezier(.33,1,.68,1);transition-delay:calc(var(--k) * 70ms)}
+.roll .d > span > span{height:1em}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-property:color,background-color,border-color,opacity!important}
+  .h-enter .hub-hero h1,.h-enter .hub-hero [data-follow]{opacity:1}
+  .say .w{color:var(--ink)}
+}
+
+/* ---------- widths ---------- */
+@media (max-width:1023px){
+  .hub-hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hub-hero h1{max-width:18ch}
+  .cards,.facts{--n:1;grid-template-columns:minmax(0,1fr)}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards > :last-child:nth-child(odd){grid-column:1/-1}
+  .tools{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .cards,.tools,.facts{grid-template-columns:minmax(0,1fr)}
+  .actions .btn{flex:1 1 100%}
+  .card{padding:22px}
+  .stats{gap:6px}
+}
+@media print{.h-enter .hub-hero h1,.h-enter .hub-hero [data-follow]{opacity:1}}

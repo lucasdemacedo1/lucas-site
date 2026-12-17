@@ -10,6 +10,9 @@ Everything that gets published lives in `public/`:
 - `public/racetrac.html`: RaceTrac summer 2026 case studies
 - `public/TormachQuest/`: Crib Quest, a pixel-art Tormach 1100M training game (source: github.com/lucasdemacedo1/tormach-quest)
 - `public/ACT/`: ACT prep home page linking every section and level
+- `public/prep/hub.css` + `public/prep/hub.js`: the shared look and motion of the ACT, SAT and SSAT home pages (test-day chart, section cards,
+  the study-method statement). The motion is three React Bits effects rebuilt without React: the headline rises in word by word (SplitText), the
+  question total rolls up (CountUp) and the study-method words light up on scroll (ScrollReveal). All of it rests under reduced motion
 - `public/ACT_ENG/`: ACT English drills for tutoring (21 original practice questions, timed passage); `advanced/` is a harder 24-question set
 - `public/ACT_MATH/`: ACT math drills, same format (`advanced/` is the harder set)
 - `public/ACT_READ/`: ACT reading drills, same format with the passage beside the questions (`advanced/` is the harder set)
