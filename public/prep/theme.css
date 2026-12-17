@@ -1,0 +1,80 @@
+/* The new look for every prep page that isn't an exam home page (those use hub.css, which this file follows).
+   Loaded last on each page, so it wins over the page's own styles on purpose: one place to change the look.
+   What it changes: one set of colour tokens, Figtree everywhere around the content, tighter 800-weight headlines,
+   pill buttons that step up on hover and press on click, 14–20px radii, a 2px focus ring, and quiet hover states
+   (fine pointers only). What it never touches: drill, test, homework or live-class behaviour, and the inside of the
+   live-class slide (.stage keeps its fixed 1280×800 layout and its own font, so pen strokes still land on the same word). */
+:root{
+  --bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#121420,#eef0f7);--mut:light-dark(#555c75,#a0a7c0);
+  --blue:light-dark(#2340ff,#8196ff);--on-blue:light-dark(#ffffff,#0b0d14);--band:light-dark(#2340ff,#1c2a92);
+  --paper:light-dark(#f3f5ff,#161a28);--line:light-dark(#d6dbf0,#2b3148);--line-2:light-dark(#b9c1e2,#414a6a);
+  --th-ease:cubic-bezier(.2,.8,.2,1);--mist:var(--paper)}
+/* My work's older token names, pointed at the same palette (only there: the live slide uses the same names for its own colours) */
+body:has(.wrapm){--mist:var(--bg);--sheet:var(--bg);--graphite:var(--blue);--on-graphite:var(--on-blue);--signal:var(--blue);
+  --slate:var(--mut);--line2:var(--line);--soft:var(--paper);--ringc:var(--line-2);background:var(--bg)!important}
+/* live class and lectures: the backdrop around the slide becomes the drills' pale paper */
+body:has(.stagebox),body:has(#stageBox){background:var(--paper)!important}
+body{font-family:Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible,button:focus-visible,.go:focus-visible{outline:2px solid var(--blue)!important;outline-offset:2px}
+
+/* ---------- headlines ---------- */
+header.band h1,main > h1,.wrapm h1,.msgcard h1{font-weight:800!important;letter-spacing:-.03em;line-height:1.02;text-wrap:balance}
+header.band h1{font-size:clamp(34px,4.6vw,56px)}
+header.band .sub{font-size:17px;line-height:1.55}
+
+/* ---------- buttons: one pill shape, one hover, one press ---------- */
+.btn,.tools a,.tools button,.go,.practice a,.wrapm .live a,.msgcard .btn{border-radius:999px!important;font-weight:700;
+  transition:transform 120ms var(--th-ease),background-color 120ms var(--th-ease),border-color 120ms var(--th-ease),box-shadow 120ms var(--th-ease)}
+.btn{min-height:44px;padding-inline:20px}
+.btn.pri,.go:not(.soft),.wrapm .live a,.msgcard .btn{background:var(--blue)!important;border-color:var(--blue)!important;color:var(--on-blue)!important}
+.go.soft{background:var(--paper);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover:not(:disabled),.tools a:hover,.tools button:hover,.go:hover,.wrapm .live a:hover,.msgcard .btn:hover{transform:translateY(-1px)}
+  .btn.pri:hover:not(:disabled),.go:not(.soft):hover,.wrapm .live a:hover{background:color-mix(in srgb,var(--blue) 86%,var(--ink))!important}
+  .btn:not(.pri):hover:not(:disabled){border-color:var(--ink)}
+  .practice a:hover{box-shadow:inset 0 0 0 1.5px var(--ink)!important}
+}
+.btn:active:not(:disabled),.tools a:active,.tools button:active,.go:active,.wrapm .live a:active{transform:translateY(1px) scale(.985);transition-duration:90ms}
+.btn,.go,.ch,.tab,.cell,.bub,.pq,.practice a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* ---------- surfaces: 20px for panels and cards, 14px for rows inside them ---------- */
+.move,.passage,.card,.dg-pass,.td,.sheet,.signbox{border-radius:20px!important}
+.move{border-color:transparent!important}
+.passage{border-color:var(--line)}
+.panel,.fb,.why,.dg-ctx,.rv .pass,.rv .why{border-radius:14px}
+.fb{border-radius:0 14px 14px 0}
+.sheet{box-shadow:none!important;border:1px solid var(--line)}
+details.rv,.empty{border-radius:14px}
+
+/* ---------- answer choices: rounder, and the hover darkens the edge instead of colouring it ---------- */
+.ch,.dg-ch .ch,.rv .ch{border-radius:14px!important;transition:border-color 120ms var(--th-ease),background-color 120ms var(--th-ease),box-shadow 120ms var(--th-ease)}
+@media (hover:hover) and (pointer:fine){
+  .choices .ch:hover:not(.ok):not(.no):not(:disabled),.dg-ch .ch:hover:not(.on){border-color:var(--ink)!important;background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
+}
+.ch:active:not(:disabled){transform:scale(.995)}
+
+/* ---------- score strip, palettes and bubble cells ---------- */
+.cell{border-radius:8px}
+.pq{border-radius:10px}
+
+/* ---------- drill tabs ---------- */
+body > nav .tab{transition:color 120ms var(--th-ease),border-color 120ms var(--th-ease)}
+@media (hover:hover) and (pointer:fine){body > nav .tab:hover{color:var(--ink)}}
+
+/* ---------- My work, live class and the lectures: same paper and type as the drills ---------- */
+.wrapm .lede{color:var(--mut)}
+.item .t{font-weight:700}
+.item.done .ring{background:var(--blue)!important}
+.wrapm .live{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+.wrapm .live span{color:color-mix(in srgb,var(--bg) 70%,transparent)!important}
+.topbar,.topbar .t,.conn,.msgcard{font-family:Figtree,system-ui,sans-serif}
+.tright #studyChip a,.tright #studyChip button{font-family:Figtree,system-ui,sans-serif!important;font-weight:600!important}
+
+@media (prefers-reduced-motion:reduce){
+  .btn,.tools a,.tools button,.go,.ch,.wrapm .live a{transition-property:background-color,border-color,color!important;transform:none!important}
+}
+
+/* live class and lectures: the sign-in chip was white text on a white pill; give it the blue action fill */
+.tright #studyChip .st-in,.tright #studyChip .st-n{background:var(--blue)!important;color:#fff!important}
+/* My work's practice links sit on plain paper now, so they carry an edge */
+.practice a{border:1.5px solid var(--line);min-height:44px;display:inline-flex;align-items:center}

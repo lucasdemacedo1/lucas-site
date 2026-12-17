@@ -106,6 +106,7 @@ main .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:
 </style>
 <link rel="stylesheet" href="/prep/nav.css">
 <script src="/act-nav.js" defer blocking="render"></script>
+<link rel="stylesheet" href="/prep/theme.css">
 </head>
 <body>
 <header class="band"><div class="wrap head">
@@ -134,7 +135,7 @@ const PT=l=>`<b class="pt">${l}</b>`;
 const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 const POLE=`<svg class="mfig" viewBox="0 0 280 150" role="img" aria-label="20-foot flagpole, its shadow on the ground, sun's angle of elevation 35 degrees"><path d="M230 125 V25" stroke="currentColor" stroke-width="3"/><path d="M30 125 H250" stroke="currentColor" stroke-width="1.5"/><path d="M30 125 L230 25" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5"/><path d="M216 125 v-14 h14" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M72 125 A42 42 0 0 0 68 106" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="80" y="117">35°</text><text x="246" y="80">20 ft</text><text x="130" y="145" text-anchor="middle">shadow</text></svg>`;
 const SECS=[
-{id:'alg',tab:'Algebra',kind:'Preparing for Higher Math',title:'Use structure, not brute force',rule:'"Exactly one real solution" means the discriminant b<sup>2</sup> − 4ac is 0. A system with no solution has the same slope and different intercepts. An absolute-value inequality with &lt; becomes a sandwich: −7 &lt; 2x − 5 &lt; 7.',trap:'Solving correctly and then forgetting to check the answer against what the question actually asks, or against a zero denominator.',qs:[
+{id:'alg',tab:'Algebra',kind:'Preparing for Higher Math',title:'Look for structure first',rule:'"Exactly one real solution" means the discriminant b<sup>2</sup> − 4ac is 0. A system with no solution has the same slope and different intercepts. An absolute-value inequality with &lt; becomes a sandwich: −7 &lt; 2x − 5 &lt; 7.',trap:'Solving correctly and then forgetting to check the answer against what the question actually asks, or against a zero denominator.',qs:[
 {n:1,ctx:'<p>x<sup>2</sup> − 6x + k = 0</p>',stem:'For what value of k does the equation above have exactly one real solution?',ch:['−9','3','6','9'],a:3,why:'One real solution means b<sup>2</sup> − 4ac = 0: 36 − 4k = 0, so k = 9. Check: x<sup>2</sup> − 6x + 9 = (x − 3)<sup>2</sup>, which has the single root 3.'},
 {n:2,ctx:'<p>ax + 3y = 7<br>4x + 6y = 11</p>',stem:'For what value of a does the system above have no solution?',ch:['2','3','4','8'],a:0,why:`No solution means parallel lines: same slope, different intercept. The slopes are −${F('a',3)} and −${F(4,6)}, so ${F('a',3)} = ${F(2,3)} and a = 2. The intercepts are ${F(7,3)} and ${F(11,6)}, which differ, so the lines never meet. H (a = 4) makes the x-coefficients equal, which isn't the condition.`},
 {n:3,ctx:'<p>|2x − 5| &lt; 7</p>',stem:'Which of the following is the solution set of the inequality above?',ch:['x &lt; 6','−1 &lt; x &lt; 6','x &lt; −1 or x &gt; 6','−6 &lt; x &lt; 1'],a:1,why:'"Less than" with an absolute value makes a sandwich: −7 &lt; 2x − 5 &lt; 7. Add 5 to get −2 &lt; 2x &lt; 12, so −1 &lt; x &lt; 6. Choice C is the answer for &gt; 7, and A drops the negative case.'},

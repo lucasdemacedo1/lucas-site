@@ -44,6 +44,8 @@ Everything that gets published lives in `public/`:
   shows which topics and why in the side panel, with Pick again; she answers them as a set and they log like any other set
 - `public/ACT_MATH/lectures/`: ACT Math lectures a student clicks through alone (answers reveal on submit). Any lesson in `lessons.js` with
   `selfStudy: true` and `exam: 'ACT'` shows up there, and the same lesson can be run live from the tutor console. Assigned as homework, a lecture checks itself off when every question is answered
+- `public/prep/theme.css`: the shared look of every other prep page (drills, tests, progress, My work, live class, tutor pages), loaded last on each
+  page so it wins over the page's own styles. It never touches page behaviour or the inside of the live-class slide. Add it to any new prep page
 - `public/study.js`: sign-in chip and answer logging used by every prep page; `public/prep/prep.css`: shared styles for the new prep pages
 - `public/act-nav.js` + `public/prep/nav.css`: the test-prep bar on every ACT, SAT and SSAT page, progress, My work and the tutor pages: exam tabs (a student sees only hers), her or the tutor's pages, a light/dark toggle and the sign-in chip, then the exam's sections, tests and levels. The marker slides between tabs across pages with cross-document view transitions; include it as `<script src="/act-nav.js" defer blocking="render">`. Add a section's path there
 - `public/apps/`: offline demos of JARVIS and the Remaining Spend dashboard (sample data, no API calls)

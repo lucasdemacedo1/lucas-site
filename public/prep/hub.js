@@ -111,8 +111,44 @@
     paint();
   }
 
+  // The hero's first step follows the person: a student with homework is sent to it, a student with none to the drills,
+  // a tutor to the dashboard. Signed out, the HTML as written stands: sign in to see your homework.
+  // The diagnostic is never the headline; it is assigned as homework when the plan calls for it.
+  async function firstStep() {
+    const act = document.getElementById('hero-act'), fact = document.getElementById('hero-fact');
+    if (!act || !fact) return;
+    for (let n = 0; !window.Study && n < 100; n++) await new Promise(r => setTimeout(r, 50)); // act-nav.js loads study.js
+    if (!window.Study) return;
+    const signIn = act.querySelector('[data-signin]');
+    if (signIn) signIn.addEventListener('click', e => { if (!Study.user) { e.preventDefault(); Study.openLogin({ then: paint }); } });
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const ARR = act.querySelector('.arr') ? act.querySelector('.arr').outerHTML : '';
+    const set = (pri, sec, text) => {
+      act.innerHTML = `<a class="btn pri" href="${esc(pri[1])}">${esc(pri[0])}${ARR}</a>` + (sec ? `<a class="btn" href="${esc(sec[1])}">${esc(sec[0])}</a>` : '');
+      fact.innerHTML = text;
+    };
+    async function paint() {
+      await Study.ready;
+      const u = Study.user;
+      if (!u) return;
+      if (u.role === 'tutor') return set(['Open your students', '/tutor/'], ['Run a live class', '/tutor/live/'], 'Signed in as the tutor.');
+      if (!window.HW) await new Promise(r => { const s = document.createElement('script'); s.src = '/prep/homework.js'; s.onload = s.onerror = r; document.head.append(s); });
+      let rows = [];
+      try { rows = (await Study.api('/homework')).homework || []; } catch { return; }
+      const open = rows.filter(h => !h.done_at);
+      const first = esc((u.name || '').split(' ')[0]);
+      if (!open.length) return set(['Pick a drill', '#sec-h'], ['See your progress', '/progress/'], `${first ? first + ', you' : 'You'}’re all caught up. Any drill below counts toward your progress.`);
+      const next = open[0], due = window.HW ? HW.due(next) : { t: '' }, href = window.HW ? HW.link(next) : '/me/';
+      const late = open.filter(h => window.HW && HW.due(h).k === 'late').length;
+      set(['Do your homework', '/me/'], ['See your progress', '/progress/'],
+        `${open.length} ${open.length === 1 ? 'thing' : 'things'} to do${late ? `, ${late} late` : ''}. Next: <a href="${esc(href)}">${esc(next.title)}</a>${due.t ? `, ${esc(due.t.charAt(0).toLowerCase() + due.t.slice(1))}` : ''}.`);
+    }
+    paint();
+    Study.onUser(paint);
+  }
+
   // the test-prep bar (act-nav.js) puts itself first in <body>; the skip link has to come before it to be the first Tab stop
   const skipFirst = () => { const s = document.querySelector('.skip'); if (s && document.body.firstElementChild !== s) document.body.prepend(s); };
-  const start = () => { skipFirst(); entrance(); countUp(); scrollReveal(); };
+  const start = () => { skipFirst(); entrance(); countUp(); scrollReveal(); firstStep(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

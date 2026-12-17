@@ -419,7 +419,7 @@ const ssat2 = {
           <li>Then the questions. Go back to the passage for every one.</li></ol></div>
         <div class="lv-card tall"><h3>The questions</h3><ul>
           <li><b>Main idea:</b> covers the whole passage, not one detail</li><li><b>Detail:</b> the answer is in a sentence you can point to</li>
-          <li><b>Inference:</b> must be true based on the passage, not just could be</li><li><b>Vocabulary:</b> the meaning in <i>this</i> sentence</li></ul>
+          <li><b>Inference:</b> must be true based on the passage</li><li><b>Vocabulary:</b> the meaning in <i>this</i> sentence</li></ul>
           <p class="mut">Wrong answers are usually too extreme, true but off-topic, or never mentioned.</p></div></div>`,
       notes: `Reading was her middle section. The passage on the next three slides is short; the habit we want is going back to the text for every question, not answering from memory.` },
     { id: 'read1', type: 'mc', min: 2, section: 'Reading', category: 'Reading comprehension', topic: 'Main idea',
@@ -841,13 +841,13 @@ const poem = `<p><b>Who Has Seen the Wind?</b><br><i>Christina Rossetti, 1872</i
 const ssat5 = {
   id: 'ssat-5',
   exam: 'SSAT',
-  title: 'SSAT 5 · Reading deep dive and full-pace math',
+  title: 'SSAT 5 · Reading passages and full-pace math',
   homework: [{ kind: 'drill', path: '/SSAT_READ/', tab: 'Poetry' }, { kind: 'drill', path: '/SSAT_VERBAL/', tab: 'Timed set' }],
   homeworkNote: 'Light week. Poetry tab and the Verbal timed set, then rest before Saturday\'s practice test.',
   summary: 'Planned for Tuesday, December 29. Opens with a review of SSAT 4 and a look at her diagnostic from the break. Then reading: question types, a poem and an argument passage (main idea, inference, tone, purpose). A 12-question math set at real test pace, and the plan for Saturday\'s full practice test.',
   slides: [
     { id: 'welcome', type: 'title', min: 1,
-      title: 'Reading deep dive',
+      title: 'Reading: passage by passage',
       sub: 'SSAT session 5 · Review, your diagnostic, reading every question type, a math set at test pace, and the plan for Saturday.',
       notes: `Before class, open her progress page: the diagnostic from the break shows by section and topic. Pick the two or three topics with the most misses for the board slide.` },
 
