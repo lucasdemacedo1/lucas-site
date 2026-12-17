@@ -192,3 +192,8 @@
 .lv-pass{font-size:18px;line-height:1.5;background:var(--s-soft);border-radius:14px;padding:14px 18px;margin-bottom:4px}
 .lv-pass p{margin:0}
 .lv-pass u{text-decoration-color:var(--signal);text-decoration-thickness:2px;text-underline-offset:4px}
+/* a full passage from the drill bank (review slides): scrolls inside its box */
+.lv-pass.long{font-size:15.5px;line-height:1.5;max-height:560px;overflow:auto;flex:none}
+.lv-pass.long p+p{margin-top:8px}
+.lv-pass h4{margin:0 0 6px;font-size:17px}
+.lv-pass .pn{font-size:12px;color:var(--s-mut);margin-right:6px;font-weight:600}

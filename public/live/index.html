@@ -52,6 +52,8 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 <script src="/study.js"></script>
 <script src="/live/live.js"></script>
 <script src="/live/lessons.js"></script>
+<script src="/prep/ssat-bank.js"></script>
+<script src="/prep/review.js"></script>
 </head>
 <body>
 <div class="topbar" id="bar"><div class="t"><b id="kicker">Live class</b><span id="title"></span></div><div class="prog" id="prog" aria-hidden="true"></div><div class="tright" id="right"><div id="studyChip"></div></div></div>
@@ -60,7 +62,7 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 (() => {
 const $ = id => document.getElementById(id);
 const esc = Live.esc;
-let conn, snap, lesson, stg, ink, myIdx = 0, curKey = null, timerT = 0, striking = false;
+let conn, snap, lesson, baseLesson, stg, ink, myIdx = 0, curKey = null, timerT = 0, striking = false;
 const resp = {};            // slide id -> her response (this page is the source of truth for her answers)
 const seen = {};            // slide key -> when she first saw it (for time per question)
 const setCur = {};          // set slide id -> question she's on
@@ -88,7 +90,7 @@ async function waitForClass() {
 }
 
 function join(d) {
-  lesson = window.LESSONS[d.live.lesson];
+  lesson = baseLesson = window.LESSONS[d.live.lesson];
   if (!lesson) return card(`<h1>Class is starting</h1><p class="mut">This lesson isn't on this page yet. Reload in a moment.</p>`);
   const [k1, ...k2] = lesson.title.split('·');
   $('kicker').textContent = k1.trim(); $('title').textContent = k2.join('·').trim();
@@ -149,6 +151,7 @@ function applySnap(d) {
   const wasLock = snap ? snap.live.state.lock : true;
   snap = d;
   const st = d.live.state;
+  relesson();
   if (wasLock && !st.lock) myIdx = st.slide;
   const editing = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-text]') ? curKey : null;
   for (const k of Object.keys(resp)) if (!(k in d.resp) && k !== editing) delete resp[k];
@@ -162,6 +165,7 @@ function onMsg(m) {
     const was = snap.live.state;
     if (was.lock && !m.state.lock) myIdx = was.slide;
     snap.live.state = m.state;
+    relesson();
     render();
   } else if (m.t === 'resp') {
     if (m.data === null) { delete resp[m.slide]; if (m.slide.startsWith('quick:')) {} render(); }
@@ -170,6 +174,9 @@ function onMsg(m) {
   else if (m.t === 'inkLive') ink.liveStroke(m);
   else if (m.t === 'inkDel') ink.del(m.cids);
 }
+
+// review slides become a set once the tutor's console has picked the questions (see /prep/review.js)
+function relesson() { lesson = window.Review ? Review.resolveLesson(baseLesson, snap.live.state) : baseLesson; }
 
 // what she should be looking at right now
 function view() {

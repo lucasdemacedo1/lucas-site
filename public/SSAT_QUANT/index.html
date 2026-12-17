@@ -163,12 +163,12 @@ const SECS=[
 {n:24,stem:'A train leaves at 9:45 a.m. and travels 210 miles at 60 miles per hour. At what time does it arrive?',ch:['12:15 p.m.','12:45 p.m.','1:15 p.m.','1:30 p.m.','3:15 p.m.'],a:2,why:'210 ÷ 60 = 3.5 hours. 9:45 plus 3 hours 30 minutes is 1:15 p.m.'},
 {n:25,stem:'A paint mixture uses blue and yellow in a ratio of 2 to 3. How many quarts of yellow are in 20 quarts of the mixture?',ch:['4','8','10','12','15'],a:3,why:'2 + 3 = 5 parts, so each part is 4 quarts. Yellow is 3 parts: 12. B is the blue.'}]},
 {id:'timed',tab:'Timed set',kind:'Mixed review',title:'Real SSAT pace',timed:true,rule:'Six questions in 7 minutes 12 seconds, the real SSAT pace of 72 seconds each. Skip anything that would take more than a minute and come back.',trap:'On the real test, a wrong answer costs ¼ point and a blank costs nothing. Guess only when you can rule out at least one choice.',qs:[
-{n:26,stem:`What is ${F(7,8)} − ${F(1,3)}?`,ch:[F(5,24),F(1,4),F(13,24),F(2,3),F(6,5)],a:2,why:'Over 24: 21/24 − 8/24 = 13/24.'},
-{n:27,stem:'If 3 pencils cost 75 cents, how much do 8 pencils cost?',ch:['$1.75','$2.00','$2.25','$2.40','$6.00'],a:1,why:'One pencil costs 25 cents, so 8 cost $2.00.'},
-{n:28,stem:'If 2x + 3 > 11, which of the following could be the value of x?',ch:['−5','2','3','4','5'],a:4,why:'2x > 8, so x > 4. Only 5 is greater than 4; x = 4 makes 2x + 3 equal 11, not greater.'},
-{n:29,stem:'A square has an area of 49. What is its perimeter?',ch:['7','14','21','28','49'],a:3,why:'Each side is 7, and 4 × 7 = 28. A is the side length.'},
-{n:30,stem:'18 is 40% of what number?',ch:['7.2','18','25','45','72'],a:3,why:'0.4 × n = 18, so n = 18 ÷ 0.4 = 45. Check: 10% of 45 is 4.5, and 4 × 4.5 = 18. A is 40% of 18, the reverse.'},
-{n:31,stem:'Maya read 1/4 of a book on Monday. On Tuesday she read 1/3 of the pages that were left. What fraction of the book has she not read yet?',ch:[F(1,12),F(1,4),F(5,12),F(1,2),F(2,3)],a:3,why:'After Monday, 3/4 is left. A third of that is 1/4, so she has read 1/4 + 1/4 = 1/2, and 1/2 is left. The trap is taking 1/3 of the whole book.'}]}
+{n:26,topic:'Fractions & percents',stem:`What is ${F(7,8)} − ${F(1,3)}?`,ch:[F(5,24),F(1,4),F(13,24),F(2,3),F(6,5)],a:2,why:'Over 24: 21/24 − 8/24 = 13/24.'},
+{n:27,topic:'Data & word problems',stem:'If 3 pencils cost 75 cents, how much do 8 pencils cost?',ch:['$1.75','$2.00','$2.25','$2.40','$6.00'],a:1,why:'One pencil costs 25 cents, so 8 cost $2.00.'},
+{n:28,topic:'Algebra',stem:'If 2x + 3 > 11, which of the following could be the value of x?',ch:['−5','2','3','4','5'],a:4,why:'2x > 8, so x > 4. Only 5 is greater than 4; x = 4 makes 2x + 3 equal 11, not greater.'},
+{n:29,topic:'Geometry',stem:'A square has an area of 49. What is its perimeter?',ch:['7','14','21','28','49'],a:3,why:'Each side is 7, and 4 × 7 = 28. A is the side length.'},
+{n:30,topic:'Fractions & percents',stem:'18 is 40% of what number?',ch:['7.2','18','25','45','72'],a:3,why:'0.4 × n = 18, so n = 18 ÷ 0.4 = 45. Check: 10% of 45 is 4.5, and 4 × 4.5 = 18. A is 40% of 18, the reverse.'},
+{n:31,topic:'Fractions & percents',stem:'Maya read 1/4 of a book on Monday. On Tuesday she read 1/3 of the pages that were left. What fraction of the book has she not read yet?',ch:[F(1,12),F(1,4),F(5,12),F(1,2),F(2,3)],a:3,why:'After Monday, 3/4 is left. A third of that is 1/4, so she has read 1/4 + 1/4 = 1/2, and 1/2 is left. The trap is taking 1/3 of the whole book.'}]}
 ];
 const ALL=SECS.flatMap(s=>s.qs);
 const LET=n=>['A','B','C','D','E'];

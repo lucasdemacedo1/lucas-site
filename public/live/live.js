@@ -106,9 +106,9 @@ window.Live = (() => {
         act = `<span class="msg">${r.submitted ? 'Submitted' : r.started ? `Working · ${done} of ${s.qs.length} answered` : 'Not started'}</span>`;
       }
       return `<div class="sl">${head(s)}<div class="qgrid"><div class="qcol"><div class="pal">${pal}</div>
-        <p class="stem" style="margin-top:12px"><span class="mut">${cur + 1}.</span> ${q.stem}</p>${choices(q, o, r, a === -1 ? null : a, { revealed: rev && r.submitted, locked, struck: (r.strikes || {})[cur] })}
+        ${q.ctx ? `<div class="ctx" style="margin-top:12px">${q.ctx}</div>` : ''}<p class="stem" style="margin-top:12px"><span class="mut">${cur + 1}.</span> ${q.stem}</p>${choices(q, o, r, a === -1 ? null : a, { revealed: rev && r.submitted, locked, struck: (r.strikes || {})[cur] })}
         <div class="qact">${act}</div></div>
-        <div class="lv-side">${rev && r.submitted ? `<div class="why">${verdict(q, a, a == null || a === -1)}${q.why}</div>` : ''}<div class="work"><span>Scratch work · question ${cur + 1}</span></div></div></div></div>`;
+        <div class="lv-side">${q.pass ? `<div class="lv-pass${q.pass.length > 700 ? ' long' : ''}">${q.pass}</div>` : ''}${rev && r.submitted ? `<div class="why">${verdict(q, a, a == null || a === -1)}${q.why}</div>` : ''}<div class="work"><span>Scratch work · question ${cur + 1}</span></div></div></div></div>`;
     },
 
     scores: (s, o) => {
@@ -173,7 +173,7 @@ window.Live = (() => {
     if (slide.type === 'mc') return [{ q: String(n), section: slide.section, category: slide.category, topic: slide.topic, skipped: !!r.skip || r.choice == null, correct: r.choice === slide.a, chosen: r.choice == null ? '' : LET[r.choice], ms: r.ms }];
     if (slide.type === 'set') return slide.qs.map((q, i) => {
       const a = (r.answers || {})[i];
-      return { q: `${n}.${i + 1}`, section: q.section, category: q.category, topic: q.topic, skipped: a == null || a === -1, correct: a === q.a, chosen: a == null || a === -1 ? '' : LET[a], ms: (r.times || {})[i] };
+      return { q: q.uid || `${n}.${i + 1}`, section: q.section, category: q.category, topic: q.topic, skipped: a == null || a === -1, correct: a === q.a, chosen: a == null || a === -1 ? '' : LET[a], ms: (r.times || {})[i] };
     });
     return [];
   }

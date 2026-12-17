@@ -26,12 +26,19 @@ Everything that gets published lives in `public/`:
   stored on her account, never in this repo
 - `public/tutor/student/`: one student's folder: assign homework (drill tabs, the diagnostic, official tests, writing, or any task, with a due date
   and a note), see it check itself off as she works, her and her parents' emails, and the family link
-- `public/me/`: the student's own page (the "My work" chip): her to-do list, a join button when class is on, practice links for her exam only
+- `public/me/`: the student's own page (the "My work" chip): her to-do list, a join button when class is on, practice links for her exam only. SSAT students also get a
+  "Review your misses" card: a few questions on topics she missed lately, with the answer right away (logged as kind `review`)
 - `public/progress/?k=…`: the family page: homework, classes and progress, read only, no sign-in. The tutor makes or turns off the link
 - Email: homework emails and a morning reminder on the due date go out through Resend. Set the `RESEND_API_KEY` secret once
   (`npx wrangler secret put RESEND_API_KEY`) and verify the sending domain in Resend; `MAIL_FROM` is in `wrangler.jsonc`. Without the key nothing is emailed
 - `public/live/`: the student's side of a live class (`lucasdemacedo.dev/live`, signed in). `lessons.js` holds the lessons (slides, answers,
   tutor notes); `live.js` is the shared slide renderer, pen layer and connection; graded answers count on the progress page
+- Spaced review (`public/prep/review.js`): questions she gets wrong come back later as different questions of the same type. The pool is
+  `public/prep/ssat-bank.js` (the SSAT drill and diagnostic questions, rebuilt with `node scripts/build-ssat-bank.mjs` after editing those pages)
+  plus the SSAT live lessons from classes she has had. A topic stays on her list until she gets it right on two different days.
+  To add a review slide to a live lesson, put `{ id: 'rv8', type: 'review', count: 5, min: 5 }` in its `slides` (any unused id). The tutor console
+  picks the questions when the class opens (most missed and most recent topics first, never the exact question she missed if another exists),
+  shows which topics and why in the side panel, with Pick again; she answers them as a set and they log like any other set
 - `public/ACT_MATH/lectures/`: ACT Math lectures a student clicks through alone (answers reveal on submit). Any lesson in `lessons.js` with
   `selfStudy: true` and `exam: 'ACT'` shows up there, and the same lesson can be run live from the tutor console. Assigned as homework, a lecture checks itself off when every question is answered
 - `public/study.js`: sign-in chip and answer logging used by every prep page; `public/prep/prep.css`: shared styles for the new prep pages

@@ -248,6 +248,14 @@ export class StudyDB extends DurableObject {
       return json(this.stats(who, int(url.searchParams.get('tz') || 0, -900, 900)));
     }
 
+    // ---------- spaced review: her recent SSAT answers, so /prep/review.js can bring missed topics back ----------
+    if (p === '/api/review' && M === 'GET') {
+      const { who } = await this.subject(req, url);
+      const rows = this.q(`SELECT ts, source, qref, section, category, topic, correct FROM answers
+        WHERE user_id = ? AND exam = 'SSAT' AND ts > ? ORDER BY ts`, who.id, Date.now() - 60 * 864e5);
+      return json({ rows });
+    }
+
     // ---------- tutor: students ----------
     if (p === '/api/students' && M === 'GET') {
       await this.auth(req, 'tutor');
@@ -782,7 +790,7 @@ export class StudyDB extends DurableObject {
     const id = row.id;
     const slide = str(msg.slide, 40);
     switch (msg.t) {
-      case 'state': { // tutor: move slides, lock/unlock, pause, whiteboard, timer, reveal answers, quick check
+      case 'state': { // tutor: move slides, lock/unlock, pause, whiteboard, timer, reveal answers, quick check, review picks
         if (!tutor) fail(403, 'Tutor only');
         const st = JSON.parse(row.state || '{}');
         const pa = msg.patch || {};
@@ -790,6 +798,16 @@ export class StudyDB extends DurableObject {
         for (const k of ['lock', 'paused', 'board']) if (pa[k] != null) st[k] = !!pa[k];
         if ('timer' in pa) st.timer = pa.timer ? { ends: int(pa.timer.ends, 0, now + 4 * 36e5), secs: int(pa.timer.secs, 0, 4 * 3600), label: str(pa.timer.label, 80), paused: pa.timer.paused ? int(pa.timer.paused, 0, 4 * 3600 * 1000) : 0 } : null;
         if (pa.reveal) { st.reveal ||= {}; for (const [k, v] of Object.entries(pa.reveal).slice(0, 50)) { if (v) st.reveal[str(k, 40)] = 1; else delete st.reveal[str(k, 40)]; } }
+        if (pa.review) { // review slides: the questions the tutor's console picked, and why
+          st.review ||= {};
+          for (const [k, v] of Object.entries(pa.review).slice(0, 20)) {
+            if (!v) { delete st.review[str(k, 40)]; continue; }
+            st.review[str(k, 40)] = {
+              uids: (Array.isArray(v.uids) ? v.uids : []).slice(0, 12).map(x => str(x, 40)),
+              why: (Array.isArray(v.why) ? v.why : []).slice(0, 12).map(w => ({ t: str(w && w.t, 80), r: str(w && w.r, 120), n: int(w && w.n, 0, 12) }))
+            };
+          }
+        }
         if ('quick' in pa) st.quick = pa.quick ? { id: str(pa.quick.id, 20), prompt: str(pa.quick.prompt, 300), kind: str(pa.quick.kind, 10) } : null;
         this.sql.exec(`UPDATE live SET state = ?, updated = ? WHERE id = ?`, JSON.stringify(st), now, id);
         this.liveSend(id, { t: 'state', state: st });

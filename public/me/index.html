@@ -54,6 +54,37 @@ h1{font-size:clamp(40px,7vw,60px);font-weight:600;letter-spacing:-.045em;line-he
 .sec>h2{font-size:15px;font-weight:500;color:var(--slate);margin:0 0 4px}
 details summary{cursor:pointer;color:var(--slate);font-size:15px;padding:14px 0;list-style:none}
 details summary::-webkit-details-marker{display:none}
+/* review your misses: questions on topics she missed lately, one at a time, with the answer right away */
+.rv .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0 4px}
+.rv .head h2{margin:0}
+.rv .count{font-size:14px;color:var(--slate)}
+.rv .sub{font-size:15px;color:var(--slate);margin:0 0 6px}
+.rv .q{padding:12px 0 18px;border-top:1px solid var(--line2)}
+.rv .tp{font-size:13px;font-weight:500;color:var(--signal);letter-spacing:.01em}
+.rv .ctx{font-size:19px;margin:10px 0 4px}
+.rv .stem{font-size:17px;margin:8px 0 12px;line-height:1.45}
+.rv .pass{font-size:15.5px;line-height:1.55;background:var(--soft);border-radius:14px;padding:12px 16px;max-height:300px;overflow:auto;margin:10px 0}
+.rv .pass h4{margin:0 0 6px;font-size:16px}.rv .pass p{margin:0}.rv .pass p+p{margin-top:8px}.rv .pass p.pl+p.pl{margin-top:2px}
+.rv .pass .pn{font-size:11.5px;color:var(--slate);margin-right:6px}
+.rv .chs{display:grid;gap:8px}
+.rv .ch{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:46px;padding:8px 14px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;cursor:pointer;transition:background-color .15s,box-shadow .15s}
+.rv .ch:hover:not(:disabled){box-shadow:inset 0 0 0 1.5px var(--signal)}
+.rv .ch:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.rv .ch .l{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--sheet);color:var(--slate)}
+.rv .ch:disabled{cursor:default}
+.rv .ch.right{background:light-dark(#e3f6ec,#12301f);box-shadow:inset 0 0 0 1.5px #16a36a}.rv .ch.right .l{background:#16a36a;color:#fff}
+.rv .ch.wrong{background:light-dark(#fde8e8,#3a1a1c);box-shadow:inset 0 0 0 1.5px var(--rose)}.rv .ch.wrong .l{background:var(--rose);color:#fff}
+.rv .why{margin-top:12px;font-size:15.5px;line-height:1.5;padding:12px 16px;border-radius:14px;background:var(--soft)}
+.rv .why b{display:block;margin-bottom:2px}.rv .why b.ok{color:#16a36a}.rv .why b.no{color:var(--rose)}
+.rv .next{margin-top:12px}
+.rv .tops{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 16px}
+.rv .tops span{font-size:13.5px;background:var(--soft);border-radius:999px;padding:5px 12px;color:var(--slate)}
+.rv .tops span b{font-weight:500;color:var(--ink)}
+.rv .fr{white-space:nowrap}.rv .fr sup,.rv .fr sub{font-size:.7em}
+.rv .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 .12em}
+.rv .frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em .04em}.rv .frac>span:last-child{padding:.04em .2em 0}
+.rv .vw{font-weight:600;padding:0 .2em;border-radius:6px;background:light-dark(#eef3ff,#222b45)}
+@media(prefers-reduced-motion:no-preference){.rv .q{animation:rvIn .35s cubic-bezier(.2,.8,.2,1)}@keyframes rvIn{from{opacity:0;transform:translateY(6px)}}}
 @media(max-width:560px){.item{grid-template-columns:28px minmax(0,1fr)}.item .act{grid-column:2}}
 </style>
 <script src="/study.js"></script>
@@ -101,9 +132,54 @@ function render(u, live) {
     ${live ? `<div class="live"><span class="dot"></span><div style="flex:1"><b>Class is on</b><span>${esc(live.title || 'Live class')}</span></div><a href="/live/">Join class</a></div>` : ''}
     <div class="sheet"><h2>To do</h2>${open.length ? open.map(row).join('') : '<div class="empty">All caught up.</div>'}
     ${done.length ? `<details><summary>Done (${done.length})</summary>${done.map(row).join('')}</details>` : ''}</div>
+    <div class="sheet rv sec" id="rv" hidden></div>
     <div class="sec"><h2>Practice anytime</h2><div class="practice">${(HW.HOME[u.exam] || HW.HOME.SSAT).map(([n, p]) => `<a href="${p}">${n}</a>`).join('')}<a href="/progress/">My progress</a></div></div>`;
   document.title = `${first}'s work · Test Prep`;
+  if (u.exam === 'SSAT') { if (rv) drawReview(); else review(); }
 }
+
+// ---------- review your misses (rules in /prep/review.js) ----------
+const need = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.append(el); });
+let rv = null; // { qs, at, right, answered, open }
+async function review() {
+  try {
+    await Promise.all([need('/live/lessons.js'), need('/prep/ssat-bank.js')]); await need('/prep/review.js');
+    const { rows } = await Study.api('/review');
+    const p = Review.pick(rows, { count: 4, dueOnly: true });
+    rv = { qs: p.qs, at: 0, right: 0, answered: null, open: p.open, t0: Date.now() };
+    drawReview();
+  } catch { /* the card is extra: if it can't load, the page still works */ }
+}
+function drawReview() {
+  const el = $('rv'); if (!el || !rv) return;
+  if (!rv.open.length) { el.hidden = true; return; }
+  el.hidden = false;
+  const LET = 'ABCDE';
+  const head = `<div class="head"><h2>Review your misses</h2>${rv.qs.length && rv.at < rv.qs.length ? `<span class="count">${rv.at + 1} of ${rv.qs.length}</span>` : ''}</div>`;
+  const tops = `<div class="tops">${rv.open.slice(0, 8).map(t => `<span><b>${esc(t.topic)}</b> · ${t.rightDays.size ? '1 more day' : '2 more days'}</span>`).join('')}</div>`;
+  if (!rv.qs.length || rv.at >= rv.qs.length) {
+    const msg = !rv.qs.length ? 'You\'ve reviewed everything that was due today. Missed topics come back tomorrow.'
+      : `${rv.right} of ${rv.qs.length} right. A topic leaves this list once you get it right on two different days.`;
+    el.innerHTML = `${head}<p class="sub">${msg}</p>${tops}`;
+    return;
+  }
+  const q = rv.qs[rv.at], a = rv.answered;
+  const chs = q.ch.map((c, i) => `<button type="button" class="ch${a == null ? '' : i === q.a ? ' right' : i === a ? ' wrong' : ''}" data-rv="${i}"${a == null ? '' : ' disabled'}><span class="l">${LET[i]}</span><span>${c}</span></button>`).join('');
+  el.innerHTML = `${head}<p class="sub">Questions on topics you missed lately. Get a topic right on two different days and it leaves the list.</p>
+    <div class="q"><div class="tp">${esc(q.ntopic)}</div>${q.pass ? `<div class="pass">${q.pass}</div>` : ''}${q.ctx ? `<div class="ctx">${q.ctx}</div>` : ''}<p class="stem">${q.stem}</p><div class="chs">${chs}</div>
+    ${a == null ? '' : `<div class="why">${a === q.a ? '<b class="ok">✓ Right</b>' : `<b class="no">✗ The answer is ${LET[q.a]}</b>`}${q.why}</div><button class="go next" type="button" data-rvnext>${rv.at < rv.qs.length - 1 ? 'Next question' : 'Finish'}</button>`}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rv],[data-rvnext]'); if (!b || !rv) return;
+  if (b.dataset.rvnext != null) { rv.at++; rv.answered = null; rv.t0 = Date.now(); drawReview(); return; }
+  if (rv.answered != null) return;
+  const q = rv.qs[rv.at], i = +b.dataset.rv;
+  rv.answered = i; if (i === q.a) rv.right++;
+  if (!rv.logging) { Study.session({ exam: 'SSAT', kind: 'review', source: '/me/', title: 'Review your misses' }); rv.logging = true; }
+  Study.answer({ q: q.uid, section: q.section, category: q.category, topic: q.topic, correct: i === q.a, chosen: 'ABCDE'[i], ms: Date.now() - rv.t0 });
+  drawReview();
+  const nx = document.querySelector('[data-rvnext]'); if (nx) nx.focus({ preventScroll: true });
+});
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-done],[data-undo]'); if (!b) return;
   const id = b.dataset.done || b.dataset.undo;

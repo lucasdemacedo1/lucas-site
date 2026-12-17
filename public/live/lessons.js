@@ -16,6 +16,8 @@
 //   breakdown{ title, section: 'quant'|'verbal'|'reading' }   one section by topic, with accuracy on the ones she answered
 //   set      { title, minutes, qs: [mc questions] } a timed mini-section; she can skip, the tutor sees each pick live
 //   board    { title, prompt? }                     a blank whiteboard (both can draw)
+//   review   { count: 5, title?, minutes? }         spaced review: questions from topics she missed recently (not the ones she
+//            missed), picked when the class opens; she answers them as a set. Rules in /prep/review.js
 // Every slide has a drawing layer on top, so the tutor can circle things on her screen and see her scratch work.
 // Each class after the first starts with a review block: the previous class's main topics, with new questions on the same skills.
 (() => {
@@ -518,6 +520,8 @@ const ssat3 = {
       stem: 'What do you do on every reading question before you pick an answer?',
       placeholder: 'Type your answer…',
       notes: `Looking for: go back to the passage and find the sentence that proves it. That's the habit for the next two reading sessions.` },
+    { id: 'rv3', type: 'review', count: 5, min: 5,
+      notes: `Five questions from topics she has missed lately (drills, homework, the diagnostic, earlier classes), picked when the class opens. The panel on the right says which topics and why. A miss here keeps the topic on her review list.` },
 
     // new: the algebra toolkit
     { id: 'tools', type: 'content', min: 3,
@@ -686,6 +690,8 @@ const ssat4 = {
       ch: [F('pq', 'c'), F('qc', 'p'), F('p', 'qc'), 'pqc', F('c', 'pq')], a: 1,
       why: 'Pick p = 2, c = 10 (5 cents each), q = 4: four pencils cost 20 cents. Only qc ÷ p gives 20.',
       notes: `If she tries to reason it out abstractly and stalls, prompt "pick numbers".` }) },
+    { id: 'rv4', type: 'review', count: 5, min: 5,
+      notes: `Five questions from topics she has missed lately (drills, homework, the diagnostic, earlier classes), picked when the class opens. The panel on the right says which topics and why. A miss here keeps the topic on her review list.` },
 
     { id: 'geo4', type: 'content', min: 3,
       title: 'Geometry beyond the basics',
@@ -869,6 +875,8 @@ const ssat5 = {
       ch: ['eager to leave', 'afraid of the bell', 'new to the school', 'late for class', 'hoping to stay after school'], a: 0,
       why: 'Ready before the bell, coat on, backpack on: he wants to go. Nothing suggests fear or that he\'s new.',
       notes: `One sentence, one inference. Ask which words prove it.` }),
+    { id: 'rv5', type: 'review', count: 5, min: 5,
+      notes: `Five questions from topics she has missed lately (drills, homework, the diagnostic, earlier classes), picked when the class opens. The panel on the right says which topics and why. A miss here keeps the topic on her review list.` },
 
     { id: 'diag', type: 'poll', min: 1.5, multi: true,
       title: 'Your diagnostic',

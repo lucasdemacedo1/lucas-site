@@ -107,6 +107,8 @@ table.mini td{padding:6px 4px;border-top:1px solid var(--line)}
 <script src="/study.js"></script>
 <script src="/live/live.js"></script>
 <script src="/live/lessons.js"></script>
+<script src="/prep/ssat-bank.js"></script>
+<script src="/prep/review.js"></script>
 </head>
 <body>
 <div class="top"><a class="h" href="/tutor/">Dashboard</a><span class="who" id="who">Live class</span>
@@ -118,7 +120,7 @@ table.mini td{padding:6px 4px;border-top:1px solid var(--line)}
 const $ = id => document.getElementById(id);
 const esc = Live.esc, LET = Live.LET;
 const LESSONS = window.LESSONS;
-let students = [], tab = 'class', conn = null, snap = null, lesson = null, stg = null, ink = null, ended = false;
+let students = [], tab = 'class', conn = null, snap = null, lesson = null, baseLesson = null, stg = null, ink = null, ended = false;
 let pick = { student: +(new URLSearchParams(location.search).get('student') || 0) || null, lesson: Object.keys(LESSONS)[0] };
 const ago = ts => { if (!ts) return 'never'; const s = (Date.now() - ts) / 1000; return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
 const fmtDate = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -223,7 +225,8 @@ async function start(fresh) {
 
 // ---------------- in class ----------------
 function openClass(d) {
-  snap = d; lesson = LESSONS[d.live.lesson]; ended = !!d.live.ended;
+  snap = d; lesson = baseLesson = LESSONS[d.live.lesson]; ended = !!d.live.ended;
+  if (lesson) relesson();
   pick.student = d.live.student.id; pick.lesson = d.live.lesson;
   history.replaceState(null, '', `?class=${d.live.id}`);
   $('who').innerHTML = `<span class="dot" id="herDot"></span>${esc(d.live.student.name)}`;
@@ -232,7 +235,7 @@ function openClass(d) {
   $('endBtn').hidden = false;
   $('endBtn').onclick = endClass;
   conn = new Live.Conn(d.live.id, {
-    snapshot: x => { snap = x; if (ink) ink.load(x.ink); renderAll(); },
+    snapshot: x => { snap = x; relesson(); if (ink) ink.load(x.ink); renderAll(); pickReviews(); },
     msg: onMsg,
     ended: x => { ended = true; if (x) snap = x; $('endBtn').hidden = true; if (conn) conn.stop(); Study.api(`/live/${snap.live.id}`).then(y => { snap = y; tab = 'results'; document.querySelector('[data-tab=results]').click(); }).catch(() => {}); },
     status: s => { $('conn').innerHTML = `<span class="dot ${s}"></span> ${{ live: 'Live', polling: 'Live (slow mode)', reconnecting: 'Reconnecting…', connecting: 'Connecting…', ended: 'Ended' }[s] || s}`; },
@@ -249,7 +252,30 @@ async function endClass() {
 }
 const S = () => snap.live.state;
 const send = m => conn && conn.send(m);
-const setState = patch => { Object.assign(S(), patch, patch.reveal ? { reveal: { ...S().reveal, ...patch.reveal } } : {}); if (patch.reveal) for (const [k, v] of Object.entries(patch.reveal)) if (!v) delete S().reveal[k]; send({ t: 'state', patch }); renderAll(); };
+const setState = patch => { Object.assign(S(), patch, patch.reveal ? { reveal: { ...S().reveal, ...patch.reveal } } : {}, patch.review ? { review: { ...S().review, ...patch.review } } : {}); if (patch.reveal) for (const [k, v] of Object.entries(patch.reveal)) if (!v) delete S().reveal[k]; send({ t: 'state', patch }); relesson(); renderAll(); };
+
+// ---------------- review slides ----------------
+// A { type: 'review' } slide shows questions from topics she missed recently (rules in /prep/review.js).
+// This console picks them when the class opens and saves the picks in the class state, so her screen shows the same set.
+function relesson() { lesson = window.Review ? Review.resolveLesson(baseLesson, snap.live.state) : baseLesson; }
+let reviewRows = null, picking = false;
+async function pickReviews(force) {
+  if (!window.Review || ended || picking || !baseLesson) return;
+  const slides = baseLesson.slides.filter(s => s.type === 'review' && (force === s.id || !(S().review || {})[s.id]));
+  if (!slides.length) return;
+  picking = true;
+  try {
+    if (!reviewRows || force) reviewRows = (await Study.api(`/review?student=${snap.live.student.id}`)).rows;
+    const patch = {};
+    for (const s of slides) {
+      const taken = Object.entries({ ...(S().review || {}), ...patch }).filter(([k]) => k !== s.id).flatMap(([, v]) => v.uids);
+      const p = Review.pick(reviewRows, { count: s.count || 5, lesson: baseLesson.id, exclude: taken });
+      patch[s.id] = { uids: p.qs.map(q => q.uid), why: p.why };
+    }
+    setState({ review: patch });
+  } catch (x) { toast('Could not pick the review questions: ' + x.message); }
+  picking = false;
+}
 
 function deskView() {
   const I = Live.icon;
@@ -296,6 +322,7 @@ function deskView() {
   $('list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i, true); });
   $('side').addEventListener('click', onSide);
   renderAll();
+  pickReviews();
 }
 function go(i, relock) {
   i = Math.max(0, Math.min(lesson.slides.length - 1, i));
@@ -313,7 +340,7 @@ document.addEventListener('keydown', e => {
 });
 
 function onMsg(m) {
-  if (m.t === 'state') snap.live.state = m.state;
+  if (m.t === 'state') { snap.live.state = m.state; relesson(); }
   else if (m.t === 'resp') { if (m.data === null) delete snap.resp[m.slide]; else snap.resp[m.slide] = m.data; }
   else if (m.t === 'presence') snap.live.presence = m.presence;
   else if (m.t === 'ink') { ink && ink.add(m); return; }
@@ -411,6 +438,11 @@ function sideView() {
       ctl = `<div class="box"><h3>Score report</h3><p class="small" style="margin:0">Not loaded yet, so this slide is empty on her screen.</p><div class="row"><label class="btn" style="cursor:pointer">Load .json<input type="file" accept=".json" hidden data-bfile></label></div><span id="bMsg" class="small"></span></div>`;
     }
   }
+  if (s && s.review !== undefined && v.kind === 'slide') {
+    const w = (s.review || {}).why || [];
+    ctl = `<div class="box"><h3>Review picks</h3>${!s.review ? '<div class="small mut">Picking from her recent answers…</div>' : w.length ? `<div class="small mut">Topics she missed recently, most missed and most recent first:</div>${w.map(x => `<div class="small"><b>${esc(x.t)}</b> · ${x.n} question${x.n === 1 ? '' : 's'}<div class="mut">${esc(x.r)}</div></div>`).join('')}` : '<div class="small">No missed topics are waiting, so this slide is empty. Skip it.</div>'}
+      ${snap.resp[s.id] ? '' : '<div class="row"><button class="btn" data-x="repick">Pick again</button></div>'}</div>` + ctl;
+  }
   const notesSlide = v.kind === 'slide' && s && s.id !== 'wb' ? s : mine;
   const next = lesson.slides[st.slide + 1];
   $('side').innerHTML = `<div class="box"><h3>${esc(snap.live.student.name.split(' ')[0])}</h3>${presenceHTML()}</div>${ctl}
@@ -428,6 +460,7 @@ function onSide(e) {
   if (b.dataset.x === 'reveal') setState({ reveal: { [s.id]: !(S().reveal || {})[s.id] } });
   if (b.dataset.x === 'retry') { send({ t: 'clearResp', slide: s.id }); delete snap.resp[s.id]; renderAll(); }
   if (b.dataset.x === 'qclose') setState({ quick: null });
+  if (b.dataset.x === 'repick') pickReviews(s.id);
 }
 function tickClock() {
   const t = S().timer, el = $('tClock'); if (!el) return;
@@ -444,12 +477,12 @@ function planHTML(L) {
   if (!L) return '<p class="mut" style="padding:20px">Pick a lesson first.</p>';
   let t = 0;
   const total = L.slides.reduce((a, s) => a + (s.min || 0), 0), opt = L.slides.reduce((a, s) => a + (s.opt ? s.min || 0 : 0), 0);
-  const TY = { title: 'Title', content: 'Teach', mc: 'Question', poll: 'Poll', text: 'She writes', scores: 'Scores', breakdown: 'Scores', set: 'Timed set', board: 'Whiteboard' };
+  const TY = { title: 'Title', content: 'Teach', mc: 'Question', poll: 'Poll', text: 'She writes', scores: 'Scores', breakdown: 'Scores', set: 'Timed set', board: 'Whiteboard', review: 'Review' };
   return `<div class="plan"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:start"><div><h1 style="font-size:34px">${esc(L.title)}</h1><p class="mut" style="max-width:75ch">${esc(L.summary)}</p>
     <p><b>About ${Math.round(total - opt)} minutes</b> for the core lesson, ${Math.round(total)} with the optional block. ${L.slides.filter(s => s.type === 'mc').length + L.slides.filter(s => s.type === 'set').reduce((a, s) => a + s.qs.length, 0)} questions.</p></div>
     <button class="btn noprint" type="button" onclick="print()">Print</button></div>
     <table><thead><tr><th>Clock</th><th>#</th><th>Slide</th><th>What to do</th></tr></thead><tbody>${L.slides.map((s, i) => { const at = t; t += s.min || 0; return `<tr class="${s.opt ? 'opt' : ''}"><td class="t">${Math.round(at)}′–${Math.round(t)}′</td><td>${i + 1}</td>
-      <td style="min-width:220px"><div class="ty">${TY[s.type] || s.type}${s.opt ? ' · optional' : ''}</div><b>${esc(s.title || '')}</b>${s.stem ? `<div class="small mut">${s.stem}</div>` : ''}${s.type === 'mc' ? `<div class="small">Answer: <b>${LET[s.a]}</b></div>` : ''}${s.type === 'set' ? `<div class="small">${s.qs.length} questions · ${s.minutes} min · key ${s.qs.map(q => LET[q.a]).join(' ')}</div>` : ''}</td>
+      <td style="min-width:220px"><div class="ty">${TY[s.type] || s.type}${s.opt ? ' · optional' : ''}</div><b>${esc(s.title || '')}</b>${s.stem ? `<div class="small mut">${s.stem}</div>` : ''}${s.type === 'mc' ? `<div class="small">Answer: <b>${LET[s.a]}</b></div>` : ''}${s.type === 'review' ? `<div class="small">${s.count || 5} questions picked in class from topics she missed recently</div>` : ''}${s.type === 'set' ? `<div class="small">${s.qs.length} questions · ${s.minutes} min · key ${s.qs.map(q => LET[q.a]).join(' ')}</div>` : ''}</td>
       <td class="notes">${s.notes || ''}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 
