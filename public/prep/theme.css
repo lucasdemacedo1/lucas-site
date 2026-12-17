@@ -78,3 +78,28 @@ body > nav .tab{transition:color 120ms var(--th-ease),border-color 120ms var(--t
 .tright #studyChip .st-in,.tright #studyChip .st-n{background:var(--blue)!important;color:#fff!important}
 /* My work's practice links sit on plain paper now, so they carry an edge */
 .practice a{border:1.5px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
+
+/* ---------- phones: the tutor pages ---------- */
+@media (max-width:760px){
+  /* dashboard roster: each student becomes a card (name, four facts in two columns, then the actions in a grid) */
+  #roster > div{overflow:visible!important}
+  #roster table.t,#roster table.t tbody,#roster table.t tr,#roster table.t td{display:block}
+  #roster table.t thead{display:none}
+  #roster table.t tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:18px 0;border-bottom:1px solid var(--line)}
+  #roster table.t tr:first-child{padding-top:4px}
+  #roster table.t td{padding:0;border:0;text-align:left!important;font-size:15px}
+  #roster table.t td:first-child,#roster table.t td:last-child{grid-column:1/-1}
+  #roster table.t td:first-child b{font-size:19px}
+  #roster table.t td:nth-child(n+2):nth-child(-n+5)::before{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+  #roster table.t td:nth-child(2)::before{content:"Test"}
+  #roster table.t td:nth-child(3)::before{content:"Last practiced"}
+  #roster table.t td:nth-child(4)::before{content:"This week"}
+  #roster table.t td:nth-child(5)::before{content:"All time"}
+  #roster .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;justify-content:stretch}
+  #roster .acts .btn{min-height:44px;font-size:15px;width:100%;padding-inline:10px}
+  #roster .acts .btn.pri{grid-column:1/-1}
+  /* one student's homework: the date and buttons drop under the title instead of squeezing it */
+  .hw{grid-template-columns:minmax(0,1fr)!important}
+  .hw .acts{justify-content:flex-start!important}
+  .hw .acts input{flex:1 1 140px}
+}
